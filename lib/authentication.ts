@@ -7,7 +7,7 @@ import { cookies } from "next/headers"
 import { LoginSchema } from "@/schemas";
 import { getDbConnection } from "./db";
 import { obj_key_tolowercase } from "@/util/apiutility";
-import { IUserdataquery, IDayexpirequery  } from "@/interfaces/apis/loginuser/i-res-loginuser";
+import { IUserdataquery, IDayexpirequery } from "@/interfaces/apis/loginuser/i-res-loginuser";
 import { IQueryuserfromtoken } from "@/interfaces/authentication/i-authentication";
 
 const key = new TextEncoder().encode(process.env.JWT_SECRET)
@@ -27,9 +27,11 @@ export async function login(values: z.infer<typeof LoginSchema>) {
 
     const { username, password } = validatedFields.data;
 
-    let connection = await getDbConnection();
+    let connectiondb = await getDbConnection();
 
-    if (!connection) return { error: "Can't connect with database" }
+    if (!connectiondb.success) return { error: `Can't connect database : ${connectiondb.error}` }
+    
+    let connection = connectiondb.data
 
     /* ... check users .... */
 
@@ -133,9 +135,11 @@ export async function logout() {
 export async function setSessionWithToken(token: string): Promise<boolean> {
 
     try {
-        let connection = await getDbConnection();
+        let connectiondb = await getDbConnection();
 
-        if (!connection) return false;
+        if (!connectiondb.success) return false;
+
+        let connection = connectiondb.data
 
         const queryuserfromtoken = await connection.execute(
             `

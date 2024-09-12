@@ -18,7 +18,7 @@ export const apiAuthPrefix = "/api/auth"
  * Default page
  * @type {string}
  */
-export const DEFAULT_LOGIN_REDIRECT = "/mplus-workflow"
+export const DEFAULT_LOGIN_REDIRECT = "/dashboard"
 
 /**
  * For authorized with oracle Token
@@ -48,5 +48,5 @@ export const oracleAuthRoute = [
  */
 
 export const canceledRoute = [
-    "totalloss-renewal-view"
+    "cancled"
 ]

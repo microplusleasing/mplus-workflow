@@ -13,6 +13,18 @@ if (process.env.NODE_ENV !== 'production') {
     }
 }
 
+type Result = {
+    success: true;
+    data: oracledb.Connection
+}
+
+type Failure = {
+    success: false;
+    error: string;
+}
+
+type ResultOrError = Result | Failure;
+
 // Function to establish a new connection
 const createNewConnection = async (): Promise<oracledb.Connection> => {
     // Initialize Oracle client if not already done
@@ -23,30 +35,46 @@ const createNewConnection = async (): Promise<oracledb.Connection> => {
         globalThis.dbconnection = connection; // Cache connection in global variable
     }
     return connection;
-};
+}
 
 // Initialize or get existing database connection
-export const getDbConnection = async () => {
+export const getDbConnection = async (): Promise<ResultOrError> => {
     if (globalThis.dbconnection) {
         try {
             await globalThis.dbconnection.ping(); // Check connection health
-            return globalThis.dbconnection;
+            return {
+                success: true,
+                data: globalThis.dbconnection
+            }
         } catch (err) {
             console.error('Existing connection is not healthy, reconnecting...', err);
             // Create a new connection if none exists or the existing one is invalid
             await closeDbConnection();
-            return await createNewConnection();
+            return {
+                success: true,
+                data: await createNewConnection()
+            }
         }
     }
 
-    // Initialize Oracle client if not already done
-    oracledb.initOracleClient({ libDir: "" });
+    try {
+        // Initialize Oracle client if not already done
+        oracledb.initOracleClient({ libDir: "" });
 
-    const connection = await oracledb.getConnection(databaseConfig);
-    if (process.env.NODE_ENV !== 'production') {
-        globalThis.dbconnection = connection; // Cache connection in global variable
+        const connection = await oracledb.getConnection(databaseConfig);
+        if (process.env.NODE_ENV !== 'production') {
+            globalThis.dbconnection = connection; // Cache connection in global variable
+        }
+        return {
+            success: true,
+            data: connection
+        };
+    } catch (err: any) {
+        return {
+            success: false,
+            error: err.message ?? ''
+        };
     }
-    return connection;
 };
 
 // Ensure to handle cleanup and disconnection properly
