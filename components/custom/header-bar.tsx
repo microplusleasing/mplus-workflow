@@ -11,8 +11,9 @@ import {
 } from "@/components/ui/menubar";
 import { ExitIcon, HomeIcon, HamburgerMenuIcon } from "@radix-ui/react-icons";
 import { useState, useEffect } from "react";
-import ConfirmDialog from "@/components/custom/confirm-dialog";
-import { BaseDialog } from "../dialog/base-dialog";
+// import { ConfirmDialog } from "@/components/dialog/confirm-dialog";
+import { ConfirmDialog } from "@/components/dialog/confirm-dialog";
+import { BaseDialog } from "@/components/dialog/base-dialog";
 import { DEFAULT_LOGIN_REDIRECT } from "@/routes";
 import { logout } from "@/lib/authentication";
 import { BeatLoader } from "react-spinners";

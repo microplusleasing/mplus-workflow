@@ -19,7 +19,7 @@ interface ConfirmDialogProps {
     dialogDescription?: string
 }
 
-const ConfirmDialog = ({
+export const ConfirmDialog = ({
     isOpen,
     setIsOpen,
     onConfirm,
@@ -56,5 +56,3 @@ const ConfirmDialog = ({
         </AlertDialog>
     );
 }
-
-export default ConfirmDialog;

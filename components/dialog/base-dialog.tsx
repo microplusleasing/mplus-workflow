@@ -11,6 +11,7 @@ import {
 
 interface BaseDialogPropsBase {
     children?: React.ReactNode
+    width?: string
     dialogTitle: string
     dialogDescription: string
     isOpen: boolean
@@ -31,6 +32,7 @@ type BaseDialogProps = withButton | withoutButton
 
 export function BaseDialog({
     children,
+    width,
     dialogTitle,
     dialogDescription,
     isOpen,
@@ -38,6 +40,7 @@ export function BaseDialog({
     btnSubmitLabel,
     onSubmit
 }: BaseDialogProps) {
+    const widthClass = width ? `min-w-[${width}]` : "w-full"
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
@@ -49,7 +52,7 @@ export function BaseDialog({
                 </Button>
             </DialogTrigger>
             {/* <DialogContent className="sm:max-w-[425px]"> */}
-            <DialogContent className="w-full">
+            <DialogContent className={widthClass}>
                 <DialogHeader>
                     <DialogTitle>
                         {dialogTitle}
