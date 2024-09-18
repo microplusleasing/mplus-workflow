@@ -58,8 +58,14 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
             title_name_field: "",
             subject_id_field: "",
             request_detail_field: "",
+            files_field: [], // Initialize files field as an empty array
         },
     });
+
+    // Function to update the form's file field
+    const handleFilesChange = (files: z.infer<typeof RequestHeaderSchema.shape.files_field>) => {
+        form.setValue("files_field", files); // Set the files_field in the form
+    };
 
     // Notify parent of form validity when it changes
     useEffect(() => {
@@ -170,7 +176,7 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                         )}
                     />
                     {/* Multiple File Upload */}
-                    <MultipleFileUpload></MultipleFileUpload>
+                    <MultipleFileUpload onFilesChange={handleFilesChange} />
                     {/* Form Error or success */}
                     <FormError message={error} />
                     <FormSuccess message={success} />

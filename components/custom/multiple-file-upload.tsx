@@ -1,12 +1,25 @@
 import { useRef, useState } from "react";
+import * as z from "zod";
 import { Button } from "@/components/ui/button";
 import { AspectRatio } from "@/components/ui/aspect-ratio";
 import { UploadIcon, Cross1Icon } from "@radix-ui/react-icons";
 import Image from "next/image";
+import { RequestHeaderSchema } from "@/schemas";
 
-const MultipleFileUpload = () => {
+type FileDetails = {
+    fileName: string;
+    fileType: string;
+    fileSize: number;
+    fileContent: Blob;
+};
+
+type MultipleFileUploadProps = {
+    onFilesChange: (files: z.infer<typeof RequestHeaderSchema.shape.files_field>) => void; // Callback to pass files back to the parent
+};
+
+const MultipleFileUpload = ({ onFilesChange }: MultipleFileUploadProps) => {
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [selectedImages, setSelectedImages] = useState<{ url: string, name: string, size: number }[]>([]);
+    const [selectedImages, setSelectedImages] = useState<{ url: string, name: string, size: number, file: File }[]>([]);
 
     const handleButtonClick = () => {
         if (fileInputRef.current) {
@@ -17,17 +30,44 @@ const MultipleFileUpload = () => {
     const handleFileChange = () => {
         if (fileInputRef.current && fileInputRef.current.files) {
             const files = Array.from(fileInputRef.current.files);
-            const imageUrls = files.map(file => ({
+            const newImages = files.map(file => ({
                 url: URL.createObjectURL(file),
                 name: file.name,
-                size: file.size
+                size: file.size,
+                file,
             }));
-            setSelectedImages(prevImages => [...prevImages, ...imageUrls]);
+            setSelectedImages(prevImages => {
+                const updatedImages = [...prevImages, ...newImages];
+
+                // Pass files back to the parent via callback
+                onFilesChange(
+                    updatedImages.map(image => ({
+                        fileName: image.name,
+                        fileType: image.file.type,
+                        fileSize: image.size,
+                        fileContent: image.file
+                    }))
+                );
+                return updatedImages;
+            });
         }
     };
 
     const handleDeleteImage = (index: number) => {
-        setSelectedImages(prevImages => prevImages.filter((_, i) => i !== index));
+        setSelectedImages(prevImages => {
+            const updatedImages = prevImages.filter((_, i) => i !== index);
+
+            // Pass the updated files back to the parent
+            onFilesChange(
+                updatedImages.map(image => ({
+                    fileName: image.name,
+                    fileType: image.file.type,
+                    fileSize: image.size,
+                    fileContent: image.file
+                }))
+            );
+            return updatedImages;
+        });
     };
 
     const formatFileSize = (size: number) => {
@@ -85,6 +125,6 @@ const MultipleFileUpload = () => {
             </div>
         </>
     );
-}
+};
 
 export default MultipleFileUpload;

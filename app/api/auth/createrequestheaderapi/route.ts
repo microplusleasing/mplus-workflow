@@ -10,6 +10,7 @@ import { NextRequest, NextResponse } from 'next/server';
 export const POST = async (req: NextRequest): Promise<NextResponse> => {
     try {
         // Get session
+        const fd = req.formData
         const session = await getSession();
         if (!session) {
             return NextResponse.json({ error: 'ไม่พบ session' }, { status: 401 });
@@ -21,7 +22,7 @@ export const POST = async (req: NextRequest): Promise<NextResponse> => {
         // Validate request body
         const validatedFields = RequestHeaderSchema.safeParse(body);
         if (!validatedFields.success) {
-            return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ ' }, { status: 200 });
+            return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ ' }, { status: 400 });
         }
 
         const { title_name_field, subject_id_field, request_detail_field, files_field } = validatedFields.data;
@@ -31,7 +32,7 @@ export const POST = async (req: NextRequest): Promise<NextResponse> => {
         const loa = await sqldb.x_SUBJECT_LOA.findUnique({where: {SUBJECT_ID: subject_id_field}});
 
         if (!loa) {
-            return NextResponse.json({ error: 'ไม่พบข้อมูล LOA' }, { status: 200 });
+            return NextResponse.json({ error: 'ไม่พบข้อมูล LOA' }, { status: 404 });
         }
 
 
@@ -76,7 +77,7 @@ export const POST = async (req: NextRequest): Promise<NextResponse> => {
         });
 
         if (!result || !result[0] || !result[1]) {
-            return NextResponse.json({ error: 'ไม่สามารถสร้างรายการคำขอได้' }, { status: 200 });
+            return NextResponse.json({ error: 'ไม่สามารถสร้างรายการคำขอได้' }, { status: 500 });
         }
 
         const [header, detail] = result;
