@@ -1,56 +1,55 @@
-import { useState, useTransition } from "react"
-import * as z from "zod"
-import { useForm } from "react-hook-form"
+import { useState, useTransition, forwardRef, useImperativeHandle } from "react";
+import * as z from "zod";
+import { useForm } from "react-hook-form";
 import { useEffect } from "react";
-import { sqldb } from "@/lib/sqldb"
-import { X_SUBJECT_LOA } from "@prisma/client"
-import { zodResolver } from "@hookform/resolvers/zod"
-import { RequestHeaderSchema } from "@/schemas"
-import { CardWarpper } from "../custom/card-warpper"
-import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
-import { Input } from "@/components/ui/input"
-import { Textarea } from "@/components/ui/textarea"
-import { Button } from "@/components/ui/button"
+import { X_SUBJECT_LOA } from "@prisma/client";
+import { zodResolver } from "@hookform/resolvers/zod";
+import { RequestHeaderSchema } from "@/schemas";
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { createRequestHeader } from "@/action/createRequstHeader"
+import { createRequestHeader } from "@/action/createRequstHeader";
 import { FormError } from "./form-error";
 import { FormSuccess } from "./form-success";
+import MultipleFileUpload from "../custom/multiple-file-upload";
 
-type props = {
-    subject: X_SUBJECT_LOA[]
-}
+type Props = {
+    subject: X_SUBJECT_LOA[];
+    onFormvalidityChange: (isValid: boolean) => void;
+};
 
-const requestHeaderForm = () => {
-
-    const [error, setError] = useState<string | undefined>("")
-    const [success, setSuccess] = useState<string | undefined>("")
-    const [subject, setSubject] = useState<props["subject"]>([])
+// Wrap the form in forwardRef to enable ref forwarding
+const RequestHeaderForm = forwardRef((props: Props, ref) => {
+    const [error, setError] = useState<string | undefined>("");
+    const [success, setSuccess] = useState<string | undefined>("");
+    const [subject, setSubject] = useState<Props["subject"]>([]);
     const [isPending, startTransition] = useTransition();
 
     useEffect(() => {
-
         const fetchdata = async () => {
             fetch("/api/auth/fetchsubjectmaster", {
                 method: "GET",
                 headers: {
-                    "Content-Type": "application/json"
-                }
+                    "Content-Type": "application/json",
+                },
             })
-                .then(res => res.json())
+                .then((res) => res.json())
                 .then((data: X_SUBJECT_LOA[]) => {
                     if (data.length === 0) {
-                        setError("No data found")
+                        setError("No data found");
                     }
                     if (data) {
-                        setSubject(data)
+                        setSubject(data);
                     }
                 })
-                .catch((e) => setError(`พบข้อผิดพลาด ${e.message ? "(" + e.message + ")" : ""}`))
-        }
+                .catch((e) => setError(`พบข้อผิดพลาด ${e.message ? "(" + e.message + ")" : ""}`));
+        };
 
-        fetchdata()
+        fetchdata();
+    }, []);
 
-    }, [])
 
     const form = useForm<z.infer<typeof RequestHeaderSchema>>({
         resolver: zodResolver(RequestHeaderSchema),
@@ -59,32 +58,42 @@ const requestHeaderForm = () => {
             title_name_field: "",
             subject_id_field: "",
             request_detail_field: "",
-        }
-    })
+        },
+    });
+
+    // Notify parent of form validity when it changes
+    useEffect(() => {
+        props.onFormvalidityChange(form.formState.isValid);
+    }, [form.formState.isValid, props]);
+
+    // Expose the form submit handler via useImperativeHandle
+    useImperativeHandle(ref, () => ({
+        handleSubmitForm: () => {
+            form.handleSubmit(onSubmit)();
+        },
+        isValid: form.formState.isValid,
+    }));
 
     const onSubmit = (values: z.infer<typeof RequestHeaderSchema>) => {
-        setError("")
-        setSuccess("")
+        setError("");
+        setSuccess("");
         startTransition(() => {
             createRequestHeader(values)
                 .then((data) => {
                     if (data?.error) {
-                        setError(data.error)
+                        setError(data.error);
                     }
                     if (data?.success) {
-                        setSuccess(data.success)
+                        setSuccess(data.success);
                     }
-                }).catch(() => setError("Something went wrong"))
-        })
-    }
+                })
+                .catch(() => setError("Something went wrong"));
+        });
+    };
 
     return (
-
         <Form {...form}>
-            <form
-                onSubmit={form.handleSubmit(onSubmit)}
-                className="space-y-6">
-
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <div className="space-y-4">
                     {/* Title name */}
                     <FormField
@@ -104,9 +113,8 @@ const requestHeaderForm = () => {
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
-                        )}>
-
-                    </FormField>
+                        )}
+                    />
 
                     {/* Subject */}
                     <FormField
@@ -118,11 +126,11 @@ const requestHeaderForm = () => {
                                 <Select
                                     value={field.value}
                                     onValueChange={(value) => {
-                                        field.onChange(value)
+                                        field.onChange(value);
                                     }}
                                 >
                                     <FormControl>
-                                        <SelectTrigger className="w-[100%]">
+                                        <SelectTrigger className="w-full">
                                             <SelectValue placeholder="เลือกประเภทคำขอ" />
                                         </SelectTrigger>
                                     </FormControl>
@@ -130,10 +138,7 @@ const requestHeaderForm = () => {
                                         <SelectGroup>
                                             <SelectLabel>หัวข้อ</SelectLabel>
                                             {subject?.map((data, i) => (
-                                                <SelectItem className="text-base"
-                                                    key={i}
-                                                    value={data.SUBJECT_ID || ''}
-                                                >
+                                                <SelectItem className="text-base" key={i} value={data.SUBJECT_ID || ""}>
                                                     {data.SUBJECT_NAME}
                                                 </SelectItem>
                                             ))}
@@ -157,29 +162,29 @@ const requestHeaderForm = () => {
                                         {...field}
                                         onChange={(e) => field.onChange(e.target.value)}
                                         placeholder="กรอกรายละเอียดของ request"
+                                        rows={5}
                                     />
                                 </FormControl>
                                 <FormMessage />
                             </FormItem>
                         )}
                     />
+                    {/* Multiple File Upload */}
+                    <MultipleFileUpload></MultipleFileUpload>
                     {/* Form Error or success */}
                     <FormError message={error} />
                     <FormSuccess message={success} />
-                    {/* file attachement */}
-                    {/* waiting */}
-                    <Button
-                        type="submit"
-                        disabled={!form.formState.isValid}
-                        className="w-full"
-                    >
-                        ส่งคำขอ
-                    </Button>
+                    {/* Submit Button */}
+                    {false && (
+                        <Button type="submit" disabled={!form.formState.isValid} className="w-full">
+                            ส่งคำขอ
+                        </Button>
+                    )}
 
                 </div>
             </form>
         </Form>
-    )
-}
+    );
+});
 
-export default requestHeaderForm
+export default RequestHeaderForm;

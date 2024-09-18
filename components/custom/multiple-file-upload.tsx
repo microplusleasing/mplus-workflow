@@ -6,7 +6,7 @@ import Image from "next/image";
 
 const MultipleFileUpload = () => {
     const fileInputRef = useRef<HTMLInputElement>(null);
-    const [selectedImages, setSelectedImages] = useState<string[]>([]);
+    const [selectedImages, setSelectedImages] = useState<{ url: string, name: string, size: number }[]>([]);
 
     const handleButtonClick = () => {
         if (fileInputRef.current) {
@@ -17,7 +17,11 @@ const MultipleFileUpload = () => {
     const handleFileChange = () => {
         if (fileInputRef.current && fileInputRef.current.files) {
             const files = Array.from(fileInputRef.current.files);
-            const imageUrls = files.map(file => URL.createObjectURL(file));
+            const imageUrls = files.map(file => ({
+                url: URL.createObjectURL(file),
+                name: file.name,
+                size: file.size
+            }));
             setSelectedImages(prevImages => [...prevImages, ...imageUrls]);
         }
     };
@@ -26,9 +30,18 @@ const MultipleFileUpload = () => {
         setSelectedImages(prevImages => prevImages.filter((_, i) => i !== index));
     };
 
+    const formatFileSize = (size: number) => {
+        if (size < 1024) return `${size} B`;
+        if (size < 1024 * 1024) return `${(size / 1024).toFixed(1)} KB`;
+        return `${(size / (1024 * 1024)).toFixed(1)} MB`;
+    };
+
     return (
         <>
-            <Button variant={"outline"} onClick={handleButtonClick}>
+            <Button 
+                type="button"
+                variant={"outline"} 
+                onClick={handleButtonClick}>
                 <UploadIcon className="w-6 h-6 mr-2" />
                 อัพโหลดเอกสาร
             </Button>
@@ -43,17 +56,24 @@ const MultipleFileUpload = () => {
             </div>
             <div className="flex flex-row space-x-2 gap-x-4 mt-4">
                 <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-4 m-4">
-                    {selectedImages.map((src, index) => (
-                        <div key={index} className="relative w-[250px]">
+                    {selectedImages.map((image, index) => (
+                        <div key={index} className="relative w-[100px] group">
                             <AspectRatio ratio={16 / 9} className="bg-muted">
                                 <Image
-                                    src={src}
+                                    src={image.url}
                                     alt={`Selected image ${index + 1}`}
                                     fill
-                                    className="h-full w-full rounded-md object-cover shadow-lg"
+                                    className="h-full w-full rounded-md object-cover border border-gray-300"
                                 />
+                                <div className="absolute top-0 left-0 bg-black bg-opacity-50 text-white text-xs p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
+                                    {image.name}
+                                </div>
+                                <div className="absolute bottom-0 left-0 bg-black bg-opacity-50 text-white text-xs p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
+                                    {formatFileSize(image.size)}
+                                </div>
                             </AspectRatio>
                             <button
+                                type="button"
                                 onClick={() => handleDeleteImage(index)}
                                 className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-md"
                             >

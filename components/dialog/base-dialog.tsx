@@ -9,38 +9,27 @@ import {
     DialogTrigger,
 } from "@/components/ui/dialog"
 
-interface BaseDialogPropsBase {
+interface BaseDialogProps {
     children?: React.ReactNode
     width?: string
+    footer?: React.ReactNode
     dialogTitle: string
     dialogDescription: string
     isOpen: boolean
     setIsOpen: (isOpen: boolean) => void
 }
 
-interface withButton extends BaseDialogPropsBase {
-    btnSubmitLabel: string
-    onSubmit: () => Promise<void> | void
-}
-
-interface withoutButton extends BaseDialogPropsBase {
-    btnSubmitLabel?: never
-    onSubmit?: never
-}
-
-type BaseDialogProps = withButton | withoutButton
 
 export function BaseDialog({
     children,
     width,
+    footer,
     dialogTitle,
     dialogDescription,
     isOpen,
-    setIsOpen,
-    btnSubmitLabel,
-    onSubmit
+    setIsOpen
 }: BaseDialogProps) {
-    const widthClass = width ? `min-w-[${width}]` : "w-full"
+    // const widthClass = width ? `min-w-[${width}]` : "w-full"
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
@@ -52,8 +41,8 @@ export function BaseDialog({
                 </Button>
             </DialogTrigger>
             {/* <DialogContent className="sm:max-w-[425px]"> */}
-            <DialogContent className={widthClass}>
-                <DialogHeader>
+            <DialogContent className="min-w-[80%] max-h-[95%] overflow-hidden px-0">
+                <DialogHeader className="px-6">
                     <DialogTitle>
                         {dialogTitle}
                     </DialogTitle>
@@ -61,20 +50,14 @@ export function BaseDialog({
                         {dialogDescription}
                     </DialogDescription>
                 </DialogHeader>
-                {children}
-                {btnSubmitLabel && (
-                    <DialogFooter>
-                        <Button
-                            type="submit"
-                            onClick={async () => {
-                                const result = onSubmit()
-                                result instanceof Promise ? await result : result;
-                            }}
-                        >
-                            {btnSubmitLabel}
-                        </Button>
+                <div className="flex-1 overflow-y-auto px-6 py-6">
+                    {children}
+                </div>
+
+                    <DialogFooter className="px-6">
+                        {footer}
                     </DialogFooter>
-                )}
+
             </DialogContent>
         </Dialog>
     )
