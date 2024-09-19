@@ -1,17 +1,8 @@
 import { useRef, useState } from "react";
 import * as z from "zod";
 import { Button } from "@/components/ui/button";
-import { AspectRatio } from "@/components/ui/aspect-ratio";
-import { UploadIcon, Cross1Icon } from "@radix-ui/react-icons";
-import Image from "next/image";
+import { UploadIcon } from "@radix-ui/react-icons";
 import { RequestHeaderSchema } from "@/schemas";
-
-type FileDetails = {
-    fileName: string;
-    fileType: string;
-    fileSize: number;
-    fileContent: Blob;
-};
 
 type MultipleFileUploadProps = {
     onFilesChange: (files: z.infer<typeof RequestHeaderSchema.shape.files_field>) => void; // Callback to pass files back to the parent
@@ -50,6 +41,9 @@ const MultipleFileUpload = ({ onFilesChange }: MultipleFileUploadProps) => {
                 );
                 return updatedImages;
             });
+
+            // Reset file input value to allow re-uploading the same file
+            fileInputRef.current.value = "";
         }
     };
 
@@ -78,12 +72,12 @@ const MultipleFileUpload = ({ onFilesChange }: MultipleFileUploadProps) => {
 
     return (
         <>
-            <Button 
+            <Button
                 type="button"
-                variant={"outline"} 
+                variant={"outline"}
                 onClick={handleButtonClick}>
                 <UploadIcon className="w-6 h-6 mr-2" />
-                อัพโหลดเอกสาร
+                อัพโหลดเอกสาร (clone)
             </Button>
             <div>
                 <input
@@ -94,34 +88,86 @@ const MultipleFileUpload = ({ onFilesChange }: MultipleFileUploadProps) => {
                     onChange={handleFileChange}
                 />
             </div>
-            <div className="flex flex-row space-x-2 gap-x-4 mt-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5 gap-x-6 gap-y-4 m-4">
-                    {selectedImages.map((image, index) => (
-                        <div key={index} className="relative w-[100px] group">
-                            <AspectRatio ratio={16 / 9} className="bg-muted">
-                                <Image
-                                    src={image.url}
-                                    alt={`Selected image ${index + 1}`}
-                                    fill
-                                    className="h-full w-full rounded-md object-cover border border-gray-300"
-                                />
-                                <div className="absolute top-0 left-0 bg-black bg-opacity-50 text-white text-xs p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
-                                    {image.name}
-                                </div>
-                                <div className="absolute bottom-0 left-0 bg-black bg-opacity-50 text-white text-xs p-1 rounded-md opacity-0 group-hover:opacity-100 transition-opacity">
-                                    {formatFileSize(image.size)}
-                                </div>
-                            </AspectRatio>
-                            <button
-                                type="button"
-                                onClick={() => handleDeleteImage(index)}
-                                className="absolute top-1 right-1 bg-white rounded-full p-1 shadow-md"
+
+            {/* expirment */}
+            <div className="flex flex-wrap">
+                {selectedImages.map((image, index) => {
+                    const isImageFile = image.file.type.startsWith("image/");
+                    // className={isImageFile ? "bg-[rgba(5,5,5,0.4)] hover:bg-[rgba(5,5,5,0.45)]": ""}
+                    return (
+
+                        <li
+                            key={index}
+                            id={URL.createObjectURL(image.file)}
+                            className="block p-1 w-1/2 sm:w-1/3 md:w-1/4 lg:w-1/6 xl:w-1/8 h-24"
+                        >
+                            <article
+                                className="group hasImage w-full h-full rounded-md focus:outline-none focus:shadow-outline bg-gray-100 cursor-pointer relative text-transparent hover:text-white shadow-sm"
                             >
-                                <Cross1Icon className="w-3 h-3 text-red-500" />
-                            </button>
-                        </div>
-                    ))}
-                </div>
+                                {/* Image preview element */}
+                                {isImageFile && (
+                                    <img
+                                        alt={image.name}
+                                        className="img-preview w-full h-full sticky object-cover rounded-md bg-fixed"
+                                        src={image.url}
+                                    />
+                                )}
+                                {/*  Section containing file details and delete button */}
+
+                                <section className={`flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3 ${isImageFile ? "hover:bg-[rgba(5,5,5,0.4)]" : ""}`}>
+                                    {/* file name */}
+                                    <h1
+                                        className={`flex-1 ${isImageFile ? "" : "text-black group-hover:text-customBlue"
+                                            }`}
+                                    >
+                                        {image.name}
+                                    </h1>
+                                    <div className="flex">
+                                        <span
+                                            className={isImageFile ? "p-1" : "p-1 text-customBlue"}
+                                        >
+                                            <i>
+                                                {/* icon for image */}
+                                                <svg
+                                                    className={isImageFile ? "fill-current w-4 h-4 ml-auto pt-1" : "fill-current w-4 h-4 ml-auto pt-1 text-gray-700"}
+                                                    xmlns="http://www.w3.org/2000/svg"
+                                                    width="24"
+                                                    height="24"
+                                                    viewBox="0 0 24 24"
+                                                >
+                                                    <path d={isImageFile ? "M5 8.5c0-.828.672-1.5 1.5-1.5s1.5.672 1.5 1.5c0 .829-.672 1.5-1.5 1.5s-1.5-.671-1.5-1.5zm9 .5l-2.519 4-2.481-1.96-4 5.96h14l-5-8zm8-4v14h-20v-14h20zm2-2h-24v18h24v-18z" : "M15 2v5h5v15h-16v-20h11zm1-2h-14v24h20v-18l-6-6z"} />
+                                                </svg>
+                                            </i>
+                                        </span>
+
+                                        {/* file size */}
+                                        <p
+                                            className={`p-1 text-xs ${isImageFile ? "" : "text-gray-700"}`}
+                                        >
+                                            {formatFileSize(image.size)}
+                                        </p>
+                                        {/* delete button */}
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDeleteImage(index)}
+                                            className={`ml-auto focus:outline-none hover:bg-gray-300 p-1 rounded-md ${isImageFile ? "hover:bg-[rgba(5,5,5,0.45)]" : "text-gray-800"}`}
+                                        >
+                                            <svg
+                                                className="pointer-events-none fill-current w-4 h-4 ml-auto"
+                                                xmlns="http://www.w3.org/2000/svg"
+                                                width="24"
+                                                height="24"
+                                                viewBox="0 0 24 24"
+                                            >
+                                                <path className="pointer-events-none" d="M3 6l3 18h12l3-18h-18zm19-4v2h-20v-2h5.711c.9 0 1.631-1.099 1.631-2h5.316c0 .901.73 2 1.631 2h5.711z" />
+                                            </svg>
+                                        </button>
+                                    </div>
+                                </section>
+                            </article>
+                        </li >
+                    )
+                })}
             </div>
         </>
     );

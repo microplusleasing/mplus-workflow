@@ -58,7 +58,9 @@ const config = {
   				'3': 'hsl(var(--chart-3))',
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
-  			}
+  			},
+			// Add custom blue color
+			customBlue: '#2b6cb0'
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

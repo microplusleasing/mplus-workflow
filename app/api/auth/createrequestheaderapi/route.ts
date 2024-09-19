@@ -4,32 +4,52 @@ import { getSession } from '@/lib/session';
 import { v4 as uuidv4 } from 'uuid';
 import * as z from 'zod';
 import { RequestHeaderSchema } from '@/schemas';
+import fs from 'fs';
 import { NextRequest, NextResponse } from 'next/server';
+import { IncomingForm } from 'formidable';
+
 
 // API route handler
-export const POST = async (req: NextRequest): Promise<NextResponse> => {
+export async function POST(req: any): Promise<NextResponse> {
     try {
         // Get session
-        const fd = req.formData
         const session = await getSession();
         if (!session) {
             return NextResponse.json({ error: 'ไม่พบ session' }, { status: 401 });
         }
 
-         // Parse the request body
-         const body = await req.json();
+        const formData = await req.formData()
+
+        const title_name_field = formData.get('title_name_field') as string;
+        const subject_id_field = formData.get('subject_id_field') as string;
+        const request_detail_field = formData.get('request_detail_field') as string;
+
+        // Initialize an array to hold files
+        const filesArray: File[] = [];
+
+        // Iterate over formData entries
+        formData.forEach((value: FormDataEntryValue, key: string) => {
+            if (value instanceof File) {
+                // Add the file to the array
+                filesArray.push(value);
+            }
+        });
 
         // Validate request body
-        const validatedFields = RequestHeaderSchema.safeParse(body);
+        const validatedFields = RequestHeaderSchema.safeParse({
+            title_name_field,
+            subject_id_field,
+            request_detail_field
+        });
+
+        console.log(validatedFields.error)
         if (!validatedFields.success) {
             return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ ' }, { status: 400 });
         }
 
-        const { title_name_field, subject_id_field, request_detail_field, files_field } = validatedFields.data;
-
         // get stage_loa from X_SUBJECT_LOA
-        
-        const loa = await sqldb.x_SUBJECT_LOA.findUnique({where: {SUBJECT_ID: subject_id_field}});
+
+        const loa = await sqldb.x_SUBJECT_LOA.findUnique({ where: { SUBJECT_ID: subject_id_field } });
 
         if (!loa) {
             return NextResponse.json({ error: 'ไม่พบข้อมูล LOA' }, { status: 404 });
@@ -43,7 +63,7 @@ export const POST = async (req: NextRequest): Promise<NextResponse> => {
         const loa_id = '10654007'; // Retrieve data from LOA (Oracle table)
         const detail_id = uuidv4();
         const request_detail = request_detail_field;
-        const file_count_attached = files_field ? files_field.length : 0;
+        const file_count_attached = filesArray ? filesArray.length : 0;
 
         // Wrap the database actions in a transaction
         const result = await sqldb.$transaction(async (transaction) => {
@@ -59,6 +79,7 @@ export const POST = async (req: NextRequest): Promise<NextResponse> => {
             });
 
             const doc_no = createdHeader.DOC_NO;
+
             if (!doc_no) {
                 throw new Error('Failed to create doc_no in X_REQUEST_OTHER_HEADER');
             }
@@ -73,19 +94,45 @@ export const POST = async (req: NextRequest): Promise<NextResponse> => {
                 },
             });
 
-            return [createdHeader, createdDetail];
+            const createDetailAttachedFiles = filesArray.map(async (file: File, i) => {
+                const file_id = uuidv4();
+                const file_name = file.name;
+                const file_type = file.type;
+                const file_arrayBuffer = await file.arrayBuffer();
+
+                // Convert the ArrayBuffer to a Buffer for storing in the database
+                const file_date = Buffer.from(file_arrayBuffer);
+
+                return await transaction.x_REQUEST_OTHER_DETAIL_ATTACH.create({
+                    data: {
+                        FILE_ID: file_id,
+                        FILE_NO: i + 1,
+                        DETAIL_ID: detail_id,
+                        FILE_NAME: file_name,
+                        FILE_DATA: file_date,
+                        FILE_TYPE: file_type,
+                        UPD_USER: requester,
+                    },
+                });
+            });
+
+            await Promise.all(createDetailAttachedFiles);
+
+            return { createdHeader, createdDetail, createDetailAttachedFiles };
         });
 
-        if (!result || !result[0] || !result[1]) {
+        if (!result || !result.createdHeader || !result.createdDetail) {
             return NextResponse.json({ error: 'ไม่สามารถสร้างรายการคำขอได้' }, { status: 500 });
         }
 
-        const [header, detail] = result;
+        const { createdHeader: header, createdDetail: detail, createDetailAttachedFiles: attach } = result;
 
         return NextResponse.json({ success: `Request created successfully (DOC_NO: ${header.DOC_NO})` }, { status: 200 });
+        // return NextResponse.json({ success: 'Request created successfully' }, { status: 200 });
     } catch (error: any) {
 
         console.error('Error:', error);
-        return NextResponse.json({ error: `ERROR : ${error.message ?? 'No error message' }` }, { status: 500 });
+        return NextResponse.json({ error: `ERROR : ${error.message ?? 'No error message'}` }, { status: 500 });
     }
+
 }

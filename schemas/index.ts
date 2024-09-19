@@ -18,10 +18,10 @@ export const RequestHeaderSchema = z.object({
         message: "กรุณากรอกข้อมูลไม่เกิน 100 ตัวอักษร"
     }),
     // id ของ subject
-    subject_id_field: z.string().trim().min(1, { message: "เลือก subject ที่ต้องการ" }),
+    subject_id_field: z.string().trim().min(1, { message: "เลือกประเภทคำขอที่ต้องการ" }),
     // รายละเอียดของ request
     request_detail_field: z.string().trim().min(1, {
-        message: "กรุณากรอกรายละเอียดของ request"
+        message: "กรุณากรอกรายละเอียดของคำขอ"
     }).max(4000, {
         message: "กรุณากรอกข้อมูลไม่เกิน 4000 ตัวอักษร"
     }),

@@ -2,7 +2,7 @@ import * as z from "zod"
 import { RequestHeaderSchema } from "@/schemas";
 
 // Client-side function to call the API route
-export const createRequestHeader = async (values: z.infer<typeof RequestHeaderSchema>) => {
+export const createrequestheaderapi = async (values: z.infer<typeof RequestHeaderSchema>) => {
     try {
 
         // Create a new FormData object
@@ -16,18 +16,26 @@ export const createRequestHeader = async (values: z.infer<typeof RequestHeaderSc
         // Append the files to the FormData object
         if (values.files_field) {
             values.files_field.forEach((file, index) => {
-                formData.append(`files_field[${index}][fileName]`, file.fileName);
-                formData.append(`files_field[${index}][fileType]`, file.fileType);
-                formData.append(`files_field[${index}][fileSize]`, file.fileSize.toString());
-                formData.append(`files_field[${index}][fileContent]`, file.fileContent); // Blob here
+
+                if (file.fileContent instanceof Blob) {
+                    
+                    // create a File object form the Blob with the name and type
+                    const fileToUpload = new File(
+                        [file.fileContent],
+                        file.fileName,
+                        { type: file.fileType }
+                    );
+
+                    formData.append(`files_${index + 1}`, fileToUpload);
+                } else {
+                    console.error('File content is not a Blob');
+                }
+
             });
         }
 
         const response = await fetch('/api/auth/createrequestheaderapi', {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-            },
             body: formData,
         });
 
