@@ -1,5 +1,8 @@
 import * as z from "zod"
 import { RequestHeaderSchema } from "@/schemas";
+import { IResFetchrequestotherheaderlist } from "@/interfaces/apis/fetchrequestotherheaderlist/i-res-fetchrequestotherheaderlist";
+import { IResponseError } from "@/interfaces/apis/i-response-error";
+import { X_REQUEST_OTHER_HEADER } from "@prisma/client";
 
 // Client-side function to call the API route
 export const createrequestheaderapi = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -18,7 +21,7 @@ export const createrequestheaderapi = async (values: z.infer<typeof RequestHeade
             values.files_field.forEach((file, index) => {
 
                 if (file.fileContent instanceof Blob) {
-                    
+
                     // create a File object form the Blob with the name and type
                     const fileToUpload = new File(
                         [file.fileContent],
@@ -51,3 +54,37 @@ export const createrequestheaderapi = async (values: z.infer<typeof RequestHeade
         return { error: 'Something went wrong' };
     }
 };
+
+export const fetchrequestotherheaderlist = async (req: any): Promise<IResFetchrequestotherheaderlist | IResponseError> => {
+    try {
+        const response = await fetch('/api/auth/fetchrequestotherheaderlist', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        });
+
+        if (!response.ok) {
+            const error = await response.json();
+            const responseData = {
+                status: response.status,
+                message: error.message,
+                data: []
+            } as IResFetchrequestotherheaderlist;
+            return responseData;
+        }
+
+        const data = await response.json() as (X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[];
+        const responseData = {
+            status: response.status,
+            message: 'Success',
+            data: data
+        } as IResFetchrequestotherheaderlist
+
+        return responseData
+
+    } catch (e) {
+        console.error('Error (fetchrequestotherheaderlist):', e);
+        return { err_message: 'Error (fetchrequestotherheaderlist):', e } as IResponseError
+    }
+}

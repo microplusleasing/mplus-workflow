@@ -10,14 +10,17 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { createrequestheaderapi } from "@/action/createRequstHeader";
+import { createrequestheaderapi } from "@/lib/mssql-service";
 import { FormError } from "./form-error";
 import { FormSuccess } from "./form-success";
 import MultipleFileUpload from "../custom/multiple-file-upload";
+import { BeatLoader, FadeLoader } from "react-spinners";
 
 type Props = {
     subject: X_SUBJECT_LOA[];
     onFormvalidityChange: (isValid: boolean) => void;
+    onFormCreateSuccess: (success: boolean, successMessage: string) => void;
+    onLoading: (loading: boolean) => void;
 };
 
 // Wrap the form in forwardRef to enable ref forwarding
@@ -27,7 +30,15 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
     const [subject, setSubject] = useState<Props["subject"]>([]);
     const [isPending, startTransition] = useTransition();
 
+    /* ... loading subject data ... */
+    const [loading, setLoading] = useState(true);
+
+    /* ... loadng create request header ... */
+    const [loadingCreateRequestHeader, setLoadingCreateRequestHeader] = useState(false);
+
+    // เรียกข้อมูลจาก API ที่เก็บข้อมูลในตาราง X_SUBJECT_LOA มาแสดงผลใน dropdown จังหวะ page init
     useEffect(() => {
+        setLoading(true);
         const fetchdata = async () => {
             fetch("/api/auth/fetchsubjectmaster", {
                 method: "GET",
@@ -43,14 +54,19 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                     if (data) {
                         setSubject(data);
                     }
+
+                    setLoading(false)
                 })
-                .catch((e) => setError(`พบข้อผิดพลาด ${e.message ? "(" + e.message + ")" : ""}`));
+                .catch((e) => {
+                    setError(`พบข้อผิดพลาด ${e.message ? "(" + e.message + ")" : ""}`)
+                    setLoading(false)
+                });
         };
 
         fetchdata();
     }, []);
 
-
+    // กำหนดค่าเริ่มต้นให้กับ form และกำหนด resolver ให้กับ form (ref. on RequestHeaderSchema)
     const form = useForm<z.infer<typeof RequestHeaderSchema>>({
         resolver: zodResolver(RequestHeaderSchema),
         mode: "onChange",
@@ -62,17 +78,17 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
         },
     });
 
-    // Function to update the form's file field
+    // เพื่อส่งค่าไปยังหน้า MultipleFileUpload.tsx และรับค่ากลับมา
     const handleFilesChange = (files: z.infer<typeof RequestHeaderSchema.shape.files_field>) => {
         form.setValue("files_field", files); // Set the files_field in the form
     };
 
-    // Notify parent of form validity when it changes
+    // ใช้สำหรับการแสดงผล enable/disable ปุ่ม submit ในหน้า workflow/page.tsx ด้วยค่า valid จากหน้านี้
     useEffect(() => {
         props.onFormvalidityChange(form.formState.isValid);
     }, [form.formState.isValid, props]);
 
-    // Expose the form submit handler via useImperativeHandle
+    // ใช้สำหรับเรียกใช้ function ในหน้านี้ จากหน้า workflow/page.tsx ผ่านปุ่ม submit ในหน้า workflow/page.tsx
     useImperativeHandle(ref, () => ({
         handleSubmitForm: () => {
             form.handleSubmit(onSubmit)();
@@ -81,9 +97,10 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
     }));
 
     const onSubmit = (values: z.infer<typeof RequestHeaderSchema>) => {
+        setLoadingCreateRequestHeader(true);
         setError("");
         setSuccess("");
-        startTransition(() => {
+        startTransition(async () => {
             createrequestheaderapi(values)
                 .then((data) => {
                     if (data?.error) {
@@ -92,15 +109,39 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                     if (data?.success) {
                         setSuccess(data.success);
                     }
+
+                    setLoadingCreateRequestHeader(false)
                 })
-                .catch(() => setError("Something went wrong"));
+                .catch(() => {
+                    setError("Something went wrong")
+                    setLoadingCreateRequestHeader(false)
+                });
         });
     };
+
+    // ใช้ส่งค่ากลับไปยัง workflow/page.tsx เพื่อแสดง toast และปิด dialog
+    useEffect(() => {
+        if (success) {
+            // Notify parent component of success
+            props.onFormCreateSuccess(true, success);
+        }
+    }, [success]);
+
+    // ใช้สำหรับการแสดงผล loading ปุ่มสร้าง ในหน้า workflow/page.tsx
+    useEffect(() => {
+        props.onLoading(loadingCreateRequestHeader)
+    }, [loadingCreateRequestHeader])
 
     return (
         <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
                 <div className="space-y-4">
+                    {/* แสดง loading spinner ในระหว่างโหลดข้อมูล subject */}
+                    {loading && (
+                        <div className="flex justify-center items-center">
+                            <BeatLoader></BeatLoader>
+                        </div>
+                    )}
                     {/* Title name */}
                     <FormField
                         control={form.control}
@@ -111,7 +152,7 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                                 <FormControl>
                                     <Input
                                         {...field}
-                                        disabled={isPending}
+                                        disabled={isPending || loading || loadingCreateRequestHeader}
                                         onChange={(e) => field.onChange(e.target.value)}
                                         placeholder="กรอกหัวข้อของ request"
                                         type="text"
@@ -128,12 +169,13 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                         name="subject_id_field"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>ประเภทคำขอ</FormLabel>
+                                <FormLabel>ประเภทคำขอ </FormLabel>
                                 <Select
                                     value={field.value}
                                     onValueChange={(value) => {
                                         field.onChange(value);
                                     }}
+                                    disabled={isPending || loading || loadingCreateRequestHeader}
                                 >
                                     <FormControl>
                                         <SelectTrigger className="w-full">
@@ -167,6 +209,7 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                                     <Textarea
                                         {...field}
                                         onChange={(e) => field.onChange(e.target.value)}
+                                        disabled={isPending || loading || loadingCreateRequestHeader}
                                         placeholder="กรอกรายละเอียดของ request"
                                         rows={5}
                                     />
@@ -181,12 +224,6 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                     {/* Form Error or success */}
                     <FormError message={error} />
                     <FormSuccess message={success} />
-                    {/* Submit Button */}
-                    {false && (
-                        <Button type="submit" disabled={!form.formState.isValid} className="w-full">
-                            ส่งคำขอ
-                        </Button>
-                    )}
 
                 </div>
             </form>

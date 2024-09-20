@@ -77,7 +77,7 @@ const MultipleFileUpload = ({ onFilesChange }: MultipleFileUploadProps) => {
                 variant={"outline"}
                 onClick={handleButtonClick}>
                 <UploadIcon className="w-6 h-6 mr-2" />
-                อัพโหลดเอกสาร (clone)
+                อัพโหลดเอกสาร
             </Button>
             <div>
                 <input

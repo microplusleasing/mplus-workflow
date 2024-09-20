@@ -13,6 +13,7 @@ interface BaseDialogProps {
     children?: React.ReactNode
     width?: string
     footer?: React.ReactNode
+    disableClickOutside?: boolean
     dialogTitle: string
     dialogDescription: string
     isOpen: boolean
@@ -24,12 +25,13 @@ export function BaseDialog({
     children,
     width,
     footer,
+    disableClickOutside,
     dialogTitle,
     dialogDescription,
     isOpen,
     setIsOpen
 }: BaseDialogProps) {
-    // const widthClass = width ? `min-w-[${width}]` : "w-full"
+    const widthClass = width ? `min-w-[${width}]` : "w-full"
     return (
         <Dialog open={isOpen} onOpenChange={setIsOpen}>
             <DialogTrigger asChild>
@@ -41,7 +43,12 @@ export function BaseDialog({
                 </Button>
             </DialogTrigger>
             {/* <DialogContent className="sm:max-w-[425px]"> */}
-            <DialogContent className="min-w-[80%] max-h-[95%] overflow-hidden px-0">
+            <DialogContent 
+            className={`${widthClass} min-h-[80%] max-h-[95%] overflow-hidden px-0`}
+            onInteractOutside={(e) => {
+                disableClickOutside ? e.preventDefault() : null
+            }}
+            >
                 <DialogHeader className="px-6">
                     <DialogTitle>
                         {dialogTitle}

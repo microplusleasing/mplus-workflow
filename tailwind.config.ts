@@ -11,7 +11,7 @@ const config = {
   prefix: "",
   theme: {
   	container: {
-  		center: true,
+  		center: 'true',
   		padding: '2rem',
   		screens: {
   			'2xl': '1400px'
@@ -59,8 +59,7 @@ const config = {
   				'4': 'hsl(var(--chart-4))',
   				'5': 'hsl(var(--chart-5))'
   			},
-			// Add custom blue color
-			customBlue: '#2b6cb0'
+  			customBlue: '#2b6cb0'
   		},
   		borderRadius: {
   			lg: 'var(--radius)',

@@ -59,9 +59,12 @@ export async function POST(req: any): Promise<NextResponse> {
         const requester = session.userdata.username;
         const stage_loa = loa.LOA_COUNT;
         const loa_id = '10654007'; // Retrieve data from LOA (Oracle table)
+
         const detail_id = uuidv4();
         const request_detail = request_detail_field;
         const file_count_attached = filesArray ? filesArray.length : 0;
+
+        const comment_id = uuidv4();
 
         // Wrap the database actions in a transaction
         const result = await sqldb.$transaction(async (transaction) => {
@@ -85,10 +88,23 @@ export async function POST(req: any): Promise<NextResponse> {
             const createdDetail = await transaction.x_REQUEST_OTHER_DETAIL.create({
                 data: {
                     DETAIL_ID: detail_id,
+                    COMMENT_ID: comment_id,
                     DOC_NO: doc_no,
                     DOC_ID: doc_id,
                     REQUEST_DETAIL: request_detail,
                     FILE_COUNT_ATTACHED: file_count_attached,
+                },
+            });
+
+            const createComment = await transaction.x_REQUEST_OTHER_DETAIL_COMMENT.create({
+                data: {
+                    COMMENT_ID: comment_id,
+                    DETAIL_ID: detail_id,
+                    DOC_NO: doc_no,
+                    DOC_ID: doc_id,
+                    STAGE_COMMENT: request_detail,
+                    UPD_USER: requester,
+                    REWORK_FLOW: '0'
                 },
             });
 
@@ -116,14 +132,14 @@ export async function POST(req: any): Promise<NextResponse> {
 
             await Promise.all(createDetailAttachedFiles);
 
-            return { createdHeader, createdDetail, createDetailAttachedFiles };
+            return { createdHeader, createdDetail, createComment, createDetailAttachedFiles };
         });
 
-        if (!result || !result.createdHeader || !result.createdDetail) {
+        if (!result || !result.createdHeader || !result.createComment || !result.createdDetail) {
             return NextResponse.json({ error: 'ไม่สามารถสร้างรายการคำขอได้' }, { status: 500 });
         }
 
-        const { createdHeader: header, createdDetail: detail, createDetailAttachedFiles: attach } = result;
+        const { createdHeader: header, createdDetail: detail, createComment: comment, createDetailAttachedFiles: attach } = result;
 
         return NextResponse.json({ success: `Request created successfully (DOC_NO: ${header.DOC_NO})` }, { status: 200 });
         // return NextResponse.json({ success: 'Request created successfully' }, { status: 200 });

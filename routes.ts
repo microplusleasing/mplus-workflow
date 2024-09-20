@@ -4,6 +4,8 @@
 */
 export const apiPublicRoutes = [
     "/api/login",
+    "/api/fetchloabyusername",
+    "/api/fetchrequestotherheaderlist"
 ]
 
 /**
