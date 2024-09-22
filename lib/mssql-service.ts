@@ -1,11 +1,14 @@
 import * as z from "zod"
 import { RequestHeaderSchema } from "@/schemas";
-import { IResFetchrequestotherheaderlist } from "@/interfaces/apis/fetchrequestotherheaderlist/i-res-fetchrequestotherheaderlist";
+import { IResFetchrequestheaderlist } from "@/interfaces/apis/fetchrequestheaderlist/i-res-fetchrequestheaderlist";
 import { IResponseError } from "@/interfaces/apis/i-response-error";
-import { X_REQUEST_OTHER_HEADER } from "@prisma/client";
+import { X_REQUEST_OTHER_DETAIL, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
+import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
+import { IResFetchhistoryrequestheaderlist } from "@/interfaces/apis/fetchhistoryrequestheaderlist/i-res-fetchhistoryrequestheaderlist";
+import { IResSendrequestheader } from "@/interfaces/apis/sendrequestheader/i-res-sendrequestheader";
 
 // Client-side function to call the API route
-export const createrequestheaderapi = async (values: z.infer<typeof RequestHeaderSchema>) => {
+export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
     try {
 
         // Create a new FormData object
@@ -37,7 +40,7 @@ export const createrequestheaderapi = async (values: z.infer<typeof RequestHeade
             });
         }
 
-        const response = await fetch('/api/auth/createrequestheaderapi', {
+        const response = await fetch('/api/auth/createrequestheader', {
             method: 'POST',
             body: formData,
         });
@@ -55,36 +58,69 @@ export const createrequestheaderapi = async (values: z.infer<typeof RequestHeade
     }
 };
 
-export const fetchrequestotherheaderlist = async (req: any): Promise<IResFetchrequestotherheaderlist | IResponseError> => {
+/* ... for now handle with only 'POST' and 'GET' method (you can addmore method type if you need)... */
+async function fetchapi<FetchResponseType, ApiResponseType extends { status: number; message: string; data: FetchResponseType }>(
+    url: string,
+    method: 'GET' | 'POST' = 'GET',
+    body?: any
+): Promise<{ responseData: ApiResponseType; isError: boolean }> {
     try {
-        const response = await fetch('/api/auth/fetchrequestotherheaderlist', {
-            method: 'POST',
+        const options: RequestInit = {
+            method,
             headers: {
                 'Content-Type': 'application/json',
-            }
-        });
+            },
+        };
+
+        if (body) {
+            options.body = JSON.stringify(body);
+        }
+
+        const response = await fetch(url, options);
 
         if (!response.ok) {
             const error = await response.json();
-            const responseData = {
+            const responseData: ApiResponseType = {
                 status: response.status,
                 message: error.message,
-                data: []
-            } as IResFetchrequestotherheaderlist;
-            return responseData;
+                data: [] as FetchResponseType, // Adjust based on your requirements
+            } as ApiResponseType;
+            return { responseData, isError: true };
         }
 
-        const data = await response.json() as (X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[];
-        const responseData = {
+        const data = await response.json() as FetchResponseType;
+        const responseData: ApiResponseType = {
             status: response.status,
             message: 'Success',
-            data: data
-        } as IResFetchrequestotherheaderlist
+            data
+        } as ApiResponseType; // Now U will have status and message
 
-        return responseData
-
+        return { responseData, isError: false };
     } catch (e) {
-        console.error('Error (fetchrequestotherheaderlist):', e);
-        return { err_message: 'Error (fetchrequestotherheaderlist):', e } as IResponseError
+        console.error(`Error (fetchData):`, e);
+        const responseData: ApiResponseType = {
+            status: 500,
+            message: `Error (fetchData): ${e}`,
+            data: [] as FetchResponseType, // Adjust based on your requirements
+        } as ApiResponseType;
+        return { responseData, isError: true };
     }
 }
+
+
+
+export const fetchrequestheaderlist = async (): Promise<{ responseData: IResFetchrequestheaderlist; isError: boolean }> => {
+    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchrequestheaderlist>('/api/auth/fetchrequestheaderlist', 'POST');
+};
+
+export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailcommenthistorybyid, isError: boolean }> => {
+    return fetchapi<(X_REQUEST_OTHER_DETAIL_COMMENT & { X_REQUEST_OTHER_DETAIL: { FILE_COUNT_ATTACHED: number } })[], IResFetchdetailcommenthistorybyid>(`/api/auth/fetchdetailcommenthistorybyid?doc_id=${doc_id}`, 'GET');
+};
+
+export const fetchhistoryrequestheaderlist = async (requestData: { pageno: number, pagesize: number }): Promise<{ responseData: IResFetchhistoryrequestheaderlist, isError: boolean }> => {
+    return fetchapi<X_REQUEST_OTHER_DETAIL[], IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', requestData);
+};
+
+export const sendrequestheader = async (requestData: any): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
+    return fetchapi<any[], IResSendrequestheader>(`/api/auth/sendrequestheader`, 'POST', requestData);
+};

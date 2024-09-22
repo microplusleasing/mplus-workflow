@@ -1,5 +1,6 @@
 "use client"
 
+import { useRouter } from "next/navigation";
 import {
     Dialog,
     DialogContent,
@@ -13,13 +14,12 @@ import { Button } from "../ui/button";
 
 interface AuthDialogProps {
     isOpen: boolean
-    onClickButton: (() => void)
 }
 
 export const AuthDialog = ({
     isOpen,
-    onClickButton
 }: AuthDialogProps) => {
+    const router = useRouter();
     return (
         <Dialog open={isOpen}>
             <DialogTrigger asChild>
@@ -42,7 +42,9 @@ export const AuthDialog = ({
                 <DialogFooter>
                         <Button
                             type="button"
-                            onClick={onClickButton}
+                            onClick={() => {
+                                router.push("/login")
+                            }}
                         >
                             ไปที่หน้า Login
                         </Button>

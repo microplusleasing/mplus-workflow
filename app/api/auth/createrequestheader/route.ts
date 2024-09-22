@@ -58,7 +58,7 @@ export async function POST(req: any): Promise<NextResponse> {
         const doc_id = uuidv4();
         const requester = session.userdata.username;
         const stage_loa = loa.LOA_COUNT;
-        const loa_id = '10654007'; // Retrieve data from LOA (Oracle table)
+
 
         const detail_id = uuidv4();
         const request_detail = request_detail_field;
@@ -74,8 +74,7 @@ export async function POST(req: any): Promise<NextResponse> {
                     REQUESTER: requester,
                     TITLE_NAME: title_name_field,
                     SUBJECT_ID: subject_id_field,
-                    STAGE_LOA: stage_loa,
-                    LOA_ID: loa_id,
+                    STAGE_LOA: stage_loa
                 },
             });
 

@@ -10,11 +10,12 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { createrequestheaderapi } from "@/lib/mssql-service";
+import { createrequestheader } from "@/lib/mssql-service";
 import { FormError } from "./form-error";
 import { FormSuccess } from "./form-success";
 import MultipleFileUpload from "../custom/multiple-file-upload";
-import { BeatLoader, FadeLoader } from "react-spinners";
+import { BeatLoader } from "react-spinners";
+import { AuthDialog } from "../dialog/auth-dialog";
 
 type Props = {
     subject: X_SUBJECT_LOA[];
@@ -36,6 +37,9 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
     /* ... loadng create request header ... */
     const [loadingCreateRequestHeader, setLoadingCreateRequestHeader] = useState(false);
 
+    /* ... auth Dialog ... */
+    const [openAuthDialog, setOpenAuthDialog] = useState(false);
+
     // เรียกข้อมูลจาก API ที่เก็บข้อมูลในตาราง X_SUBJECT_LOA มาแสดงผลใน dropdown จังหวะ page init
     useEffect(() => {
         setLoading(true);
@@ -46,7 +50,14 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                     "Content-Type": "application/json",
                 },
             })
-                .then((res) => res.json())
+                .then((res) => {
+
+                    if (res.status === 403) {
+                        setOpenAuthDialog(true)
+                    }
+
+                    return res.json()
+                })
                 .then((data: X_SUBJECT_LOA[]) => {
                     if (data.length === 0) {
                         setError("No data found");
@@ -101,7 +112,7 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
         setError("");
         setSuccess("");
         startTransition(async () => {
-            createrequestheaderapi(values)
+            createrequestheader(values)
                 .then((data) => {
                     if (data?.error) {
                         setError(data.error);
@@ -185,11 +196,17 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
                                     <SelectContent>
                                         <SelectGroup>
                                             <SelectLabel>หัวข้อ</SelectLabel>
-                                            {subject?.map((data, i) => (
-                                                <SelectItem className="text-base" key={i} value={data.SUBJECT_ID || ""}>
-                                                    {data.SUBJECT_NAME}
+                                            {Array.isArray(subject) && subject.length > 0 ? (
+                                                subject.map((data, i) => (
+                                                    <SelectItem className="text-base" key={i} value={data.SUBJECT_ID || ""}>
+                                                        {data.SUBJECT_NAME}
+                                                    </SelectItem>
+                                                ))
+                                            ) : (
+                                                <SelectItem className="text-base" key="blank-subject" value="no-selection">
+                                                    ไม่พบรายการหัวข้อคำขอในระบบ
                                                 </SelectItem>
-                                            ))}
+                                            )}
                                         </SelectGroup>
                                     </SelectContent>
                                 </Select>
@@ -227,6 +244,9 @@ const RequestHeaderForm = forwardRef((props: Props, ref) => {
 
                 </div>
             </form>
+
+            {/* Auth dialog */}
+            <AuthDialog isOpen={openAuthDialog} />
         </Form>
     );
 });
