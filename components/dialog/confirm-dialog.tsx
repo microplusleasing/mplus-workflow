@@ -16,7 +16,7 @@ interface ConfirmDialogProps {
     setIsOpen: (isOpen: boolean) => void
     onConfirm: () => Promise<void>
     dialogTitle?: string
-    dialogDescription?: string
+    dialogDescription?: string[]
 }
 
 export const ConfirmDialog = ({
@@ -44,9 +44,18 @@ export const ConfirmDialog = ({
                     <AlertDialogTitle>
                         {dialogTitle ?? 'Dialog Title'}
                     </AlertDialogTitle>
-                    <AlertDialogDescription>
-                        {dialogDescription ?? 'Dialog Description'}
-                    </AlertDialogDescription>
+                    {dialogDescription && dialogDescription.length > 1 ? (
+                        dialogDescription.map((desc, index) => (
+                            <AlertDialogDescription
+                                key={index}>
+                                {desc}
+                            </AlertDialogDescription>
+                        ))
+                    ) : (
+                        <AlertDialogDescription>
+                            Dialog Description
+                        </AlertDialogDescription>
+                    )}
                 </AlertDialogHeader>
                 <AlertDialogFooter>
                     <AlertDialogCancel onClick={handleCancle}>ยกเลิก</AlertDialogCancel>

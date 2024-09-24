@@ -1,6 +1,6 @@
 import { X_REQUEST_OTHER_HEADER } from "@prisma/client"
 
-export interface IResFetchrequestheaderlist {
+export interface IResFetchowedrequestheaderlist {
     status: number
     message: string
     data: (X_REQUEST_OTHER_HEADER & {

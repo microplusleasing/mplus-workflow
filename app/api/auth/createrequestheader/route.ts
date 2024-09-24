@@ -53,6 +53,13 @@ export async function POST(req: any): Promise<NextResponse> {
             return NextResponse.json({ error: 'ไม่พบข้อมูล LOA' }, { status: 404 });
         }
 
+        /* ... check each stage is loa 0 or not ... */
+        let is_loa: boolean = false
+        const loaList = await sqldb.x_SUBJECT_LOA_LIST.findUnique({ where: { SUBJECT_ID_LOA_STAGE: { SUBJECT_ID: subject_id_field, LOA_STAGE: 0 } } });
+
+        if (loaList) {
+            is_loa = true
+        }
 
         // Variables for creating records
         const doc_id = uuidv4();
@@ -74,7 +81,8 @@ export async function POST(req: any): Promise<NextResponse> {
                     REQUESTER: requester,
                     TITLE_NAME: title_name_field,
                     SUBJECT_ID: subject_id_field,
-                    STAGE_LOA: stage_loa
+                    STAGE_LOA: stage_loa,
+                    IS_LOA: is_loa
                 },
             });
 

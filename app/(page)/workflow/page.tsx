@@ -7,17 +7,18 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Pencil2Icon, FileTextIcon } from "@radix-ui/react-icons";
 import RequestHeaderForm from "@/components/forms/form-request-other";
-import { fetchrequestheaderlist } from "@/lib/mssql-service";
-import { IResFetchrequestheaderlist } from "@/interfaces/apis/fetchrequestheaderlist/i-res-fetchrequestheaderlist";
+import { fetchowedrequestheaderlist, sendrequestheader } from "@/lib/mssql-service";
+import { IResFetchowedrequestheaderlist } from "@/interfaces/apis/fetchowedrequestheaderlist/i-res-fetchowedrequestheaderlist";
 import { BeatLoader } from "react-spinners";
-import RequestHeaderList from "@/components/custom/request-header-list";
+
 import HistoryRequestHeader from "@/components/custom/history-request-header";
+import OwedRequestHeaderList from "@/components/custom/owed-request-header-list";
 
 const WorkflowPage = () => {
     const { toast } = useToast();
 
     /* ... for x_REQUEST_OTHER_HEADER ... */
-    const [headerList, setHeaderList] = useState<IResFetchrequestheaderlist>({
+    const [owedHeaderList, setOwedHeaderList] = useState<IResFetchowedrequestheaderlist>({
         status: 0,
         message: '',
         data: []
@@ -30,6 +31,9 @@ const WorkflowPage = () => {
 
     const formRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
+
+    /*... loading dialog ... */
+    const [loadingDialog, setLoadingDialog] = useState(false);
 
     /* ... history request header dialog ... */
     const [openDialogHistoryRequestHeader, setOpenDialogHistoryRequestHeader] = useState(false);
@@ -46,20 +50,13 @@ const WorkflowPage = () => {
     }, []);
 
     const fetchData = async () => {
-        const response = await fetchrequestheaderlist();
-        // if ('err_message' in response) {
-        //     console.log('Error:', response.err_message);
-        //     setHeaderList({} as IResFetchrequestheaderlist);
-        // } else {
-        //     setHeaderList(response)
-        // }
-        // setLoading(false);
+        const response = await fetchowedrequestheaderlist();
 
         if (response.isError) {
-            setHeaderList({} as IResFetchrequestheaderlist)
+            setOwedHeaderList({} as IResFetchowedrequestheaderlist)
         }
 
-        setHeaderList(response.responseData)
+        setOwedHeaderList(response.responseData)
         setLoading(false);
     }
 
@@ -86,6 +83,39 @@ const WorkflowPage = () => {
 
     const handleLoadingCreateHeader = (loading: boolean) => {
         setLoadingCreateHeader(loading)
+    }
+
+    /* ... confirm request header ... */
+    const handleApiConfirmReqeustHader = async (doc_id: string) => {
+        setLoadingDialog(true);
+        if (doc_id) {
+            const response = await sendrequestheader({ doc_id: doc_id })
+
+            if (response.isError) {
+                setLoading(false);
+                toast({
+                    title: 'เกิดข้อผิดพลาด ❌',
+                    description: response.responseData.message,
+                    duration: 5000
+                });
+                return;
+            }
+
+            await fetchData();
+            setLoadingDialog(false);
+            toast({
+                title: 'ส่งคำขอสำเร็จ ✅',
+                description: response.responseData.message,
+                duration: 5000
+            })
+        } else {
+            setLoadingDialog(false);
+            toast({
+                title: 'เกิดข้อผิดพลาด ❌',
+                description: 'ไม่สามารถยืนยันคำขอได้ (DOC_ID is empty)',
+                duration: 5000
+            });
+        }
     }
 
     return (
@@ -123,9 +153,10 @@ const WorkflowPage = () => {
             )}
             {/* HeaderList */}
             <div className="mt-7">
-                <RequestHeaderList
-                    headerList={headerList}
+                <OwedRequestHeaderList
+                    owedHeaderList={owedHeaderList}
                     loading={loading}
+                    onConfirmRequestHeader={handleApiConfirmReqeustHader}
                 />
             </div>
 
@@ -176,6 +207,17 @@ const WorkflowPage = () => {
                 dialogTitle="ประวัติรายการคำขอ"
                 dialogDescription="">
                 <HistoryRequestHeader pagesize={10} />
+            </BaseDialog>
+            {/* Loading Dialog */}
+            <BaseDialog
+                dialogTitle="กรุณารอสักครู่"
+                dialogDescription=""
+                isOpen={loadingDialog}
+                setIsOpen={() => false}
+            >
+                <div className="flex items-center justify-center h-[120px]">
+                    <BeatLoader />
+                </div>
             </BaseDialog>
         </div >
     );

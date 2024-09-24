@@ -17,7 +17,7 @@ import MultipleFileUpload from "../custom/multiple-file-upload";
 import { BeatLoader } from "react-spinners";
 import { AuthDialog } from "../dialog/auth-dialog";
 
-type Props = {
+type RequestHeaderFormProps = {
     subject: X_SUBJECT_LOA[];
     onFormvalidityChange: (isValid: boolean) => void;
     onFormCreateSuccess: (success: boolean, successMessage: string) => void;
@@ -25,10 +25,10 @@ type Props = {
 };
 
 // Wrap the form in forwardRef to enable ref forwarding
-const RequestHeaderForm = forwardRef((props: Props, ref) => {
+const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
     const [error, setError] = useState<string | undefined>("");
     const [success, setSuccess] = useState<string | undefined>("");
-    const [subject, setSubject] = useState<Props["subject"]>([]);
+    const [subject, setSubject] = useState<RequestHeaderFormProps["subject"]>([]);
     const [isPending, startTransition] = useTransition();
 
     /* ... loading subject data ... */

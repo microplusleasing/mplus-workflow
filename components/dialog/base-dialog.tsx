@@ -43,7 +43,7 @@ export function BaseDialog({
             </DialogTrigger>
             {/* <DialogContent className="sm:max-w-[425px]"> */}
             <DialogContent 
-            className={`min-h-[80%] max-h-[95%] overflow-hidden px-0 ${iswide ? 'min-w-[80%]' : 'w-full'} `}
+            className={`${iswide ? 'min-h-[80%] max-h-[95%]' : ''} overflow-hidden px-0 ${iswide ? 'min-w-[80%]' : 'w-full'} `}
             onInteractOutside={(e) => {
                 disableClickOutside ? e.preventDefault() : null
             }}

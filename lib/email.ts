@@ -5,10 +5,10 @@ export const sendemail = async (data: IEmailcontext) => {
 
     try {
         const host = process.env.EMAIL_HOST;
-        const email_port = process.env.EMAIL_PORT ? parseInt(process.env.EMAIL_PORT) : 587;
+        const email_port = parseInt(process.env.EMAIL_PORT!, 587);
         const email_server_name = process.env.EMAIL_SERVER_NAME;
-        const email_user = process.env.EMAIL_USER;
-        const email_pass = process.env.EMAIL_PASS;
+        const email_user = process.env.EMAIL_USER!;
+        const email_password = process.env.EMAIL_PASSWORD!;
 
         let transporter = nodemailer.createTransport({
             host: host,
@@ -19,11 +19,11 @@ export const sendemail = async (data: IEmailcontext) => {
             },
             auth: {
                 user: email_user,
-                pass: email_pass
+                pass: email_password
             }
         })
 
-        let info = await transporter.sendMail({
+        await transporter.sendMail({
             from: email_user,
             to: data.to,
             subject: data.subject,

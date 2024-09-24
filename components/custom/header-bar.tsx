@@ -169,7 +169,7 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
                     isOpen={isOpenDialog}
                     setIsOpen={setIsOpenDialog}
                     dialogTitle={dialogConfig[dialogType].dialogTitle}
-                    dialogDescription={dialogConfig[dialogType].dialogDescription}
+                    dialogDescription={[dialogConfig[dialogType].dialogDescription]}
                     onConfirm={dialogConfig[dialogType].onConfirm}
                 />
             )}

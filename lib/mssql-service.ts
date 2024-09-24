@@ -1,8 +1,8 @@
 import * as z from "zod"
 import { RequestHeaderSchema } from "@/schemas";
-import { IResFetchrequestheaderlist } from "@/interfaces/apis/fetchrequestheaderlist/i-res-fetchrequestheaderlist";
+import { IResFetchowedrequestheaderlist } from "@/interfaces/apis/fetchowedrequestheaderlist/i-res-fetchowedrequestheaderlist";
 import { IResponseError } from "@/interfaces/apis/i-response-error";
-import { X_REQUEST_OTHER_DETAIL, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
+import { X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
 import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
 import { IResFetchhistoryrequestheaderlist } from "@/interfaces/apis/fetchhistoryrequestheaderlist/i-res-fetchhistoryrequestheaderlist";
 import { IResSendrequestheader } from "@/interfaces/apis/sendrequestheader/i-res-sendrequestheader";
@@ -109,8 +109,8 @@ async function fetchapi<FetchResponseType, ApiResponseType extends { status: num
 
 
 
-export const fetchrequestheaderlist = async (): Promise<{ responseData: IResFetchrequestheaderlist; isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchrequestheaderlist>('/api/auth/fetchrequestheaderlist', 'POST');
+export const fetchowedrequestheaderlist = async (): Promise<{ responseData: IResFetchowedrequestheaderlist; isError: boolean }> => {
+    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchowedrequestheaderlist>('/api/auth/fetchowedrequestheaderlist', 'POST');
 };
 
 export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailcommenthistorybyid, isError: boolean }> => {
@@ -118,9 +118,9 @@ export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ r
 };
 
 export const fetchhistoryrequestheaderlist = async (requestData: { pageno: number, pagesize: number }): Promise<{ responseData: IResFetchhistoryrequestheaderlist, isError: boolean }> => {
-    return fetchapi<X_REQUEST_OTHER_DETAIL[], IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', requestData);
+    return fetchapi<(X_REQUEST_OTHER_HEADER & {X_SUBJECT_LOA: {SUBJECT_NAME: string}})[], IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', requestData);
 };
 
-export const sendrequestheader = async (requestData: any): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
+export const sendrequestheader = async (requestData: {doc_id: string}): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
     return fetchapi<any[], IResSendrequestheader>(`/api/auth/sendrequestheader`, 'POST', requestData);
 };

@@ -32,7 +32,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             }, where: {
                 REQUESTER: session.userdata.username,
                 STAGE_FLOW: {
-                    // not: null
+                    not: null
                 }
             },include: {
                 X_SUBJECT_LOA: {

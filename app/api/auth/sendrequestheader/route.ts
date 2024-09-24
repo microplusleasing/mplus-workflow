@@ -1,5 +1,4 @@
 import { sqldb } from "@/lib/sqldb"
-import { loa_getDbConnection } from "@/lib/loa-db"
 import { getDbConnection } from "@/lib/db"
 import { getSession } from "@/lib/session"
 import { NextResponse } from "next/server"
@@ -21,6 +20,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             return NextResponse.json(responsedata, { status: 200 })
         }
 
+        console.log('trigger this')
         const body = await request.json()
         const { doc_id } = body
 
@@ -32,6 +32,18 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         
         เมือ loa เข้าระบบจะเห็นรายการในหน้ารายการรออนุมัติ
         */
+
+        /* ... ตรวจสอบว่า DOC_ID นี้มีเงือนไขถูกต้องในการส่ง request หรือไม่ ... */
+        /* ... ต้องไม่มีค่า stage_flow และ requester ตรงกับ session.userdata.username ... */
+        const requestheadercheck = await sqldb.x_REQUEST_OTHER_HEADER.findUnique({
+            where: {
+                DOC_ID: doc_id
+            }
+        })
+        if (!requestheadercheck || requestheadercheck.STAGE_FLOW !== null || (requestheadercheck.REQUESTER !== session.userdata.username)) {
+            return returnError(500, 'DOC_ID ไม่ได้อยู่ในเงื่อนไขที่จะส่งคำขอได้', 500)
+        }
+
 
         /* ... ตรวจสอบ SUBEJCT_ID ว่ามีการกำหนด LOA หรือไม่ ... */
         const requestheader = await sqldb.x_REQUEST_OTHER_HEADER.findUnique({
@@ -55,17 +67,21 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             }
         })
 
+        let connectiondb = await getDbConnection();
+
+        if (!connectiondb.success) {
+            return returnError(500, connectiondb.error, 500)
+        }
+
+        let connection = connectiondb.data
+
         /* ... กำหนดการแจ้งเตือนไปยัง LOA (ถ้ามี) / ถ้าไม่พบ loa ให้ทำการส่ง request ไปยัง X_SUBJECT_LOA_LIST.LOA_STAGE: 1 ... */
         let request_userid: string;
-        if (!loa || !loa.LOA_ID) {
+        /* ... กำหนดตัวแปร stage_loa_0 ให้เป็น โดย stage 0 คือให้ไปหาค่าใน TIMEA : stage 1 ให้ใช้ค่าจาก table X_SUBJECT_LOA_LIST ... */
+        let is_loa: boolean;
+        console.log(`loa is : ${JSON.stringify(loa)}`)
+        if (loa) {
             /*... กรณีที่มีการกำหนด LOA (LOA_STAGE: 0) ให้ส่ง request ไปยัง LOA ที่กำหนดโดยหาจาก oracle database (MPLUS_TIMEA.TIMEA_REVIEWER_APPROVER_LIST) ... */
-            /* ... check loa of each user ... */
-            let connectiondb = await loa_getDbConnection();
-            if (!connectiondb.success) {
-                return returnError(500, connectiondb.error, 500)
-            }
-
-            let timea_connection = connectiondb.data
 
             /* ... create account_id to find loa ... */
             const account_id = `A01-${session.userdata.username}`
@@ -74,7 +90,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 USER_ID: string
             }
 
-            const retrieveloaquery = await timea_connection.execute(
+            const retrieveloaquery = await connection.execute(
                 `
                 SELECT 
                     *
@@ -101,6 +117,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             }
 
             request_userid = loa_username
+            is_loa = true
 
         } else {
             /* ... ถ้าเกิดไม่พบ loa ให้ส่ง request ไปยัง X_SUBJECT_LOA_LIST.LOA_STAGE: 1 ... */
@@ -118,29 +135,21 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             }
 
             request_userid = loa_stage1.LOA_ID
+            is_loa = false
         }
 
         /* ... ขั้นตอนต่อไป ให้ทำการตรวจสอบ email ของ request_userid และส่ง email ไปยัง request_userid ... */
         /* ... ค้นหา email ใน oracle database โดยใช้ username ... */
-        const connectiondb = await getDbConnection()
-
-        if (!connectiondb.success) {
-            return returnError(500, connectiondb.error, 500)
-        }
-
-        let connection = connectiondb.data
-
         interface IEmailqueryoracle {
             EMAIL: string
         }
-
         const emailquery = await connection.execute(
             `
             SELECT 
-                EMAIL
+                B.EMAIL
             FROM
-                USERS A,
-                EMP B
+                BTW.USERS A,
+                BTW.EMP B
             WHERE
                 A.USERID = B.EMP_ID
                 AND A.USERNAME = :username
@@ -167,7 +176,11 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             updaterequestheadertransaction = await sqldb.$transaction(async (transaction) => {
                 const updateRecordRequestHeader = await transaction.x_REQUEST_OTHER_HEADER.update({
                     where: { DOC_ID: doc_id },
-                    data: { STAGE_FLOW: 1 }
+                    data: { 
+                        STAGE_FLOW: is_loa ? 0 : 1,
+                        LOA_ID: request_userid,
+                        IS_LOA: is_loa
+                     }
                 });
 
                 // send email
@@ -177,6 +190,8 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                     text: `You have a new request for approval. Please check the system.`,
                     html: `<b> Test workflow request send <br> อีเมลนี้ส่งด้วยระบบอัตโนมัติกรุณาอย่าตอบกลับ (no reply)</b>`
                 }
+
+                console.log(`email is : ${mailOptions.to}`)
 
                 const emailsend = await sendemail(mailOptions)
 
@@ -188,8 +203,8 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             })
 
         } catch (e: any) {
-            console.error('Error : ', e.message)
-            returnError(500, e.message, 500)
+            console.error(e.message)
+            return returnError(500, e.message, 500)
         }
 
         const repsonseData = {
@@ -206,19 +221,6 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         }
 
         return NextResponse.json(responseData, { status: 500 })
-    } finally {
-        // Cleanup or logging
-        if (sqldb) {
-            await sqldb.$disconnect(); // Only if not using a connection pool
-        }
-        if (dbconnection) {
-            await dbconnection.close(); // Close OracleDB connection if applicable
-        }
-
-        if (loa_dbconnection) {
-            await loa_dbconnection.close(); // Close OracleDB connection if applicable
-        }
-
     }
 
 }
