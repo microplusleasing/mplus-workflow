@@ -17,6 +17,7 @@ export async function POST(req: any): Promise<NextResponse> {
         }
 
         const formData = await req.formData()
+        console.log("Received formData:", formData);
 
         const title_name_field = formData.get('title_name_field') as string;
         const subject_id_field = formData.get('subject_id_field') as string;
@@ -28,8 +29,11 @@ export async function POST(req: any): Promise<NextResponse> {
         // Iterate over formData entries
         formData.forEach((value: FormDataEntryValue, key: string) => {
             if (value instanceof File) {
+                console.log(`File received for key ${key}:`, value);
                 // Add the file to the array
                 filesArray.push(value);
+            } else {
+                console.log(`Non-file value for key ${key}:`, value);
             }
         });
 
@@ -55,9 +59,9 @@ export async function POST(req: any): Promise<NextResponse> {
 
         /* ... check each stage is loa 0 or not ... */
         let is_loa: boolean = false
-        const loaList = await sqldb.x_SUBJECT_LOA_LIST.findUnique({ where: { SUBJECT_ID_LOA_STAGE: { SUBJECT_ID: subject_id_field, LOA_STAGE: 0 } } });
+        const loaListStage1 = await sqldb.x_SUBJECT_LOA_LIST.findUnique({ where: { SUBJECT_ID_LOA_STAGE: { SUBJECT_ID: subject_id_field, LOA_STAGE: 1 } } });
 
-        if (loaList) {
+        if (loaListStage1 && loaListStage1.LOA_ID) {
             is_loa = true
         }
 
@@ -120,6 +124,7 @@ export async function POST(req: any): Promise<NextResponse> {
                 const file_name = file.name;
                 const file_type = file.type;
                 const file_arrayBuffer = await file.arrayBuffer();
+                console.log("ArrayBuffer for file:", file_arrayBuffer);
 
                 // Convert the ArrayBuffer to a Buffer for storing in the database
                 const file_date = Buffer.from(file_arrayBuffer);

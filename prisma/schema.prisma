@@ -8,8 +8,8 @@ datasource db {
 }
 
 model X_REQUEST_OTHER_HEADER {
-  DOC_ID                         String                           @id(map: "PK__X_REQUES__C41D45C2839FB631") @db.NVarChar(50)
-  DOC_NO                         String?                          @unique(map: "UQ__X_REQUES__C41DBC910DD90FDD") @db.NVarChar(20)
+  DOC_ID                         String                           @id(map: "PK__X_REQUES__C41D45C2BF3B0155") @db.NVarChar(50)
+  DOC_NO                         String?                          @unique(map: "UQ__X_REQUES__C41DBC9133FEEDB7") @db.NVarChar(20)
   REQUESTER                      String?                          @db.NVarChar(9)
   TITLE_NAME                     String?                          @db.NVarChar(100)
   SUBJECT_ID                     String?                          @db.NVarChar(3)
@@ -25,23 +25,25 @@ model X_REQUEST_OTHER_HEADER {
 }
 
 model SEQUENCEMONTHTRACKER {
-  SEQUENCENAME String  @id(map: "PK__SEQUENCE__7F5BB408531A7D63") @db.NVarChar(50)
+  SEQUENCENAME String  @id(map: "PK__SEQUENCE__7F5BB4086D6D1C80") @db.NVarChar(50)
   CURRENTMONTH String? @db.NVarChar(6)
 }
 
 model X_REQUEST_OTHER_DETAIL_ATTACH {
-  FILE_ID   String  @id(map: "PK__X_REQUES__49C04C7ABF711C68") @db.VarChar(50)
-  FILE_NO   Int?
-  DETAIL_ID String? @db.NVarChar(50)
-  REWORK_ID String? @db.NVarChar(3)
-  FILE_DATA Bytes?
-  FILE_NAME String? @db.NVarChar(200)
-  FILE_TYPE String? @db.NVarChar(50)
-  UPD_USER  String? @db.NVarChar(10)
+  FILE_ID                String                  @id(map: "PK__X_REQUES__49C04C7AE88F55AF") @db.VarChar(50)
+  FILE_NO                Int?
+  DETAIL_ID              String?                 @db.NVarChar(50)
+  REWORK_ID              String?                 @db.NVarChar(3)
+  FILE_DATA              Bytes
+  FILE_NAME              String                  @db.NVarChar(200)
+  FILE_TYPE              String                  @db.NVarChar(50)
+  UPD_USER               String?                 @db.NVarChar(10)
+  CREATED_TIME           DateTime?               @default(now(), map: "DF__X_REQUEST__CREAT__38996AB5") @db.DateTime
+  X_REQUEST_OTHER_DETAIL X_REQUEST_OTHER_DETAIL? @relation(fields: [DETAIL_ID], references: [DETAIL_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_DETAIL_ID_ATTACH")
 }
 
 model X_SUBJECT_LOA {
-  SUBJECT_ID             String                   @id(map: "PK__X_SUBJEC__F892EEA77A929D5A") @db.NVarChar(3)
+  SUBJECT_ID             String                   @id(map: "PK__X_SUBJEC__F892EEA7848EAC8F") @db.NVarChar(3)
   SUBJECT_NAME           String?                  @db.NVarChar(200)
   LOA_COUNT              Int
   CREATED_TIME           DateTime?                @default(now(), map: "DF__X_SUBJECT__CREAT__24927208") @db.DateTime
@@ -52,7 +54,7 @@ model X_SUBJECT_LOA {
 }
 
 model X_SUBJECT_LOA_TAIL {
-  SUBJECT_ID    String        @id(map: "PK__X_SUBJEC__F892EEA7A6415286") @db.NVarChar(3)
+  SUBJECT_ID    String        @id(map: "PK__X_SUBJEC__F892EEA79A2B9174") @db.NVarChar(3)
   USERID_LOA    String?       @db.NVarChar(10)
   EMAIL_LOA     String?       @db.NVarChar(100)
   X_SUBJECT_LOA X_SUBJECT_LOA @relation(fields: [SUBJECT_ID], references: [SUBJECT_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_STAGE_FLOW_TAIL")
@@ -70,18 +72,20 @@ model X_SUBJECT_LOA_LIST {
 }
 
 model X_REQUEST_OTHER_DETAIL {
-  DETAIL_ID                      String                           @id(map: "PK__X_REQUES__76047C44B331997B") @db.NVarChar(50)
+  DETAIL_ID                      String                           @id(map: "PK__X_REQUES__76047C44DA40E460") @db.NVarChar(50)
   DOC_NO                         String?                          @db.NVarChar(20)
   DOC_ID                         String?                          @db.NVarChar(50)
   COMMENT_ID                     String?                          @db.NVarChar(50)
   REWORK_ID                      String?                          @db.NVarChar(3)
   FILE_COUNT_ATTACHED            Int?
   REQUEST_DETAIL                 String?                          @db.NVarChar(4000)
+  CREATED_TIME                   DateTime?                        @default(now(), map: "DF__X_REQUEST__CREAT__2C3393D0") @db.DateTime
+  X_REQUEST_OTHER_DETAIL_ATTACH  X_REQUEST_OTHER_DETAIL_ATTACH[]
   X_REQUEST_OTHER_DETAIL_COMMENT X_REQUEST_OTHER_DETAIL_COMMENT[]
 }
 
 model X_REQUEST_OTHER_DETAIL_COMMENT {
-  COMMENT_ID             String                  @id(map: "PK__X_REQUES__C55F98D076A8B6C4") @db.NVarChar(50)
+  COMMENT_ID             String                  @id(map: "PK__X_REQUES__C55F98D02C3A372A") @db.NVarChar(50)
   DETAIL_ID              String?                 @db.NVarChar(50)
   DOC_NO                 String?                 @db.NVarChar(20)
   DOC_ID                 String?                 @db.NVarChar(50)
@@ -90,6 +94,7 @@ model X_REQUEST_OTHER_DETAIL_COMMENT {
   STAGE_COMMENT          String?                 @db.NVarChar(4000)
   UPD_USER               String?                 @db.NVarChar(10)
   REWORK_FLOW            String?                 @db.NVarChar(2)
+  CREATED_TIME           DateTime?               @default(now(), map: "DF__X_REQUEST__CREAT__2F10007B") @db.DateTime
   X_REQUEST_OTHER_DETAIL X_REQUEST_OTHER_DETAIL? @relation(fields: [DETAIL_ID], references: [DETAIL_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_DETAIL_ID")
   X_REQUEST_OTHER_HEADER X_REQUEST_OTHER_HEADER? @relation(fields: [DOC_ID], references: [DOC_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_DOC_ID")
 }

@@ -1,6 +1,7 @@
 import { sqldb } from "@/lib/sqldb";
 import { getSession } from "@/lib/session";
 import { NextResponse } from "next/server";
+import { maporacleuser } from "@/lib/oracle-mapping";
 
 export const GET = async (req: Request): Promise<NextResponse> => {
 
@@ -30,7 +31,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
         /* ... check params ...*/
         const url = new URL(req.url)
         const doc_id = url.searchParams.get('doc_id')
-        
+
         if (!doc_id) {
             const responsedata = {
                 status: 400,
@@ -39,11 +40,11 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             }
             return NextResponse.json(responsedata, { status: 200 })
         }
-        
+
 
         /* ดึงข้อมูลจากฐานข้อมูล X_REQUEST_OTHER_DETAIL_COMMENT */
 
-        const detailCommentHistory = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findMany({
+        let detailCommentHistory = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findMany({
             where: {
                 DOC_ID: doc_id
             },
@@ -59,11 +60,18 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             }
         })
 
-        if (detailCommentHistory.length === 0) {
+        /* ... map use oracle ... */
+        const detailCommentHistory_map = await maporacleuser(detailCommentHistory, 'UPD_USER')
+
+        if (!Array.isArray(detailCommentHistory_map)) {
+            return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ' }, { status: 400 })
+        }
+
+        if (detailCommentHistory_map.length === 0) {
             return NextResponse.json({ error: 'NO DATA FOUND' }, { status: 404 })
         }
-    
-        return NextResponse.json(detailCommentHistory, { status: 200 })
+
+        return NextResponse.json(detailCommentHistory_map, { status: 200 })
 
     } catch (e: any) {
         const responseData = {

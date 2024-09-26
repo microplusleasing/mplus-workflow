@@ -65,13 +65,10 @@ const HistoryRequestHeader = ({
                                     <TableCell>{items.CREATED_TIME ? formatDate(items.CREATED_TIME) : '-'}</TableCell>
                                     {/* Conditional rendering based on is_loa and is_approved */}
                                     <TableCell className="text-center">
-                                        {items.IS_LOA ? (
-                                            // Show stage_flow when is_loa is 1
-                                            items.IS_APPROVED === true ? ((items.STAGE_FLOW ?? 0) + 1).toString() +`/${items.STAGE_LOA}` : (items.STAGE_FLOW)?.toString() + `/${items.STAGE_LOA}`
-                                        ) : (
-                                            // Show conditional logic based on is_approved
-                                            items.IS_APPROVED === true ? (items.STAGE_FLOW)?.toString() + `${items.STAGE_LOA}` : ((items.STAGE_FLOW ?? 0) - 1).toString() + `/${items.STAGE_LOA}`
-                                        )}
+                                        {items.IS_APPROVED === true ?
+                                            (items.STAGE_FLOW)?.toString() + `/${items.STAGE_LOA}`
+                                            : ((items.STAGE_FLOW ?? 0) - 1).toString() + `/${items.STAGE_LOA}`
+                                        }
                                     </TableCell>
                                     <TableCell className="text-right">{items.STAGE_FLOW}</TableCell>
                                     <TableCell>waiting</TableCell>

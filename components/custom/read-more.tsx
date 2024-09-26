@@ -22,21 +22,20 @@ const ReadMore = ({ text }: ReadMoreProps) => {
     return (
         <div>
             <p className='text-gray-700'>
-                {isExpanded ? text : `${text.substring(0, 100)}...`}
+                {isExpanded ? text : `${text.substring(0, 350)}...`}
             </p>
             <Button
-                className='mt-2 mb-6'
+                className='mt-2 mb-6 bg-purple-600 text-white hover:bg-purple-500 hover:text-white'
                 size={'sm'}
-                variant={'outline'}
                 onClick={toggleReadMore}
             >
                 {isExpanded ? (
                     <>
-                        Show Less &nbsp;<ChevronUpIcon />
+                        READ LESS &nbsp;<ChevronUpIcon />
                     </>
                 ) : (
                     <>
-                        Show More &nbsp;<ChevronDownIcon />
+                        READ MORE &nbsp;<ChevronDownIcon />
                     </>
                 )}
             </Button>

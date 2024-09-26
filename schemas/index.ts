@@ -36,3 +36,22 @@ export const RequestHeaderSchema = z.object({
         })
     ).optional()
 })
+
+export const EditRequestHeaderSchema = z.object({
+    // รายละเอียดของ request
+    request_detail_field: z.string().trim().min(1, {
+        message: "กรุณากรอกรายละเอียดของคำขอ"
+    }).max(4000, {
+        message: "กรุณากรอกข้อมูลไม่เกิน 4000 ตัวอักษร"
+    }),
+    // ไฟล์แนบ
+    files_field: z.array(
+        z.object({
+            fileName: z.string().min(1, { message: "File name is required" }),
+            fileType: z.string().min(1, { message: "File type is required" }),
+            fileSize: z.number().positive({ message: "File size must be a positive number" })
+            .max(5 * 1024 * 1024, { message: "ขนาดไฟล์ใหญ่เกิน 5MB" }),
+            fileContent: z.instanceof(Blob, { message: "File content must be a Blob" })
+        })
+    ).optional()
+})

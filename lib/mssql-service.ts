@@ -2,10 +2,14 @@ import * as z from "zod"
 import { RequestHeaderSchema } from "@/schemas";
 import { IResFetchowedrequestheaderlist } from "@/interfaces/apis/fetchowedrequestheaderlist/i-res-fetchowedrequestheaderlist";
 import { IResponseError } from "@/interfaces/apis/i-response-error";
-import { X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
+import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
 import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
 import { IResFetchhistoryrequestheaderlist } from "@/interfaces/apis/fetchhistoryrequestheaderlist/i-res-fetchhistoryrequestheaderlist";
 import { IResSendrequestheader } from "@/interfaces/apis/sendrequestheader/i-res-sendrequestheader";
+import { IOracleUsermap } from "./oracle-mapping";
+import { request } from "http";
+import { IResFetchattachfileotherrequestheader } from "@/interfaces/apis/fetchattachfileotherrequestheader/i-res-fetchattachfileotherrequestheader";
+import { IResFetchattachfileotherrequestheaderfix } from "@/interfaces/apis/fetchattachfileotherrequestheader/i-res-fetchattachfileotherrequestheader_fix";
 
 // Client-side function to call the API route
 export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -31,10 +35,10 @@ export const createrequestheader = async (values: z.infer<typeof RequestHeaderSc
                         file.fileName,
                         { type: file.fileType }
                     );
-
+                    console.log("File to upload:", fileToUpload);
                     formData.append(`files_${index + 1}`, fileToUpload);
                 } else {
-                    console.error('File content is not a Blob');
+                    console.error('File content is not a Blob', file.fileContent);
                 }
 
             });
@@ -107,14 +111,12 @@ async function fetchapi<FetchResponseType, ApiResponseType extends { status: num
     }
 }
 
-
-
 export const fetchowedrequestheaderlist = async (): Promise<{ responseData: IResFetchowedrequestheaderlist; isError: boolean }> => {
     return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchowedrequestheaderlist>('/api/auth/fetchowedrequestheaderlist', 'POST');
 };
 
 export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailcommenthistorybyid, isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_DETAIL_COMMENT & { X_REQUEST_OTHER_DETAIL: { FILE_COUNT_ATTACHED: number } })[], IResFetchdetailcommenthistorybyid>(`/api/auth/fetchdetailcommenthistorybyid?doc_id=${doc_id}`, 'GET');
+    return fetchapi<(X_REQUEST_OTHER_DETAIL_COMMENT & { X_REQUEST_OTHER_DETAIL: { FILE_COUNT_ATTACHED: number } }  & IOracleUsermap)[], IResFetchdetailcommenthistorybyid>(`/api/auth/fetchdetailcommenthistorybyid?doc_id=${doc_id}`, 'GET');
 };
 
 export const fetchhistoryrequestheaderlist = async (requestData: { pageno: number, pagesize: number }): Promise<{ responseData: IResFetchhistoryrequestheaderlist, isError: boolean }> => {
@@ -124,3 +126,11 @@ export const fetchhistoryrequestheaderlist = async (requestData: { pageno: numbe
 export const sendrequestheader = async (requestData: {doc_id: string}): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
     return fetchapi<any[], IResSendrequestheader>(`/api/auth/sendrequestheader`, 'POST', requestData);
 };
+
+export const fetchattachfileotherrequestheader = async (request : {detail_id: string}): Promise<{ responseData: IResFetchattachfileotherrequestheader, isError: boolean }> => {
+    return fetchapi<X_REQUEST_OTHER_DETAIL_ATTACH[], IResFetchattachfileotherrequestheader>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
+}
+
+export const fetchattachfileotherrequestheader_fix = async (request : {detail_id: string}): Promise<{ responseData: IResFetchattachfileotherrequestheaderfix, isError: boolean }> => {
+    return fetchapi<{base64: string, filename: string, filetype: string}[], IResFetchattachfileotherrequestheaderfix>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
+}

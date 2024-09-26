@@ -88,8 +88,7 @@ const MultipleFileUpload = ({ onFilesChange }: MultipleFileUploadProps) => {
                     onChange={handleFileChange}
                 />
             </div>
-
-            {/* expirment */}
+            
             <div className="flex flex-wrap">
                 {selectedImages.map((image, index) => {
                     const isImageFile = image.file.type.startsWith("image/");

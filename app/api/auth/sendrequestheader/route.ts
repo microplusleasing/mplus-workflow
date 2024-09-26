@@ -62,7 +62,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             where: {
                 SUBJECT_ID_LOA_STAGE: {
                     SUBJECT_ID: requestheader.SUBJECT_ID,
-                    LOA_STAGE: 0
+                    LOA_STAGE: 1
                 }
             }
         })
@@ -79,8 +79,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         let request_userid: string;
         /* ... กำหนดตัวแปร stage_loa_0 ให้เป็น โดย stage 0 คือให้ไปหาค่าใน TIMEA : stage 1 ให้ใช้ค่าจาก table X_SUBJECT_LOA_LIST ... */
         let is_loa: boolean;
-        console.log(`loa is : ${JSON.stringify(loa)}`)
-        if (loa) {
+        if (loa && !loa.LOA_ID) {
             /*... กรณีที่มีการกำหนด LOA (LOA_STAGE: 0) ให้ส่ง request ไปยัง LOA ที่กำหนดโดยหาจาก oracle database (MPLUS_TIMEA.TIMEA_REVIEWER_APPROVER_LIST) ... */
 
             /* ... create account_id to find loa ... */
@@ -177,7 +176,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 const updateRecordRequestHeader = await transaction.x_REQUEST_OTHER_HEADER.update({
                     where: { DOC_ID: doc_id },
                     data: { 
-                        STAGE_FLOW: is_loa ? 0 : 1,
+                        STAGE_FLOW: 1,
                         LOA_ID: request_userid,
                         IS_LOA: is_loa
                      }
