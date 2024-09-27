@@ -126,7 +126,8 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
                                             </CollapsibleTrigger>
                                         </div>
                                         <CollapsibleContent className="space-y-2">
-                                            <TimelineClone data={owedHeaders} />
+                                            <TimelineClone 
+                                            data={owedHeaders} />
                                         </CollapsibleContent>
                                     </Collapsible>
 

@@ -20,7 +20,6 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             return NextResponse.json(responsedata, { status: 200 })
         }
 
-        console.log('trigger this')
         const body = await request.json()
         const { doc_id } = body
 
@@ -189,8 +188,6 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                     text: `You have a new request for approval. Please check the system.`,
                     html: `<b> Test workflow request send <br> อีเมลนี้ส่งด้วยระบบอัตโนมัติกรุณาอย่าตอบกลับ (no reply)</b>`
                 }
-
-                console.log(`email is : ${mailOptions.to}`)
 
                 const emailsend = await sendemail(mailOptions)
 

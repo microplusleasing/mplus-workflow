@@ -1,4 +1,4 @@
-import { returnError } from "@/lib/http";
+import { returnResponse } from "@/lib/http";
 import { sqldb } from "@/lib/sqldb";
 import { NextResponse } from "next/server";
 
@@ -21,11 +21,11 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         })
 
         if (!attachfile) {
-            returnError(500, 'ไม่พบการกำหนดค่าไฟล์แนบ', 500)
+            returnResponse(500, 'ไม่พบการกำหนดค่าไฟล์แนบ', 500)
         }
 
         if (attachfile?.X_REQUEST_OTHER_DETAIL_ATTACH.length === 0) {
-            returnError(500, 'ไม่มีรายการไฟล์แนบ', 200)
+            returnResponse(500, 'ไม่มีรายการไฟล์แนบ', 200)
         }
 
         const attachmentsWithBase64 = attachfile?.X_REQUEST_OTHER_DETAIL_ATTACH.map(attachment => {

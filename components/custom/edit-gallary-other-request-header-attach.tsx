@@ -19,13 +19,22 @@ const EditGallaryOtherHeaderRequestAttach = ({
     onFileEditChange,
     onFileProcess
 }: EditGallaryOtherHeaderRequestAttachProps) => {
-    const toast = useToast();
+    const { toast } = useToast();
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedImages, setSelectedImages] = useState<{ url: string, name: string, size: number, file: File }[]>([]);
     const [loading, setLoading] = useState<boolean>(true)
 
     const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
-    const ALLOWED_EXTENSIONS = ['image/jpeg', 'image/png']; // Only allow .jpg and .png files
+    const ALLOWED_EXTENSIONS = [
+    "application/msword",                      // doc
+    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",  // docx
+    "application/vnd.ms-excel",                // excel (xls)
+    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",  // excel (xlsx)
+    "image/jpeg",                              // jpeg
+    "image/bmp",                               // bmp
+    "image/tiff",                              // tiff
+    "application/pdf"                          // pdf
+];
 
     useEffect(() => {
         fetchData();
@@ -64,31 +73,42 @@ const EditGallaryOtherHeaderRequestAttach = ({
     };
 
     const handleFileChange = async () => {
-        onFileProcess(true) // Start processing
+        onFileProcess(true); // Start processing
+
         if (fileInputRef.current && fileInputRef.current.files) {
             const files = Array.from(fileInputRef.current.files);
 
-            const newImages = files.reduce((acc: any[], file) => {
-                if (file.size > MAX_FILE_SIZE) {
-                    ``
-                    // handle error file size out of limit
-                    console.log(`ใหญ่ไปป่ะ`)
-                } else if (!ALLOWED_EXTENSIONS.includes(file.type)) {
-                    // handle error file type not allowed
-                    console.log(`อัพรูปดิวะ`)
-                } else {
-                    acc.push({
-                        url: URL.createObjectURL(file),
-                        name: file.name,
-                        size: file.size,
-                        file,
-                    });
-                }
-                return acc;
-            }, [])
-
-
             setSelectedImages(prevImages => {
+                // Get existing file names for comparison
+                const existingFileNames = prevImages.map(image => image.name);
+
+                let validFilesCount = 0; // Track number of valid files
+                let errors: string[] = []; // Collect error messages
+
+                const newImages = files.reduce((acc: any[], file) => {
+                    if (existingFileNames.includes(file.name)) {
+                        // Handle duplicate file name
+                        errors.push(`ชื่อไฟล์ ${file.name} ซ้ำกับไฟล์ที่มีอยู่แล้ว \n`);
+                    } else if (file.size > MAX_FILE_SIZE) {
+                        // Handle error: file size too large
+                        errors.push(`ไฟล์ ${file.name} มีขนาดใหญ่เกินไป \n`);
+                    } else if (!ALLOWED_EXTENSIONS.includes(file.type)) {
+                        // Handle error: invalid file type
+                        errors.push(`ไฟล์ ${file.name} ไม่ใช่ไฟล์รูปภาพ \n`);
+                    } else {
+                        // Valid file, add to acc
+                        acc.push({
+                            url: URL.createObjectURL(file),
+                            name: file.name,
+                            size: file.size,
+                            file,
+                        });
+                        validFilesCount++; // Increment valid file count
+                    }
+                    return acc;
+                }, []);
+
+                // Add new images to previous images
                 const updatedImages = [...prevImages, ...newImages];
 
                 // Pass files back to the parent via callback
@@ -97,19 +117,37 @@ const EditGallaryOtherHeaderRequestAttach = ({
                         fileName: image.name,
                         fileType: image.file.type,
                         fileSize: image.size,
-                        fileContent: image.file
+                        fileContent: image.file,
                     }))
                 );
+
+                // Prepare consolidated toast message
+
+                // description: errors.join('\n'),
+                const totalFiles = files.length;
+                if (errors.length > 0) {
+                    toast({
+                        title: `อัพโหลดสำเร็จ ${validFilesCount} จากทั้งหมด ${totalFiles} ไฟล์`,
+                        description: <>{errors.map((error, index) => (<p key={index}>{error}</p>))}</>,
+                        duration: 5000, 
+                    });
+                } else {
+                    toast({
+                        title: `อัพโหลดสำเร็จทั้งหมด ${validFilesCount} ไฟล์ ✅`,
+                        duration: 5000,
+                    });
+                }
+
                 return updatedImages;
             });
 
             // Reset file input value to allow re-uploading the same file
-            console.log(`updatedImages: ${JSON.stringify(selectedImages)}`)
             fileInputRef.current.value = "";
         }
-        // File processing complete
-        onFileProcess(false)
+
+        onFileProcess(false); // File processing complete
     };
+
 
     const handleDeleteImage = (index: number) => {
         setSelectedImages(prevImages => {
