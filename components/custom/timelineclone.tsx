@@ -6,12 +6,13 @@ import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUES
 import { useEffect, useRef, useState } from "react";
 import { fetchdetailcommenthistorybyid } from "@/lib/mssql-service";
 import { Button } from "@/components/ui/button";
-import { formatDate, formatHour } from "@/lib/date";
-import EditRequestHeaderForm from "../forms/form-edit-request-other";
+import { formatHour } from "@/lib/date";
+import EditRequestHeaderForm from "@/components/forms/form-edit-request-other";
 import { useToast } from "@/hooks/use-toast";
 import { IOracleUsermap } from "@/lib/oracle-mapping";
 import { Skeleton } from "@/components/ui/skeleton";
 import GallaryOtherHeaderRequestAttach from "./gallary-other-request-header-attach";
+import { BeatLoader } from "react-spinners";
 
 interface TimelineCloneProps {
     data: (X_REQUEST_OTHER_HEADER & {
@@ -46,6 +47,10 @@ const TimelineClone = ({
     /* Timeline data */
     const { toast } = useToast()
     const [commentData, setCommentData] = useState<IResFetchdetailcommenthistorybyid | undefined>(undefined);
+    const [showLoading, setShowLoading] = useState(false);
+    const [loading, setLoading] = useState<boolean>(false);
+
+
     const [isEdit, setIsEdit] = useState<boolean>(false);
     const [isFileInit, setIsFileInit] = useState<boolean>(false);
     const editformRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
@@ -58,23 +63,37 @@ const TimelineClone = ({
         fetchData();
     }, [])
 
+    useEffect(() => {
+        let timer: NodeJS.Timeout | null = null;
+    
+        if (loading) {
+          // Start a 1-second delay to show loading state
+          timer = setTimeout(() => {
+            setShowLoading(true);
+          }, 1000);
+        } else {
+          // If loading becomes false, immediately hide the loading indicator
+          setShowLoading(false);
+        }
+    
+        // Cleanup timer when loading changes or component unmounts
+        return () => {
+          if (timer) clearTimeout(timer);
+        };
+      }, [loading]);
+
     const fetchData = async () => {
+        setLoading(true)
         const response = await fetchdetailcommenthistorybyid(data.DOC_ID)
 
         if (response.isError) {
             setCommentData({} as IResFetchdetailcommenthistorybyid)
         }
         setCommentData(response.responseData)
-
+        setLoading(false)
     }
 
     const handleFormEditSuccess = (success: boolean, successMessage: string) => {
-        toast({
-            title: 'แก้ไขข้อมูลสำเร็จสำเร็จ ✅',
-            description: successMessage,
-            duration: 7000
-        });
-
         fetchData();
     }
 
@@ -109,6 +128,12 @@ const TimelineClone = ({
 
     return (
         <div className="ml-3">
+            {/* loading */}
+            {showLoading  && (
+                <div className="flex items-center justify-center h-[120px]">
+                    <BeatLoader />
+                </div>
+            )}
             <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
 
             <ol>

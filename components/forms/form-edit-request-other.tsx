@@ -18,7 +18,7 @@ import { AuthDialog } from "../dialog/auth-dialog";
 import { IOracleUsermap } from "@/lib/oracle-mapping";
 import EditGallaryOtherHeaderRequestAttach from "../custom/edit-gallary-other-request-header-attach";
 
-type RequestHeaderFormProps = {
+type EditRequestHeaderFormProps = {
     data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
         X_REQUEST_OTHER_DETAIL: {
             FILE_COUNT_ATTACHED: number;
@@ -31,10 +31,11 @@ type RequestHeaderFormProps = {
     onLoading: (loading: boolean) => void;
     onSubmitEdit: () => void
     onCancleEdit: (edit_close: boolean) => void
+    // ontoast: (message: string, description: React.ReactNode) => void
 };
 
 // Wrap the form in forwardRef to enable ref forwarding
-const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
+const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref) => {
     const [error, setError] = useState<string | undefined>("");
     const [success, setSuccess] = useState<string | undefined>("");
     const [isPending, startTransition] = useTransition();
@@ -47,8 +48,6 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
 
     /* ... auth Dialog ... */
     const [openAuthDialog, setOpenAuthDialog] = useState(false);
-
-    const [isFileProcessing, setIsFileProcessing] = useState(false);
 
     // เรียกข้อมูลจาก API ที่เก็บข้อมูลในตาราง X_SUBJECT_LOA มาแสดงผลใน dropdown จังหวะ page init
     useEffect(() => {
@@ -76,10 +75,9 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
         }
     };
 
-    const handleFileProcess = (isProcess: boolean) => {
-        console.log(`isProcess: ${isProcess}`);
-        setIsFileProcessing(isProcess);
-    }
+    // const handletoast = (message: string, description: React.ReactNode) => {
+    //     props.ontoast(message, description);
+    // }
 
     // ใช้สำหรับการแสดงผล enable/disable ปุ่ม submit ในหน้า workflow/page.tsx ด้วยค่า valid จากหน้านี้
     useEffect(() => {
@@ -165,7 +163,8 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
                     <EditGallaryOtherHeaderRequestAttach
                         fileDataProp={props.fileAttach}
                         onFileEditChange={handleFilesChange}
-                        onFileProcess={handleFileProcess} />
+                        // ontoast={handletoast}
+                        />
                     {/* Form Error or success */}
                     <FormError message={error} />
                     <FormSuccess message={success} />
@@ -175,7 +174,7 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
                     <div className="flex justify-end space-x-4">
                         <Button
                             type="submit"
-                            disabled={(isPending || loading || loadingCreateRequestHeader || !form.formState.isValid || !form.formState.isDirty) && !isFileProcessing}
+                            disabled={(isPending || loading || loadingCreateRequestHeader || !form.formState.isValid || !form.formState.isDirty)}
                             className="bg-blue-500 hover:bg-blue-700 text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                         >
                             ยืนยันการแก้ไข
@@ -199,4 +198,4 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
     );
 });
 
-export default RequestHeaderForm;
+export default EditRequestHeaderForm;

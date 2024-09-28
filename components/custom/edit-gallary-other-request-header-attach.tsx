@@ -1,44 +1,52 @@
-import { fetchattachfileotherrequestheader } from "@/lib/mssql-service";
 import { EditRequestHeaderSchema } from "@/schemas";
 import { X_REQUEST_OTHER_DETAIL_ATTACH } from "@prisma/client";
-import { useEffect, useRef, useState } from "react";
+import React, { use, useEffect, useRef, useState } from "react";
 import { BeatLoader } from "react-spinners";
 import * as z from "zod";
 import { Button } from "../ui/button";
 import { UploadIcon } from "@radix-ui/react-icons";
 import { useToast } from "@/hooks/use-toast";
-
 interface EditGallaryOtherHeaderRequestAttachProps {
     fileDataProp: X_REQUEST_OTHER_DETAIL_ATTACH[]
     onFileEditChange: (fiels: z.infer<typeof EditRequestHeaderSchema.shape.files_field>) => void
-    onFileProcess: (isProcess: boolean) => void
 }
 
 const EditGallaryOtherHeaderRequestAttach = ({
     fileDataProp,
     onFileEditChange,
-    onFileProcess
 }: EditGallaryOtherHeaderRequestAttachProps) => {
     const { toast } = useToast();
+    const [toastState, setToastState] = useState<{ title: string, description: React.ReactNode, duration: number } | undefined>(undefined);
+
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [selectedImages, setSelectedImages] = useState<{ url: string, name: string, size: number, file: File }[]>([]);
     const [loading, setLoading] = useState<boolean>(true)
 
     const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
     const ALLOWED_EXTENSIONS = [
-    "application/msword",                      // doc
-    "application/vnd.openxmlformats-officedocument.wordprocessingml.document",  // docx
-    "application/vnd.ms-excel",                // excel (xls)
-    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",  // excel (xlsx)
-    "image/jpeg",                              // jpeg
-    "image/bmp",                               // bmp
-    "image/tiff",                              // tiff
-    "application/pdf"                          // pdf
-];
+        "application/msword",                      // doc
+        "application/vnd.openxmlformats-officedocument.wordprocessingml.document",  // docx
+        "application/vnd.ms-excel",                // excel (xls)
+        "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",  // excel (xlsx)
+        "image/jpeg",                              // jpeg
+        "image/bmp",                               // bmp
+        "image/tiff",                              // tiff
+        "application/pdf"                          // pdf
+    ];
 
     useEffect(() => {
         fetchData();
     }, [])
+
+    useEffect(() => {
+        if (toastState) {
+            toast({
+                title: toastState.title,
+                description: toastState.description,
+                duration: toastState.duration
+            })
+        }
+    }, [toastState])
 
     const fetchData = async () => {
         // Convert the attachments to File[]
@@ -73,28 +81,26 @@ const EditGallaryOtherHeaderRequestAttach = ({
     };
 
     const handleFileChange = async () => {
-        onFileProcess(true); // Start processing
-
         if (fileInputRef.current && fileInputRef.current.files) {
             const files = Array.from(fileInputRef.current.files);
 
-            setSelectedImages(prevImages => {
-                // Get existing file names for comparison
+            setSelectedImages((prevImages) => {
+                // Ensure prevImages is always an array, even if it's undefined or null
                 const existingFileNames = prevImages.map(image => image.name);
 
-                let validFilesCount = 0; // Track number of valid files
+                let validFilesCount = 0; // Track the number of valid files
                 let errors: string[] = []; // Collect error messages
 
                 const newImages = files.reduce((acc: any[], file) => {
                     if (existingFileNames.includes(file.name)) {
                         // Handle duplicate file name
-                        errors.push(`ชื่อไฟล์ ${file.name} ซ้ำกับไฟล์ที่มีอยู่แล้ว \n`);
+                        errors.push(`ชื่อไฟล์ ${file.name} ซ้ำกับไฟล์ที่มีอยู่แล้ว`);
                     } else if (file.size > MAX_FILE_SIZE) {
                         // Handle error: file size too large
-                        errors.push(`ไฟล์ ${file.name} มีขนาดใหญ่เกินไป \n`);
+                        errors.push(`ไฟล์ ${file.name} มีขนาดใหญ่เกินไป`);
                     } else if (!ALLOWED_EXTENSIONS.includes(file.type)) {
                         // Handle error: invalid file type
-                        errors.push(`ไฟล์ ${file.name} ไม่ใช่ไฟล์รูปภาพ \n`);
+                        errors.push(`ไฟล์ ${file.name} ไม่ใช่ไฟล์รูปภาพ`);
                     } else {
                         // Valid file, add to acc
                         acc.push({
@@ -122,20 +128,15 @@ const EditGallaryOtherHeaderRequestAttach = ({
                 );
 
                 // Prepare consolidated toast message
-
-                // description: errors.join('\n'),
                 const totalFiles = files.length;
                 if (errors.length > 0) {
-                    toast({
-                        title: `อัพโหลดสำเร็จ ${validFilesCount} จากทั้งหมด ${totalFiles} ไฟล์`,
-                        description: <>{errors.map((error, index) => (<p key={index}>{error}</p>))}</>,
-                        duration: 5000, 
-                    });
+                    setToastState({
+                        title: `อัพโหลดสำเร็จ ${validFilesCount} จากทั้งหมด ${totalFiles} ไฟล์`, description: <>{errors.map((error, index) => (
+                            <p key={index} className="text-sm">{error}</p>
+                        ))}</>, duration: 5000
+                    })
                 } else {
-                    toast({
-                        title: `อัพโหลดสำเร็จทั้งหมด ${validFilesCount} ไฟล์ ✅`,
-                        duration: 5000,
-                    });
+                    setToastState({ title: `อัพโหลดสำเร็จทั้งหมด ${validFilesCount} ไฟล์ ✅`, description: "", duration: 5000 })
                 }
 
                 return updatedImages;
@@ -144,9 +145,8 @@ const EditGallaryOtherHeaderRequestAttach = ({
             // Reset file input value to allow re-uploading the same file
             fileInputRef.current.value = "";
         }
-
-        onFileProcess(false); // File processing complete
     };
+
 
 
     const handleDeleteImage = (index: number) => {
@@ -197,7 +197,7 @@ const EditGallaryOtherHeaderRequestAttach = ({
                     onChange={handleFileChange}
                 />
             </div>
-            {selectedImages.length > 0 && (
+            {selectedImages && selectedImages.length > 0 && (
                 <>
                     <div className="flex flex-wrap">
                         {selectedImages.map((image, index) => {
@@ -217,12 +217,14 @@ const EditGallaryOtherHeaderRequestAttach = ({
                                             <img
                                                 alt={image.name ?? ''}
                                                 className="img-preview w-full h-full sticky object-cover rounded-md bg-fixed"
-                                                src={URL.createObjectURL(image.file)}
+                                                src={image.url}
                                             />
                                         )}
                                         {/*  Section containing file details and delete button */}
 
-                                        <section className={`flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3 ${isImageFile ? "hover:bg-[rgba(5,5,5,0.4)]" : ""}`}>
+                                        <section
+                                            className={`flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3 ${isImageFile ? "hover:bg-[rgba(5,5,5,0.4)]" : ""}`}
+                                            onClick={() => window.open(image.url, "_blank")}>
                                             {/* file name */}
                                             <h1
                                                 className={`flex-1 ${isImageFile ? "" : "text-black group-hover:text-customBlue"

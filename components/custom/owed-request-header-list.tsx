@@ -25,7 +25,7 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
     {
         owedHeaderList,
         loading,
-        onConfirmRequestHeader
+        onConfirmRequestHeader,
     }
 ) => {
 
@@ -59,7 +59,7 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
             onConfirmRequestHeader(doc_id)
         }
     }
-
+    
     // Safely handle the case where `headerList.data` might be undefined
     const owedHeaders = owedHeaderList?.data ?? []; // Provide a default empty array if `data` is undefined
 
@@ -127,7 +127,8 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
                                         </div>
                                         <CollapsibleContent className="space-y-2">
                                             <TimelineClone 
-                                            data={owedHeaders} />
+                                            data={owedHeaders} 
+                                            />
                                         </CollapsibleContent>
                                     </Collapsible>
 
