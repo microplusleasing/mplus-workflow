@@ -1,5 +1,6 @@
 "use client"
 
+import * as z from "zod";
 import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
 import ReadMore from "./read-more";
 import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
@@ -13,6 +14,7 @@ import { IOracleUsermap } from "@/lib/oracle-mapping";
 import { Skeleton } from "@/components/ui/skeleton";
 import GallaryOtherHeaderRequestAttach from "./gallary-other-request-header-attach";
 import { BeatLoader } from "react-spinners";
+import { EditRequestDetailSchema } from "@/schemas";
 
 interface TimelineCloneProps {
     data: (X_REQUEST_OTHER_HEADER & {
@@ -47,22 +49,22 @@ const TimelineClone = ({
 
     useEffect(() => {
         let timer: NodeJS.Timeout | null = null;
-    
+
         if (loading) {
-          // Start a 1-second delay to show loading state
-          timer = setTimeout(() => {
-            setShowLoading(true);
-          }, 1000);
+            // Start a 1-second delay to show loading state
+            timer = setTimeout(() => {
+                setShowLoading(true);
+            }, 1000);
         } else {
-          // If loading becomes false, immediately hide the loading indicator
-          setShowLoading(false);
+            // If loading becomes false, immediately hide the loading indicator
+            setShowLoading(false);
         }
-    
+
         // Cleanup timer when loading changes or component unmounts
         return () => {
-          if (timer) clearTimeout(timer);
+            if (timer) clearTimeout(timer);
         };
-      }, [loading]);
+    }, [loading]);
 
     const fetchData = async () => {
         setLoading(true)
@@ -107,11 +109,14 @@ const TimelineClone = ({
             setIsEdit(false)
         }
     }
+    const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {
+        console.log(`trigger values update in timeline clone`, JSON.stringify(values))
+    }
 
     return (
         <div className="ml-3">
             {/* loading */}
-            {showLoading  && (
+            {showLoading && (
                 <div className="flex items-center justify-center h-[120px]">
                     <BeatLoader />
                 </div>
@@ -168,6 +173,7 @@ const TimelineClone = ({
                                             onLoading={handleLoadingEditHeader}
                                             onSubmitEdit={() => { }}
                                             onCancleEdit={handleCancleEdit}
+                                            onEditSuccess={handleEditSuccess}
                                         />
                                     </div>
                                 )}

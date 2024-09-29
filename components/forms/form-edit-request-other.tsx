@@ -29,6 +29,7 @@ type EditRequestHeaderFormProps = {
     onLoading: (loading: boolean) => void;
     onSubmitEdit: () => void
     onCancleEdit: (edit_close: boolean) => void
+    onEditSuccess: (values: z.infer<typeof EditRequestDetailSchema>) => void
 };
 
 // Wrap the form in forwardRef to enable ref forwarding
@@ -45,6 +46,9 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
 
     /* ... auth Dialog ... */
     const [openAuthDialog, setOpenAuthDialog] = useState(false);
+
+    /* ... edit success flag ... */
+    const [editSuccess, setEditSuccess] = useState<z.infer<typeof EditRequestDetailSchema> | undefined>(undefined);
 
     // เรียกข้อมูลจาก API ที่เก็บข้อมูลในตาราง X_SUBJECT_LOA มาแสดงผลใน dropdown จังหวะ page init
     useEffect(() => {
@@ -99,6 +103,8 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                     }
                     if (data?.success) {
                         setSuccess(data.success);
+
+                        setEditSuccess(values)
                     }
 
                     setLoadingEditRequestHeader(false)
@@ -122,6 +128,12 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
     useEffect(() => {
         props.onLoading(loadingEditRequestHeader)
     }, [loadingEditRequestHeader])
+
+    useEffect(() => {
+        if (editSuccess) {
+            props.onEditSuccess(editSuccess)
+        }
+    }, [editSuccess])
 
     return (
         <Form {...form}>

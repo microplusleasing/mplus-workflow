@@ -86,87 +86,108 @@ const EditGallaryOtherHeaderRequestAttach = ({
         if (fileInputRef.current && fileInputRef.current.files) {
             const files = Array.from(fileInputRef.current.files);
 
-            setSelectedImages((prevImages) => {
-                // Ensure prevImages is always an array, even if it's undefined or null
-                const existingFileNames = prevImages.map(image => image.name);
+            // Async update for the selected images
+            const updatedImages = await new Promise<any[]>((resolve) => {
+                setSelectedImages((prevImages) => {
+                    const existingFileNames = prevImages.map(image => image.name);
+                    let validFilesCount = 0;
+                    let errors: string[] = [];
 
-                let validFilesCount = 0; // Track the number of valid files
-                let errors: string[] = []; // Collect error messages
+                    const newImages = files.reduce((acc: any[], file) => {
+                        if (existingFileNames.includes(file.name)) {
+                            errors.push(`ชื่อไฟล์ ${file.name} ซ้ำกับไฟล์ที่มีอยู่แล้ว`);
+                        } else if (file.size > MAX_FILE_SIZE) {
+                            errors.push(`ไฟล์ ${file.name} มีขนาดใหญ่เกินไป`);
+                        } else if (!ALLOWED_EXTENSIONS.includes(file.type)) {
+                            errors.push(`ไฟล์ ${file.name} ไม่ใช่ไฟล์รูปภาพ`);
+                        } else {
+                            acc.push({
+                                url: URL.createObjectURL(file),
+                                name: file.name,
+                                size: file.size,
+                                file,
+                            });
+                            validFilesCount++;
+                        }
+                        return acc;
+                    }, []);
 
-                const newImages = files.reduce((acc: any[], file) => {
-                    if (existingFileNames.includes(file.name)) {
-                        // Handle duplicate file name
-                        errors.push(`ชื่อไฟล์ ${file.name} ซ้ำกับไฟล์ที่มีอยู่แล้ว`);
-                    } else if (file.size > MAX_FILE_SIZE) {
-                        // Handle error: file size too large
-                        errors.push(`ไฟล์ ${file.name} มีขนาดใหญ่เกินไป`);
-                    } else if (!ALLOWED_EXTENSIONS.includes(file.type)) {
-                        // Handle error: invalid file type
-                        errors.push(`ไฟล์ ${file.name} ไม่ใช่ไฟล์รูปภาพ`);
-                    } else {
-                        // Valid file, add to acc
-                        acc.push({
-                            url: URL.createObjectURL(file),
-                            name: file.name,
-                            size: file.size,
-                            file,
+                    // Prepare toast messages here based on success/errors
+                    const totalFiles = files.length;
+                    if (errors.length > 0) {
+                        setToastState({
+                            title: `อัพโหลดสำเร็จ ${validFilesCount} จากทั้งหมด ${totalFiles} ไฟล์`,
+                            description: (
+                                <>
+                                    {errors.map((error, index) => (
+                                        <p key={index} className="text-sm">{error}</p>
+                                    ))}
+                                </>
+                            ),
+                            duration: 5000
                         });
-                        validFilesCount++; // Increment valid file count
+                    } else {
+                        setToastState({
+                            title: `อัพโหลดสำเร็จทั้งหมด ${validFilesCount} ไฟล์ ✅`,
+                            description: "",
+                            duration: 5000
+                        });
                     }
-                    return acc;
-                }, []);
 
-                // Add new images to previous images
-                const updatedImages = [...prevImages, ...newImages];
-
-                // Pass files back to the parent via callback
-                onFileEditChange(
-                    updatedImages.map(image => ({
-                        fileName: image.name,
-                        fileType: image.file.type,
-                        fileSize: image.size,
-                        fileContent: image.file,
-                    }))
-                );
-
-                // Prepare consolidated toast message
-                const totalFiles = files.length;
-                if (errors.length > 0) {
-                    setToastState({
-                        title: `อัพโหลดสำเร็จ ${validFilesCount} จากทั้งหมด ${totalFiles} ไฟล์`, description: <>{errors.map((error, index) => (
-                            <p key={index} className="text-sm">{error}</p>
-                        ))}</>, duration: 5000
-                    })
-                } else {
-                    setToastState({ title: `อัพโหลดสำเร็จทั้งหมด ${validFilesCount} ไฟล์ ✅`, description: "", duration: 5000 })
-                }
-
-                return updatedImages;
+                    // Return the updated list of images after processing
+                    resolve([...prevImages, ...newImages]);
+                    return [...prevImages, ...newImages];
+                });
             });
 
-            // Reset file input value to allow re-uploading the same file
+            // After the image state is updated, pass the processed files to the parent via callback
+            onFileEditChange(
+                updatedImages.map(image => ({
+                    fileName: image.name,
+                    fileType: image.file.type,
+                    fileSize: image.size,
+                    fileContent: image.file,
+                }))
+            );
+
+            // Reset the file input value to allow re-uploading the same file
             fileInputRef.current.value = "";
         }
     };
 
 
 
-    const handleDeleteImage = (index: number) => {
-        setSelectedImages(prevImages => {
-            const updatedImages = prevImages.filter((_, i) => i !== index);
 
-            // Pass the updated files back to the parent
+    const handleDeleteImage = (index: number) => {
+        // Use a Promise to handle the state update and callback after completion
+        const updatedImages = new Promise<{
+            url: string;
+            name: string;
+            size: number;
+            file: File;
+        }[]>((resolve) => {
+            setSelectedImages(prevImages => {
+                const newImages = prevImages.filter((_, i) => i !== index);
+
+                // Resolve the updated images after state update
+                resolve(newImages);
+                return newImages;
+            });
+        });
+
+        // After state update, pass the updated files to the parent
+        updatedImages.then(images => {
             onFileEditChange(
-                updatedImages.map(image => ({
+                images.map(image => ({
                     fileName: image.name,
                     fileType: image.file.type,
                     fileSize: image.size,
                     fileContent: image.file
                 }))
             );
-            return updatedImages;
         });
     };
+
 
     const formatFileSize = (size: number) => {
         if (size < 1024) return `${size} B`;
@@ -186,6 +207,7 @@ const EditGallaryOtherHeaderRequestAttach = ({
             <Button
                 type="button"
                 variant={"outline"}
+                disabled={editLoading}
                 onClick={handleButtonClick}>
                 <UploadIcon className="w-6 h-6 mr-2" />
                 อัพโหลดเอกสาร
@@ -226,7 +248,7 @@ const EditGallaryOtherHeaderRequestAttach = ({
 
                                         <section
                                             className={`flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3 ${isImageFile ? "hover:bg-[rgba(5,5,5,0.4)]" : ""}`}
-                                            >
+                                        >
                                             {/* file name */}
                                             <h1
                                                 className={`flex-1 ${isImageFile ? "" : "text-black group-hover:text-customBlue"

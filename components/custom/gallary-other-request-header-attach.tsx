@@ -2,8 +2,6 @@ import { fetchattachfileotherrequestheader } from "@/lib/mssql-service";
 import { X_REQUEST_OTHER_DETAIL_ATTACH } from "@prisma/client";
 import { useEffect, useState } from "react";
 import { BeatLoader } from "react-spinners";
-import EmptyCard from "@/components/custom/empty-card";
-
 interface GallaryOtherHeaderRequestAttachProps {
     detail_id: string;
     onFileInit: (file_attach: X_REQUEST_OTHER_DETAIL_ATTACH[]) => void;
