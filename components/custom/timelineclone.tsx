@@ -42,6 +42,7 @@ const TimelineClone = ({
     const [loadingEditHeader, setLoadingEditHeader] = useState(false);
     const [commentRows, setCommentRows] = useState<number>(5)
     const [fileAttach, setFileAttach] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[]>([])
+    const [editSuccess, setEditSuccess] = useState<boolean>(false)
 
     useEffect(() => {
         fetchData();
@@ -104,9 +105,14 @@ const TimelineClone = ({
         setIsFileInit(true)
     }
 
-    const handleCancleEdit = (edit_close: boolean) => {
+    const handleCancleEdit = (edit_close: boolean, edit_success: boolean) => {
         if (edit_close) {
             setIsEdit(false)
+        }
+
+        if (edit_success) {
+            fetchData();
+            setEditSuccess(true)
         }
     }
     const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {
@@ -158,7 +164,8 @@ const TimelineClone = ({
                                         detail_id={item.DETAIL_ID ?? ''}
                                         onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
                                             handleFileAttachInit(files)
-                                        }} />
+                                        }} 
+                                        onFileEditSuccess={editSuccess}/>
                                 </div>
 
                                 {/* Edit form */}

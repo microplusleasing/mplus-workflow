@@ -28,7 +28,7 @@ type EditRequestHeaderFormProps = {
     onFormCreateSuccess: (success: boolean, successMessage: string) => void;
     onLoading: (loading: boolean) => void;
     onSubmitEdit: () => void
-    onCancleEdit: (edit_close: boolean) => void
+    onCancleEdit: (edit_close: boolean, edit_success: boolean) => void
     onEditSuccess: (values: z.infer<typeof EditRequestDetailSchema>) => void
 };
 
@@ -105,6 +105,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         setSuccess(data.success);
 
                         setEditSuccess(values)
+                        props.onCancleEdit(true, true)
                     }
 
                     setLoadingEditRequestHeader(false)
@@ -193,7 +194,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         </Button>
                         <Button
                             type="button"
-                            onClick={() => props.onCancleEdit(true)}
+                            onClick={() => props.onCancleEdit(true, false)}
                             disabled={isPending || loading || loadingEditRequestHeader}
                             className="bg-red-500 hover:bg-red-700 text-white"
                         >
