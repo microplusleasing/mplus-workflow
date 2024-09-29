@@ -14,6 +14,7 @@ interface BaseDialogProps {
     iswide?: boolean
     footer?: React.ReactNode
     disableClickOutside?: boolean
+    disableCloseButton?: boolean
     dialogTitle: string
     dialogDescription: string
     isOpen: boolean
@@ -26,6 +27,7 @@ export function BaseDialog({
     iswide,
     footer,
     disableClickOutside,
+    disableCloseButton,
     dialogTitle,
     dialogDescription,
     isOpen,
@@ -43,7 +45,7 @@ export function BaseDialog({
             </DialogTrigger>
             {/* <DialogContent className="sm:max-w-[425px]"> */}
             <DialogContent 
-            className={`${iswide ? 'min-h-[80%] max-h-[95%]' : ''} overflow-hidden px-0 ${iswide ? 'min-w-[80%]' : 'w-full'} `}
+            className={`${iswide ? 'min-h-[80%] max-h-[95%]' : ''} overflow-hidden px-0 ${iswide ? 'min-w-[80%]' : 'w-full'} ${disableCloseButton ? `[&>button]:hidden` : ``}`}
             onInteractOutside={(e) => {
                 disableClickOutside ? e.preventDefault() : null
             }}

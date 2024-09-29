@@ -1,4 +1,4 @@
-import { EditRequestHeaderSchema } from "@/schemas";
+import { EditRequestDetailSchema } from "@/schemas";
 import { X_REQUEST_OTHER_DETAIL_ATTACH } from "@prisma/client";
 import React, { use, useEffect, useRef, useState } from "react";
 import { BeatLoader } from "react-spinners";
@@ -8,11 +8,13 @@ import { UploadIcon } from "@radix-ui/react-icons";
 import { useToast } from "@/hooks/use-toast";
 interface EditGallaryOtherHeaderRequestAttachProps {
     fileDataProp: X_REQUEST_OTHER_DETAIL_ATTACH[]
-    onFileEditChange: (fiels: z.infer<typeof EditRequestHeaderSchema.shape.files_field>) => void
+    editLoading: boolean
+    onFileEditChange: (fiels: z.infer<typeof EditRequestDetailSchema.shape.files_field>) => void
 }
 
 const EditGallaryOtherHeaderRequestAttach = ({
     fileDataProp,
+    editLoading,
     onFileEditChange,
 }: EditGallaryOtherHeaderRequestAttachProps) => {
     const { toast } = useToast();
@@ -224,7 +226,7 @@ const EditGallaryOtherHeaderRequestAttach = ({
 
                                         <section
                                             className={`flex flex-col rounded-md text-xs break-words w-full h-full z-20 absolute top-0 py-2 px-3 ${isImageFile ? "hover:bg-[rgba(5,5,5,0.4)]" : ""}`}
-                                            onClick={() => window.open(image.url, "_blank")}>
+                                            >
                                             {/* file name */}
                                             <h1
                                                 className={`flex-1 ${isImageFile ? "" : "text-black group-hover:text-customBlue"
@@ -259,6 +261,7 @@ const EditGallaryOtherHeaderRequestAttach = ({
                                                 {/* delete button */}
                                                 <button
                                                     type="button"
+                                                    disabled={editLoading}
                                                     onClick={() => handleDeleteImage(index)}
                                                     className={`ml-auto focus:outline-none hover:bg-gray-300 p-1 rounded-md ${isImageFile ? "hover:bg-[rgba(5,5,5,0.45)]" : "text-gray-800"}`}
                                                 >

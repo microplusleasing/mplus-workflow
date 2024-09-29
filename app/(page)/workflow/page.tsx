@@ -118,14 +118,6 @@ const WorkflowPage = () => {
         }
     }
 
-    const handletoast = (message: string, description: React.ReactNode) => {
-        toast({
-            title: message,
-            description: description,
-            duration: 5000
-        });
-    }
-
     return (
         <div>
             <HeaderBar
@@ -174,6 +166,7 @@ const WorkflowPage = () => {
             <BaseDialog
                 iswide={true}
                 disableClickOutside={true}
+                disableCloseButton={loadingCreateHader}
                 isOpen={openDialogCreateHeader}
                 setIsOpen={setOpenDialogCreateHeader}
                 dialogTitle="สร้างคำขอ"

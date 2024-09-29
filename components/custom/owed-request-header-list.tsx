@@ -111,10 +111,6 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
                                     >
                                         <div className="flex items-center justify-between space-x-4 px-4">
                                             <CollapsibleTrigger asChild>
-                                                {/* <Button variant="ghost" size="sm">
-                                                <CaretSortIcon className="h-4 w-4" />
-                                                <span className="sr-only">Toggle</span>
-                                                </Button> */}
                                                 <Button
                                                     size={"sm"}
                                                     className="flex flex-row items-center justify-center spaxe-x-3"

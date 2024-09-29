@@ -17,7 +17,6 @@ export async function POST(req: any): Promise<NextResponse> {
         }
 
         const formData = await req.formData()
-        console.log("Received formData:", formData);
 
         const title_name_field = formData.get('title_name_field') as string;
         const subject_id_field = formData.get('subject_id_field') as string;
@@ -46,7 +45,7 @@ export async function POST(req: any): Promise<NextResponse> {
 
         console.log(validatedFields.error)
         if (!validatedFields.success) {
-            return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ ' }, { status: 400 });
+            return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ' }, { status: 400 });
         }
 
         // get stage_loa from X_SUBJECT_LOA
@@ -115,7 +114,7 @@ export async function POST(req: any): Promise<NextResponse> {
                     DOC_ID: doc_id,
                     STAGE_COMMENT: request_detail,
                     UPD_USER: requester,
-                    REWORK_FLOW: '0'
+                    REWORK_FLOW: 0
                 },
             });
 
@@ -124,10 +123,9 @@ export async function POST(req: any): Promise<NextResponse> {
                 const file_name = file.name;
                 const file_type = file.type;
                 const file_arrayBuffer = await file.arrayBuffer();
-                console.log("ArrayBuffer for file:", file_arrayBuffer);
 
                 // Convert the ArrayBuffer to a Buffer for storing in the database
-                const file_date = Buffer.from(file_arrayBuffer);
+                const file_data = Buffer.from(file_arrayBuffer);
 
                 return await transaction.x_REQUEST_OTHER_DETAIL_ATTACH.create({
                     data: {
@@ -135,7 +133,7 @@ export async function POST(req: any): Promise<NextResponse> {
                         FILE_NO: i + 1,
                         DETAIL_ID: detail_id,
                         FILE_NAME: file_name,
-                        FILE_DATA: file_date,
+                        FILE_DATA: file_data,
                         FILE_TYPE: file_type,
                         UPD_USER: requester,
                     },

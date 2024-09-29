@@ -37,13 +37,18 @@ export const RequestHeaderSchema = z.object({
     ).optional()
 })
 
-export const EditRequestHeaderSchema = z.object({
+export const EditRequestDetailSchema = z.object({
+    // comment id ของ request
+    comment_id_field: z.string().trim().min(1, { message: "Comment ID is required" }),
+    // id ของ request
+    detail_id_field: z.string().trim().optional(),
     // รายละเอียดของ request
     request_detail_field: z.string().trim().min(1, {
         message: "กรุณากรอกรายละเอียดของคำขอ"
     }).max(4000, {
         message: "กรุณากรอกข้อมูลไม่เกิน 4000 ตัวอักษร"
     }),
+    is_file_edit: z.boolean(),
     // ไฟล์แนบ
     files_field: z.array(
         z.object({

@@ -51,12 +51,12 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             include: {
                 X_REQUEST_OTHER_DETAIL: {
                     select: {
-                        FILE_COUNT_ATTACHED: true
+                        FILE_COUNT_ATTACHED: true,
                     }
                 }
             },
             orderBy: {
-                REWORK_ID: 'asc'
+                REWORK_ID: 'asc',
             }
         })
 

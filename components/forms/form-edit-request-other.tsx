@@ -2,17 +2,15 @@ import { useState, useTransition, forwardRef, useImperativeHandle } from "react"
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
-import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_SUBJECT_LOA } from "@prisma/client";
+import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT } from "@prisma/client";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { EditRequestHeaderSchema } from "@/schemas";
+import { EditRequestDetailSchema } from "@/schemas";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { createrequestheader } from "@/lib/mssql-service";
+import { editrequestotherdetail } from "@/lib/mssql-service";
 import { FormError } from "./form-error";
 import { FormSuccess } from "./form-success";
-import MultipleFileUpload from "../custom/multiple-file-upload";
 import { BeatLoader } from "react-spinners";
 import { AuthDialog } from "../dialog/auth-dialog";
 import { IOracleUsermap } from "@/lib/oracle-mapping";
@@ -31,7 +29,6 @@ type EditRequestHeaderFormProps = {
     onLoading: (loading: boolean) => void;
     onSubmitEdit: () => void
     onCancleEdit: (edit_close: boolean) => void
-    // ontoast: (message: string, description: React.ReactNode) => void
 };
 
 // Wrap the form in forwardRef to enable ref forwarding
@@ -43,8 +40,8 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
     /* ... loading subject data ... */
     const [loading, setLoading] = useState(true);
 
-    /* ... loadng create request header ... */
-    const [loadingCreateRequestHeader, setLoadingCreateRequestHeader] = useState(false);
+    /* ... loadng edit request header ... */
+    const [loadingEditRequestHeader, setLoadingEditRequestHeader] = useState(false);
 
     /* ... auth Dialog ... */
     const [openAuthDialog, setOpenAuthDialog] = useState(false);
@@ -54,30 +51,28 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
         setLoading(false);
     }, []);
 
-    // กำหนดค่าเริ่มต้นให้กับ form และกำหนด resolver ให้กับ form (ref. on EditRequestHeaderSchema)
-    const form = useForm<z.infer<typeof EditRequestHeaderSchema>>({
-        resolver: zodResolver(EditRequestHeaderSchema),
+    // กำหนดค่าเริ่มต้นให้กับ form และกำหนด resolver ให้กับ form (ref. on EditRequestDetailSchema)
+    const form = useForm<z.infer<typeof EditRequestDetailSchema>>({
+        resolver: zodResolver(EditRequestDetailSchema),
         mode: "onChange",
         defaultValues: {
+            comment_id_field: props.data?.COMMENT_ID ?? '',
+            detail_id_field: props.data?.DETAIL_ID ?? '',
+            is_file_edit: false,
             request_detail_field: props.data?.STAGE_COMMENT ?? '',
             files_field: [], // Initialize files field as an empty array
         },
     });
 
     // เพื่อส่งค่าไปยังหน้า Edit gallary.tsx และรับค่ากลับมา
-    const handleFilesChange = (files: z.infer<typeof EditRequestHeaderSchema.shape.files_field>) => {
+    const handleFilesChange = (files: z.infer<typeof EditRequestDetailSchema.shape.files_field>) => {
+        form.setValue("is_file_edit", true, { shouldDirty: true });
         if (files) {
-            form.setValue("files_field", files, { shouldDirty: true }); // Set the files_field in the form
+            form.setValue("files_field", files, { shouldDirty: true });
         } else {
-            // Handle the case when files is null or undefined
-            console.log("No files selected or invalid files");
             form.setValue("files_field", [], { shouldDirty: true }); // Set to empty if needed
         }
     };
-
-    // const handletoast = (message: string, description: React.ReactNode) => {
-    //     props.ontoast(message, description);
-    // }
 
     // ใช้สำหรับการแสดงผล enable/disable ปุ่ม submit ในหน้า workflow/page.tsx ด้วยค่า valid จากหน้านี้
     useEffect(() => {
@@ -92,27 +87,27 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
         isValid: form.formState.isValid,
     }));
 
-    const onSubmit = (values: z.infer<typeof EditRequestHeaderSchema>) => {
-        // setLoadingCreateRequestHeader(true);
-        // setError("");
-        // setSuccess("");
-        // startTransition(async () => {
-        //     createrequestheader(values)
-        //         .then((data) => {
-        //             if (data?.error) {
-        //                 setError(data.error);
-        //             }
-        //             if (data?.success) {
-        //                 setSuccess(data.success);
-        //             }
+    const onSubmit = (values: z.infer<typeof EditRequestDetailSchema>) => {
+        setLoadingEditRequestHeader(true);
+        setError("");
+        setSuccess("");
+        startTransition(async () => {
+            editrequestotherdetail(values)
+                .then((data) => {
+                    if (data?.error) {
+                        setError(data.error);
+                    }
+                    if (data?.success) {
+                        setSuccess(data.success);
+                    }
 
-        //             setLoadingCreateRequestHeader(false)
-        //         })
-        //         .catch(() => {
-        //             setError("Something went wrong")
-        //             setLoadingCreateRequestHeader(false)
-        //         });
-        // });
+                    setLoadingEditRequestHeader(false)
+                })
+                .catch(() => {
+                    setError("Something went wrong")
+                    setLoadingEditRequestHeader(false)
+                });
+        });
     };
 
     // ใช้ส่งค่ากลับไปยัง workflow/page.tsx เพื่อแสดง toast และปิด dialog
@@ -125,8 +120,8 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
 
     // ใช้สำหรับการแสดงผล loading ปุ่มสร้าง ในหน้า workflow/page.tsx
     useEffect(() => {
-        props.onLoading(loadingCreateRequestHeader)
-    }, [loadingCreateRequestHeader])
+        props.onLoading(loadingEditRequestHeader)
+    }, [loadingEditRequestHeader])
 
     return (
         <Form {...form}>
@@ -149,7 +144,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                                     <Textarea
                                         {...field}
                                         onChange={(e) => field.onChange(e.target.value)}
-                                        disabled={isPending || loading || loadingCreateRequestHeader}
+                                        disabled={isPending || loading || loadingEditRequestHeader}
                                         placeholder="กรอกรายละเอียดของ request"
                                         rows={props.row}
                                     />
@@ -159,12 +154,17 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         )}
                     />
                     {/* Multiple File Upload */}
-                    {/* <MultipleFileUpload onFilesChange={handleFilesChange} /> */}
                     <EditGallaryOtherHeaderRequestAttach
                         fileDataProp={props.fileAttach}
+                        editLoading={loadingEditRequestHeader}
                         onFileEditChange={handleFilesChange}
-                        // ontoast={handletoast}
-                        />
+                    />
+                    {/* Edit loader */}
+                    {loadingEditRequestHeader && (
+                        <div className="flex justify-center items-center">
+                            <BeatLoader />
+                        </div>
+                    )}
                     {/* Form Error or success */}
                     <FormError message={error} />
                     <FormSuccess message={success} />
@@ -174,7 +174,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                     <div className="flex justify-end space-x-4">
                         <Button
                             type="submit"
-                            disabled={(isPending || loading || loadingCreateRequestHeader || !form.formState.isValid || !form.formState.isDirty)}
+                            disabled={(isPending || loading || loadingEditRequestHeader || !form.formState.isValid || !form.formState.isDirty)}
                             className="bg-blue-500 hover:bg-blue-700 text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                         >
                             ยืนยันการแก้ไข
@@ -182,7 +182,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         <Button
                             type="button"
                             onClick={() => props.onCancleEdit(true)}
-                            disabled={isPending || loading || loadingCreateRequestHeader}
+                            disabled={isPending || loading || loadingEditRequestHeader}
                             className="bg-red-500 hover:bg-red-700 text-white"
                         >
                             ยกเลิก

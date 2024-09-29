@@ -26,24 +26,6 @@ const TimelineClone = ({
     data,
 }: TimelineCloneProps) => {
 
-    const timelineData = [
-        {
-            header: "New Web Design",
-            created_time: "04 / 02 / 2022",
-            content: "Lorem ipsum dolor sit amet, consectetur adipiscing elit. Quisque scelerisque diam non nisi semper, et elementum lorem ornare. Maecenas placerat facilisis mollis. Duis sagittis ligula in sodales vehicula."
-        },
-        {
-            header: "21 000 Job Seekers",
-            created_time: "12 / 01 / 2022",
-            content: "Libero expedita explicabo eius fugiat quia aspernatur autem laudantium error architecto recusandae natus sapiente sit nam eaque, consectetur porro molestiae ipsam an deleniti."
-        },
-        {
-            header: "Awesome Employers",
-            created_time: "21 / 12 / 2021",
-            content: "Voluptatibus temporibus esse illum eum aspernatur, fugiat suscipit natus! Eum corporis illum nihil officiis tempore. Excepturi illo natus libero sit doloremque, laborum molestias rerum pariatur quam ipsam necessitatibus incidunt, explicabo."
-        }
-    ];
-
     /* Timeline data */
     const { toast } = useToast()
     const [commentData, setCommentData] = useState<IResFetchdetailcommenthistorybyid | undefined>(undefined);
@@ -188,7 +170,6 @@ const TimelineClone = ({
                                             onCancleEdit={handleCancleEdit}
                                         />
                                     </div>
-
                                 )}
 
                                 {/* Edit button */}

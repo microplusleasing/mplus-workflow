@@ -1,5 +1,5 @@
 import * as z from "zod"
-import { RequestHeaderSchema } from "@/schemas";
+import { EditRequestDetailSchema, RequestHeaderSchema } from "@/schemas";
 import { IResFetchowedrequestheaderlist } from "@/interfaces/apis/fetchowedrequestheaderlist/i-res-fetchowedrequestheaderlist";
 import { IResponseError } from "@/interfaces/apis/i-response-error";
 import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
@@ -45,6 +45,56 @@ export const createrequestheader = async (values: z.infer<typeof RequestHeaderSc
         }
 
         const response = await fetch('/api/auth/createrequestheader', {
+            method: 'POST',
+            body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            return { error: data.error || 'Failed to create request' };
+        }
+
+        return { success: data.success };
+    } catch (error) {
+        console.error('Error:', error);
+        return { error: 'Something went wrong' };
+    }
+};
+
+export const editrequestotherdetail = async (values: z.infer<typeof EditRequestDetailSchema>) => {
+    try {
+
+        const formData = new FormData();
+
+        // Append the form data to the FormData object
+        formData.append('comment_id_field', values.comment_id_field);
+        formData.append('detail_id_field', values.detail_id_field ?? '');
+        formData.append('is_file_edit', values.is_file_edit.toString());
+        formData.append('request_detail_field', values.request_detail_field);
+
+        // Append the files to the FormData object
+        if (values.files_field) {
+            values.files_field.forEach((file, index) => {
+
+                if (file.fileContent instanceof Blob) {
+
+                    // create a File object form the Blob with the name and type
+                    const fileToUpload = new File(
+                        [file.fileContent],
+                        file.fileName,
+                        { type: file.fileType }
+                    );
+                    console.log("File to upload:", fileToUpload);
+                    formData.append(`files_${index + 1}`, fileToUpload);
+                } else {
+                    console.error('File content is not a Blob', file.fileContent);
+                }
+
+            });
+        }
+
+        const response = await fetch('/api/auth/editrequestotherheader', {
             method: 'POST',
             body: formData,
         });
