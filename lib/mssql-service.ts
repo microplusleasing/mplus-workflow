@@ -1,6 +1,6 @@
 import * as z from "zod"
 import { EditRequestDetailSchema, RequestHeaderSchema } from "@/schemas";
-import { IResFetchowedrequestheaderlist } from "@/interfaces/apis/fetchowedrequestheaderlist/i-res-fetchowedrequestheaderlist";
+import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { IResponseError } from "@/interfaces/apis/i-response-error";
 import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
 import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
@@ -161,8 +161,8 @@ async function fetchapi<FetchResponseType, ApiResponseType extends { status: num
     }
 }
 
-export const fetchowedrequestheaderlist = async (): Promise<{ responseData: IResFetchowedrequestheaderlist; isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchowedrequestheaderlist>('/api/auth/fetchowedrequestheaderlist', 'POST');
+export const fetchownedrequestheaderlist = async (): Promise<{ responseData: IResFetchownedrequestheaderlist; isError: boolean }> => {
+    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchownedrequestheaderlist>('/api/auth/fetchownedrequestheaderlist', 'POST');
 };
 
 export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailcommenthistorybyid, isError: boolean }> => {

@@ -112,7 +112,7 @@ const TimelineClone = ({
 
         if (edit_success) {
             fetchData();
-            setEditSuccess(true)
+            setEditSuccess(prev => !prev)
         }
     }
     const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {

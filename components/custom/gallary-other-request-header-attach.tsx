@@ -23,10 +23,8 @@ const GallaryOtherHeaderRequestAttach = ({
     }, [])
 
     useEffect(() => {
-        if (onFileEditSuccess) {
             setLoading(true)
             fetchData();
-        }
     }, [onFileEditSuccess])
 
     const fetchData = async () => {

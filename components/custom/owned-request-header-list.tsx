@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IResFetchowedrequestheaderlist } from "@/interfaces/apis/fetchowedrequestheaderlist/i-res-fetchowedrequestheaderlist";
+import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TrashIcon, PaperPlaneIcon, ArrowDownIcon, ArrowUpIcon } from "@radix-ui/react-icons";
@@ -15,15 +15,15 @@ import { BarLoader } from "react-spinners";
 import TimelineClone from "./timelineclone";
 import { ConfirmDialog } from "../dialog/confirm-dialog";
 
-interface OwedRequestHeaderListProps {
-    owedHeaderList: IResFetchowedrequestheaderlist;
+interface OwnedRequestHeaderListProps {
+    ownedHeaderList: IResFetchownedrequestheaderlist;
     loading: boolean;
     onConfirmRequestHeader?: (doc_id: string) => void;
 }
 
-const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
+const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
     {
-        owedHeaderList,
+        ownedHeaderList,
         loading,
         onConfirmRequestHeader,
     }
@@ -61,18 +61,18 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
     }
     
     // Safely handle the case where `headerList.data` might be undefined
-    const owedHeaders = owedHeaderList?.data ?? []; // Provide a default empty array if `data` is undefined
+    const ownedHeaders = ownedHeaderList?.data ?? []; // Provide a default empty array if `data` is undefined
 
     return (
         <div className="flex flex-col items-center justify-center w-full">
-            {!loading && owedHeaders.length > 0 ? (
-                owedHeaders.map((owedHeaders, i) => (
-                    <div key={owedHeaders.DOC_ID} className="w-[95%]">
+            {!loading && ownedHeaders.length > 0 ? (
+                ownedHeaders.map((ownedHeaders, i) => (
+                    <div key={ownedHeaders.DOC_ID} className="w-[95%]">
                         <Card className="mt-5">
                             <CardHeader>
                                 <div className="flex flex-row justify-between">
                                     <CardTitle className="text-xl">
-                                        {owedHeaders.DOC_NO}
+                                        {ownedHeaders.DOC_NO}
                                     </CardTitle>
                                     <CardTitle>
                                         <div className="flex flex-row-reverse space-x-reverse space-x-4">
@@ -81,7 +81,7 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
                                                 &nbsp;ยกเลิก
                                             </Button>
                                             <Button
-                                                onClick={() => openConfirmDialog(owedHeaders.DOC_ID)}
+                                                onClick={() => openConfirmDialog(ownedHeaders.DOC_ID)}
                                                 className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white">
                                                 <PaperPlaneIcon className="h-4 w-4" />
                                                 &nbsp;ส่งคำขอ
@@ -93,20 +93,20 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
                             <CardContent>
                                 <div className="sm: space-y-3 md:space-y-0 md:flex md:flex-row md:justify-between">
                                     <div>
-                                        <p>วันที่สร้างรายการ : {owedHeaders.CREATED_TIME ? formatDate(owedHeaders.CREATED_TIME) : '-'}</p>
+                                        <p>วันที่สร้างรายการ : {ownedHeaders.CREATED_TIME ? formatDate(ownedHeaders.CREATED_TIME) : '-'}</p>
                                     </div>
                                     <div className="text-left">
-                                        <p>ประเภทคำขอ : {owedHeaders.X_SUBJECT_LOA.SUBJECT_NAME}</p>
+                                        <p>ประเภทคำขอ : {ownedHeaders.X_SUBJECT_LOA.SUBJECT_NAME}</p>
                                     </div>
                                     <div>
-                                        <p>Stage flow : {owedHeaders.STAGE_LOA}</p>
+                                        <p>Stage flow : {ownedHeaders.STAGE_LOA}</p>
                                     </div>
                                 </div>
 
                                 <div className="flex flex-row mt-5">
                                     <Collapsible
-                                        open={expandedItems[owedHeaders.DOC_ID]}
-                                        onOpenChange={() => { toggleAccordion(owedHeaders.DOC_ID) }}
+                                        open={expandedItems[ownedHeaders.DOC_ID]}
+                                        onOpenChange={() => { toggleAccordion(ownedHeaders.DOC_ID) }}
                                         className="w-full space-y-2"
                                     >
                                         <div className="flex items-center justify-between space-x-4 px-4">
@@ -116,14 +116,14 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
                                                     className="flex flex-row items-center justify-center spaxe-x-3"
                                                     type="button"
                                                 >
-                                                    {expandedItems[owedHeaders.DOC_ID] ? <ArrowUpIcon className="h-3 w-3" /> : <ArrowDownIcon className="h-3 w-3" />}
-                                                    &nbsp;{expandedItems[owedHeaders.DOC_ID] ? 'ซ่อน' : 'ดูรายการ'}
+                                                    {expandedItems[ownedHeaders.DOC_ID] ? <ArrowUpIcon className="h-3 w-3" /> : <ArrowDownIcon className="h-3 w-3" />}
+                                                    &nbsp;{expandedItems[ownedHeaders.DOC_ID] ? 'ซ่อน' : 'ดูรายการ'}
                                                 </Button>
                                             </CollapsibleTrigger>
                                         </div>
                                         <CollapsibleContent className="space-y-2">
                                             <TimelineClone 
-                                            data={owedHeaders} 
+                                            data={ownedHeaders} 
                                             />
                                         </CollapsibleContent>
                                     </Collapsible>
@@ -139,7 +139,7 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
                                 await confirmRequestHeader(docId)
                             }}
                             dialogTitle="ยืนยันการส่งรายการคำขอ ?"
-                            dialogDescription={[`ยืนยันการส่งรายการคำขอ ?`, owedHeaders.X_SUBJECT_LOA.SUBJECT_NAME]}
+                            dialogDescription={[`ยืนยันการส่งรายการคำขอ ?`, ownedHeaders.X_SUBJECT_LOA.SUBJECT_NAME]}
                         />
                     </div>
                 ))
@@ -157,4 +157,4 @@ const OwedRequestHeaderList: React.FC<OwedRequestHeaderListProps> = (
     );
 };
 
-export default OwedRequestHeaderList;
+export default OwnedRequestHeaderList;

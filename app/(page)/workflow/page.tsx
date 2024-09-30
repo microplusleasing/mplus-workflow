@@ -7,18 +7,18 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Pencil2Icon, FileTextIcon } from "@radix-ui/react-icons";
 import RequestHeaderForm from "@/components/forms/form-request-other";
-import { fetchowedrequestheaderlist, sendrequestheader } from "@/lib/mssql-service";
-import { IResFetchowedrequestheaderlist } from "@/interfaces/apis/fetchowedrequestheaderlist/i-res-fetchowedrequestheaderlist";
+import { fetchownedrequestheaderlist, sendrequestheader } from "@/lib/mssql-service";
+import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { BeatLoader } from "react-spinners";
 
 import HistoryRequestHeader from "@/components/custom/history-request-header";
-import OwedRequestHeaderList from "@/components/custom/owed-request-header-list";
+import OwnedRequestHeaderList from "@/components/custom/owned-request-header-list";
 
 const WorkflowPage = () => {
     const { toast } = useToast();
 
     /* ... for x_REQUEST_OTHER_HEADER ... */
-    const [owedHeaderList, setOwedHeaderList] = useState<IResFetchowedrequestheaderlist>({
+    const [ownedHeaderList, setOwnedHeaderList] = useState<IResFetchownedrequestheaderlist>({
         status: 0,
         message: '',
         data: []
@@ -50,13 +50,13 @@ const WorkflowPage = () => {
     }, []);
 
     const fetchData = async () => {
-        const response = await fetchowedrequestheaderlist();
+        const response = await fetchownedrequestheaderlist();
 
         if (response.isError) {
-            setOwedHeaderList({} as IResFetchowedrequestheaderlist)
+            setOwnedHeaderList({} as IResFetchownedrequestheaderlist)
         }
 
-        setOwedHeaderList(response.responseData)
+        setOwnedHeaderList(response.responseData)
         setLoading(false);
     }
 
@@ -151,10 +151,10 @@ const WorkflowPage = () => {
                     </Button>
                 </div>
             )}
-            {/* HeaderList */}
+            {/* Owned HeaderList */}
             <div className="mt-7">
-                <OwedRequestHeaderList
-                    owedHeaderList={owedHeaderList}
+                <OwnedRequestHeaderList
+                    ownedHeaderList={ownedHeaderList}
                     loading={loading}
                     onConfirmRequestHeader={handleApiConfirmReqeustHader}
                     // ontoast={handletoast}
