@@ -5,17 +5,19 @@ import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetail
 import ReadMore from "../../read-more";
 import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
 import { useEffect, useRef, useState } from "react";
-import { fetchdetailapprovercommenthistorybyid, fetchdetailcommenthistorybyid } from "@/lib/mssql-service";
+import { fetchdetailapprovercommenthistorybyid } from "@/lib/mssql-service";
 import { Button } from "@/components/ui/button";
 import { formatHour } from "@/lib/date";
 import EditRequestHeaderForm from "@/components/forms/form-edit-request-other";
 import { useToast } from "@/hooks/use-toast";
 import { IOracleUsermap } from "@/lib/oracle-mapping";
 import { Skeleton } from "@/components/ui/skeleton";
-// import GallaryOtherHeaderRequestAttach from "../../gallary-other-request-header-attach";
+import GallaryOtherHeaderRequestAttach from "../gallary-other-request-header-attach";
 import { BeatLoader } from "react-spinners";
 import { EditRequestDetailSchema } from "@/schemas";
 import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/fetchdetailapprovercommenthistorybyid/i-res-fetchdetailapprovercommenthistorybyid";
+import { BaseDialog } from "@/components/dialog/base-dialog";
+import CommentRequestOther from "@/components/forms/form-comment-request-other";
 
 interface ApproveApproveCommentHistoryProps {
     data: (X_REQUEST_OTHER_HEADER & {
@@ -45,7 +47,20 @@ const ApproveCommentHistory = ({
     const [fileAttach, setFileAttach] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[]>([])
     const [editSuccess, setEditSuccess] = useState<boolean>(false)
 
+    /* ... comment request header ref ... */
+    const formRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
+    const [loadingCreateComment, setLoadingCreateComment] = useState(false);
+    const [openDialogCreateCommentHeader, setOpenDialogCreateCommentHeader] = useState(false);
+
+    /* ... loading dialog ... */
+    const [loadingDialog, setLoadingDialog] = useState(false);
+
     useEffect(() => {
+
+        setLoading(true);
+        if (formRef.current) {
+            setIsFormValid(formRef.current.isValid);
+        }
         fetchData();
     }, [])
 
@@ -120,6 +135,29 @@ const ApproveCommentHistory = ({
         console.log(`trigger values update in timeline clone`, JSON.stringify(values))
     }
 
+    /* .... create comment request header ... */
+    const handleCreateCommentButtonClick = () => {
+        if (formRef.current) {
+            formRef.current.handleSubmitForm();
+        }
+    };
+
+    const handleFormCreateCommentSuccess = (success: boolean, successMessage: string) => {
+        console.log(`trigger create comment success in timeline clone`, success, successMessage)
+        setOpenDialogCreateCommentHeader(false)
+        toast({
+            title: 'สำเร็จ ✅',
+            description: successMessage,
+            duration: 7000
+        });
+
+        fetchData();
+    }
+
+    const handleLoadingCreateCommentHeader = () => {
+        setLoadingCreateComment(loading)
+    }
+
     return (
         <div className="ml-3">
             {/* loading */}
@@ -129,6 +167,22 @@ const ApproveCommentHistory = ({
                 </div>
             )}
             <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
+
+            {/* add Comment button */}
+            {commentData && commentData.data.can_add_comment && (
+                <div className="mt-3 mb-5 ml-2">
+                    <Button
+                        size={"sm"}
+                        disabled={!isFileInit}
+                        onClick={() => {
+                            setOpenDialogCreateCommentHeader(true)
+                        }}
+                        className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+                    >
+                        เพื่ม Comment
+                    </Button>
+                </div>
+            )}
 
             <ol>
                 {commentData && commentData.data && commentData.data.data && commentData.data.data.length !== 0 && commentData.data.data?.map((item, index) => (
@@ -161,12 +215,14 @@ const ApproveCommentHistory = ({
                                         <Skeleton className="m-3 w-full h-[2px]"></Skeleton>
                                     </div>
                                     {/* File upload record */}
-                                    {/* <GallaryOtherHeaderRequestAttach
-                                        detail_id={item.DETAIL_ID ?? ''}
-                                        onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
-                                            handleFileAttachInit(files)
-                                        }} 
-                                        onFileEditSuccess={editSuccess}/> */}
+                                    {item.DETAIL_ID && (
+                                        <GallaryOtherHeaderRequestAttach
+                                            detail_id={item.DETAIL_ID ?? ''}
+                                            onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
+                                                handleFileAttachInit(files)
+                                            }}
+                                            onFileEditSuccess={editSuccess} />
+                                    )}
                                 </div>
 
                                 {/* Edit form */}
@@ -187,7 +243,7 @@ const ApproveCommentHistory = ({
                                 )}
 
                                 {/* Edit button */}
-                                {!isEdit && (
+                                {!isEdit && (index === 0) && commentData && commentData.data.can_edit_comment && (
                                     <div className="mt-3 mb-3">
                                         <Button
                                             size={"sm"}
@@ -196,7 +252,7 @@ const ApproveCommentHistory = ({
                                             onClick={() => {
                                                 handleEditClick(item)
                                             }}>
-                                            แก้ไขคำขอ
+                                            แก้ไข Comment
                                         </Button>
                                     </div>
                                 )}
@@ -226,6 +282,59 @@ const ApproveCommentHistory = ({
                     </li>
                 ))}
             </ol>
+            {/* dialog area */}
+            {/* add comment Request header */}
+            <BaseDialog
+                iswide={true}
+                disableClickOutside={true}
+                disableCloseButton={loadingCreateComment}
+                isOpen={openDialogCreateCommentHeader}
+                setIsOpen={setOpenDialogCreateCommentHeader}
+                dialogTitle="เพื่ม Comment"
+                dialogDescription=""
+                footer={(
+                    <>
+                        <div className="flex flex-col w-full">
+                            {/* loading */}
+                            {loadingCreateComment && (
+                                <div className="flex flex-col justify-center items-center space-y-3 mb-5">
+                                    <p>
+                                        กรุณารอซักครู่ ...
+                                    </p>
+                                    <BeatLoader />
+                                </div>
+                            )}
+                            <Button
+                                className="w-full"
+                                onClick={handleCreateCommentButtonClick}
+                                disabled={!isFormValid || loadingCreateComment}
+                            >
+                                เพื่ม Comment
+                            </Button>
+                        </div>
+                    </>
+                )}
+            >
+                <CommentRequestOther
+                    ref={formRef}
+                    onFormvalidityChange={handleFormValidityChange}
+                    onFormCreateCommentSuccess={handleFormCreateCommentSuccess}
+                    onLoading={handleLoadingCreateCommentHeader}
+                    doc_id={data.DOC_ID}
+                    doc_no={data.DOC_NO ?? ''}
+                />
+            </BaseDialog>
+            {/* Loading Dialog */}
+            <BaseDialog
+                dialogTitle="กรุณารอสักครู่"
+                dialogDescription=""
+                isOpen={loadingDialog}
+                setIsOpen={() => false}
+            >
+                <div className="flex items-center justify-center h-[120px]">
+                    <BeatLoader />
+                </div>
+            </BaseDialog>
         </div>
 
     )

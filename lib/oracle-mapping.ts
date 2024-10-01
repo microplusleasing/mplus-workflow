@@ -38,21 +38,16 @@ export async function maporacleuser<T>(
         if (username) usernames.push(username);  // Add only if not null or undefined
     }
 
-    console.log(`usernames: ${usernames}`);
     // Remove duplicates to avoid redundant database calls
     const uniqueUsernames = Array.from(new Set(usernames));
-    console.log(`uniqueUsernames: ${uniqueUsernames}`);
 
     // Create a map to store the results of the Oracle query
     let oracleUsersMap: { [key: string]: IOracleUser } = {};
 
     try {
         if (uniqueUsernames.length > 0) {
-            // Prepare the placeholders for the IN clause
-            const placeholders = uniqueUsernames.map((value) => `${value}`).join(', ');
-
-            console.log(`placeholders: ${placeholders}`);
-            // Batch query to Oracle DB to get all user details for the unique usernames
+            // Dynamically create placeholders (:username1, :username2, ...)
+            const placeholders = uniqueUsernames.map((_, index) => `:username${index + 1}`).join(', ');
             // Construct the SQL query
             const query = `
                 SELECT
@@ -66,11 +61,19 @@ export async function maporacleuser<T>(
                 INNER JOIN
                     EMP B ON A.USERID = B.EMP_ID
                 WHERE
-                    A.USERNAME IN (:uniqueUsernames)
+                    A.USERNAME IN (${placeholders})
             `;
 
+
+            // Create an object with bind parameters for each unique username
+            const bindParams = uniqueUsernames.reduce((acc, value, index) => {
+                acc[`username${index + 1}`] = value;
+                return acc;
+            }, {} as { [key: string]: string });
+
             // Execute the query with uniqueUsernames as parameters
-            const result = await connection.execute(query, uniqueUsernames, { outFormat: 4002 });
+
+            const result = await connection.execute(query, bindParams, { outFormat: 4002 });
 
             // Map results by username
             if (result.rows) {
@@ -153,21 +156,17 @@ export async function maporacleuserArray<T>(
         });
     }
 
-    console.log(`usernames: ${usernames}`);
     // Remove duplicates to avoid redundant database calls
     const uniqueUsernames = Array.from(new Set(usernames));
-    console.log(`uniqueUsernames: ${uniqueUsernames}`);
 
     // Create a map to store the results of the Oracle query
     let oracleUsersMap: { [key: string]: IOracleUser } = {};
 
     try {
         if (uniqueUsernames.length > 0) {
-            // Prepare the placeholders for the IN clause
-            const placeholders = uniqueUsernames.map((value) => `${value}`).join(', ');
-
-            console.log(`placeholders: ${placeholders}`);
-            // Batch query to Oracle DB to get all user details for the unique usernames
+            // Dynamically create placeholders (:username1, :username2, ...)
+            const placeholders = uniqueUsernames.map((_, index) => `:username${index + 1}`).join(', ');
+            // Construct the SQL query
             const query = `
                 SELECT
                     A.USERNAME,
@@ -180,11 +179,17 @@ export async function maporacleuserArray<T>(
                 INNER JOIN
                     EMP B ON A.USERID = B.EMP_ID
                 WHERE
-                    A.USERNAME IN (:uniqueUsernames)
+                    A.USERNAME IN (${placeholders})
             `;
 
+            // Create an object with bind parameters for each unique username
+            const bindParams = uniqueUsernames.reduce((acc, value, index) => {
+                acc[`username${index + 1}`] = value;
+                return acc;
+            }, {} as { [key: string]: string });
+
             // Execute the query with uniqueUsernames as parameters
-            const result = await connection.execute(query, uniqueUsernames, { outFormat: 4002 });
+            const result = await connection.execute(query, bindParams, { outFormat: 4002 });
 
             // Map results by username
             if (result.rows) {

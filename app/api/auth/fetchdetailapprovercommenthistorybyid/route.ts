@@ -55,9 +55,10 @@ export const GET = async (req: Request): Promise<NextResponse> => {
                     }
                 }
             },
-            orderBy: {
-                REWORK_ID: 'asc',
-            }
+            orderBy: [
+                { REWORK_FLOW: 'desc' },   
+                { CREATED_TIME: 'desc' }
+            ]
         })
 
         /* ... map use oracle ... */
@@ -87,7 +88,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
 
         /* ... หาค่า upd_user ของ comment ล่าสุด ... */
         let lastUpdUser = detailCommentHistory.length > 0
-            ? detailCommentHistory[detailCommentHistory.length - 1].UPD_USER
+            ? detailCommentHistory[0].UPD_USER
             : null;
 
         if (!lastUpdUser) {

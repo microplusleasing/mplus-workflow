@@ -167,11 +167,13 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         )}
                     />
                     {/* Multiple File Upload */}
-                    <EditGallaryOtherHeaderRequestAttach
-                        fileDataProp={props.fileAttach}
-                        editLoading={loadingEditRequestHeader}
-                        onFileEditChange={handleFilesChange}
-                    />
+                    {(props.data?.X_REQUEST_OTHER_DETAIL?.FILE_COUNT_ATTACHED ?? 0) > 0 && (
+                        <EditGallaryOtherHeaderRequestAttach
+                            fileDataProp={props.fileAttach}
+                            editLoading={loadingEditRequestHeader}
+                            onFileEditChange={handleFilesChange}
+                        />
+                    )}
                     {/* Edit loader */}
                     {loadingEditRequestHeader && (
                         <div className="flex justify-center items-center">

@@ -124,7 +124,7 @@ const WorkflowPage = () => {
         setLoadingCreateHeader(loading)
     }
 
-    /* ... confirm request header ... */
+    /* ... confirm send request header ... */
     const handleApiConfirmReqeustHader = async (doc_id: string) => {
         setLoadingDialog(true);
         if (doc_id) {

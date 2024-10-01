@@ -12,6 +12,8 @@ import { IResFetchattachfileotherrequestheader } from "@/interfaces/apis/fetchat
 import { IResFetchattachfileotherrequestheaderfix } from "@/interfaces/apis/fetchattachfileotherrequestheader/i-res-fetchattachfileotherrequestheader_fix";
 import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
 import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/fetchdetailapprovercommenthistorybyid/i-res-fetchdetailapprovercommenthistorybyid";
+import { IResponseBasic } from "@/interfaces/apis/i-response-basic";
+import { IReqCreatecommentapproverrequestother } from "@/interfaces/apis/createcommentapproverrequestother/i-req-createcommentapproverrequestother";
 
 // Client-side function to call the API route
 export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -162,6 +164,12 @@ async function fetchapi<FetchResponseType, ApiResponseType extends { status: num
         return { responseData, isError: true };
     }
 }
+
+
+export const createcommentapproverrequestother = async (data: IReqCreatecommentapproverrequestother): Promise<{ responseData: IResponseBasic; isError: boolean }> => {
+    return fetchapi<| { error: any; success?: undefined }
+        | { success: any; error?: undefined }, IResponseBasic>('/api/auth/createcommentapproverrequestother', 'POST', data);
+};
 
 export const fetchownedrequestheaderlist = async (): Promise<{ responseData: IResFetchownedrequestheaderlist; isError: boolean }> => {
     return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchownedrequestheaderlist>('/api/auth/fetchownedrequestheaderlist', 'POST');

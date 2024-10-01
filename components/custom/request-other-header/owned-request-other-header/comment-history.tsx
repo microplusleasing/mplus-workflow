@@ -12,7 +12,7 @@ import EditRequestHeaderForm from "@/components/forms/form-edit-request-other";
 import { useToast } from "@/hooks/use-toast";
 import { IOracleUsermap } from "@/lib/oracle-mapping";
 import { Skeleton } from "@/components/ui/skeleton";
-import GallaryOtherHeaderRequestAttach from "./gallary-other-request-header-attach";
+import GallaryOtherHeaderRequestAttach from "../gallary-other-request-header-attach";
 import { BeatLoader } from "react-spinners";
 import { EditRequestDetailSchema } from "@/schemas";
 

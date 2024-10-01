@@ -60,3 +60,15 @@ export const EditRequestDetailSchema = z.object({
         })
     ).optional()
 })
+
+export const CommentRequestOtherCommentSchema = z.object({
+    comment: z.string().trim().min(1, {
+        message: "กรุณากรอกข้อความ"
+    }),
+    doc_id: z.string().trim().min(1, {
+        message: "doc_id is required"
+    }),
+    doc_no: z.string().trim().min(1, {
+        message: "doc_no is required"
+    })
+})
