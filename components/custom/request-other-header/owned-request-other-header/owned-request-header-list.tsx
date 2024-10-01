@@ -12,8 +12,8 @@ import {
 import { formatDate } from "@/lib/date";
 import EmptyCard from "@/components/custom/empty-card";
 import { BarLoader } from "react-spinners";
-import TimelineClone from "./timelineclone";
-import { ConfirmDialog } from "../dialog/confirm-dialog";
+import { ConfirmDialog } from "../../../dialog/confirm-dialog";
+import CommentHistory from "./comment-history";
 
 interface OwnedRequestHeaderListProps {
     ownedHeaderList: IResFetchownedrequestheaderlist;
@@ -122,7 +122,7 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                             </CollapsibleTrigger>
                                         </div>
                                         <CollapsibleContent className="space-y-2">
-                                            <TimelineClone 
+                                            <CommentHistory 
                                             data={ownedHeaders} 
                                             />
                                         </CollapsibleContent>

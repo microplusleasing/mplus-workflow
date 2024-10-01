@@ -1,0 +1,141 @@
+import { sqldb } from "@/lib/sqldb";
+import { getSession } from "@/lib/session";
+import { NextResponse } from "next/server";
+import { maporacleuser } from "@/lib/oracle-mapping";
+
+export const GET = async (req: Request): Promise<NextResponse> => {
+
+    try {
+
+        let session = await getSession()
+
+        if (!session) {
+            const responsedata = {
+                status: 401,
+                message: 'Unauthorized',
+                data: []
+            }
+            return NextResponse.json(responsedata, { status: 200 })
+        }
+
+        /* ... check username in session ... */
+        if (!session.userdata.username) {
+            const responsedata = {
+                status: 401,
+                message: 'ไม่พบข้อมูลผู้ใช้งาน',
+                data: []
+            }
+            return NextResponse.json(responsedata, { status: 200 })
+        }
+
+        /* ... check params ...*/
+        const url = new URL(req.url)
+        const doc_id = url.searchParams.get('doc_id')
+
+        if (!doc_id) {
+            const responsedata = {
+                status: 400,
+                message: 'ไม่พบข้อมูล doc_id',
+                data: []
+            }
+            return NextResponse.json(responsedata, { status: 200 })
+        }
+
+
+        /* ดึงข้อมูลจากฐานข้อมูล X_REQUEST_OTHER_DETAIL_COMMENT */
+
+        let detailCommentHistory = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findMany({
+            where: {
+                DOC_ID: doc_id
+            },
+            include: {
+                X_REQUEST_OTHER_DETAIL: {
+                    select: {
+                        FILE_COUNT_ATTACHED: true,
+                    }
+                }
+            },
+            orderBy: {
+                REWORK_ID: 'asc',
+            }
+        })
+
+        /* ... map use oracle ... */
+        let detailCommentHistory_map = await maporacleuser(detailCommentHistory, 'UPD_USER')
+
+        if (!Array.isArray(detailCommentHistory_map)) {
+            return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ' }, { status: 400 })
+        }
+
+        if (detailCommentHistory_map.length === 0) {
+            return NextResponse.json({ error: 'NO DATA FOUND' }, { status: 404 })
+        }
+
+        /* .... เพื่ม field can_add_comment (BOOLEAN) และ field can_edit (BOOLEAN) ในข้อมูลที่ดึงมา 
+
+        โดยเงื่อนไข can_add_comment ดูจาก x_REQUEST_OTHER_DETAIL_COMMENT.DOC_ID = x_REQUEST_OTHER_HEADER.DOC_ID
+        และ x_REQUEST_OTHER_HEADER.SUBJECT_ID = X_SUBJECT_LOA.SUBJECT_ID 
+        และ x_SUBJECT_LOA.SUBJECT_ID = x_SUBJECT_LOA_LIST.SUBJECT_ID 
+        ให้ดูที่สมาชิกของ x_SUBJECT_LOA_LIST.LOA_ID ทุกตัว ต้องไม่เท่ากับ สมาชิกตัวสุดท้ายของ detailCommentHistory โดยดูที่ค่า
+        detailCommentHistory.UPD_USER  
+
+        และเงื่อนไข can_edit ดูจาก x_REQUEST_OTHER_DETAIL_COMMENT.DOC_ID = x_REQUEST_OTHER_HEADER.DOC_ID
+        และ x_REQUEST_OTHER_HEADER.SUBJECT_ID = X_SUBJECT_LOA.SUBJECT_ID 
+        และ x_SUBJECT_LOA.SUBJECT_ID = x_SUBJECT_LOA_LIST.SUBJECT_ID 
+        ให้ดูที่ session.userdata.username  ต้องเท่ากับสมาชิกตัวสุดท้ายของ detailCommentHistory โดยดูที่ค่า
+        detailCommentHistory.UPD_USER  ... */
+
+        /* ... หาค่า upd_user ของ comment ล่าสุด ... */
+        let lastUpdUser = detailCommentHistory.length > 0
+            ? detailCommentHistory[detailCommentHistory.length - 1].UPD_USER
+            : null;
+
+        if (!lastUpdUser) {
+            return NextResponse.json({ error: 'ไม่พบข้อมูล UPD_USER ของ comment ล่าสุด' }, { status: 400 })
+        }
+        /* ... ดึงค่า subject_id จาก x_REQUEST_OTHER_HEADER ... */
+        let xRequestOtherHeader = await sqldb.x_REQUEST_OTHER_HEADER.findFirst({
+            where: {
+                DOC_ID: doc_id,
+            },
+            include: {
+                X_SUBJECT_LOA: true,
+            },
+        });
+
+        let subjectId = xRequestOtherHeader?.SUBJECT_ID;
+
+        if (!subjectId) {
+            return NextResponse.json({ error: 'ไม่พบข้อมูล SUBJECT_ID จาก x_REQUEST_OTHER_HEADER' }, { status: 400 })
+        }
+
+        /* แสดงรายชื่อ UPD_USER ของ x_REQUEST_OTHER_DETAIL_COMMENT */
+        let loaList = await sqldb.x_SUBJECT_LOA_LIST.findMany({
+            where: {
+                SUBJECT_ID: subjectId,
+            },
+            select: {
+                LOA_ID: true,
+            },
+        });
+
+        // Check if all LOA_IDs do not match `lastUpdUser`
+        let canAddComment = loaList.every((loa) => loa.LOA_ID !== lastUpdUser);
+        let canEditComment = lastUpdUser === session.userdata.username;
+
+        // Add the `can_add_comment` field to each item in detailCommentHistory
+        let returndata = { data: detailCommentHistory_map, can_add_comment: canAddComment, can_edit_comment: canEditComment }
+
+
+        return NextResponse.json(returndata, { status: 200 })
+
+    } catch (e: any) {
+        const responseData = {
+            status: 500,
+            message: `Error : ${e.message ?? 'No error message'}`,
+            data: []
+        }
+
+        return NextResponse.json(responseData, { status: 500 })
+    }
+}

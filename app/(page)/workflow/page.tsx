@@ -3,16 +3,29 @@
 import { useEffect, useRef, useState } from "react";
 import HeaderBar from "@/components/custom/header-bar";
 import { BaseDialog } from "@/components/dialog/base-dialog";
+import {
+    Tabs,
+    TabsContent,
+    TabsList,
+    TabsTrigger,
+} from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Pencil2Icon, FileTextIcon } from "@radix-ui/react-icons";
-import RequestHeaderForm from "@/components/forms/form-request-other";
-import { fetchownedrequestheaderlist, sendrequestheader } from "@/lib/mssql-service";
-import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
-import { BeatLoader } from "react-spinners";
 
-import HistoryRequestHeader from "@/components/custom/history-request-header";
-import OwnedRequestHeaderList from "@/components/custom/owned-request-header-list";
+import { forkJoin } from 'rxjs';
+import { from } from 'rxjs';
+import { map } from 'rxjs/operators';
+
+import RequestHeaderForm from "@/components/forms/form-request-other";
+import { fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendrequestheader } from "@/lib/mssql-service";
+import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
+import { BarLoader, BeatLoader } from "react-spinners";
+
+import HistoryRequestHeader from "@/components/custom/request-other-header/history-request-other-header/history-request-header";
+import OwnedRequestHeaderList from "@/components/custom/request-other-header/owned-request-other-header/owned-request-header-list";
+import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
+import ApproveRequestHeaderList from "@/components/custom/request-other-header/approve-reqeuest-other-header/approve-request-header-list";
 
 const WorkflowPage = () => {
     const { toast } = useToast();
@@ -38,6 +51,13 @@ const WorkflowPage = () => {
     /* ... history request header dialog ... */
     const [openDialogHistoryRequestHeader, setOpenDialogHistoryRequestHeader] = useState(false);
 
+    /* .... approve request header .... */
+    const [approvedHeaderList, setApprovedHeaderList] = useState<IResFetchapproverequestheaderlist>({
+        status: 0,
+        message: '',
+        data: []
+    });
+
     useEffect(() => {
 
         setLoading(true);
@@ -50,14 +70,33 @@ const WorkflowPage = () => {
     }, []);
 
     const fetchData = async () => {
-        const response = await fetchownedrequestheaderlist();
 
-        if (response.isError) {
-            setOwnedHeaderList({} as IResFetchownedrequestheaderlist)
-        }
+        forkJoin([
+            fetchownedrequestheaderlist(),
+            fetchapproverequestheaderlist()
+        ]).subscribe({
+            next: (response) => {
 
-        setOwnedHeaderList(response.responseData)
-        setLoading(false);
+                const [owned, approve] = response;
+
+                if (owned.isError) {
+                    setOwnedHeaderList({} as IResFetchownedrequestheaderlist)
+                }
+
+                if (approve.isError) {
+                    setApprovedHeaderList({} as IResFetchapproverequestheaderlist)
+                }
+
+                setOwnedHeaderList(owned.responseData)
+                setApprovedHeaderList(approve.responseData)
+                setLoading(false)
+
+            }, error: (error) => {
+
+            }, complete: () => {
+
+            }
+        })
     }
 
     const handleButtonClick = () => {
@@ -151,14 +190,38 @@ const WorkflowPage = () => {
                     </Button>
                 </div>
             )}
-            {/* Owned HeaderList */}
+            {/* Owned HeaderList & Approve HeaderList*/}
             <div className="mt-7">
-                <OwnedRequestHeaderList
-                    ownedHeaderList={ownedHeaderList}
-                    loading={loading}
-                    onConfirmRequestHeader={handleApiConfirmReqeustHader}
-                    // ontoast={handletoast}
-                />
+                {/* Add Tab material */}
+                {!loading ? (
+                    <Tabs defaultValue="owned" className="w-full">
+                        <TabsList className="grid w-[400px] grid-cols-2 mx-auto">
+                            <TabsTrigger value="owned">รายการคำขอ</TabsTrigger>
+                            <TabsTrigger value="approve">รายการคำขอรออนุมัติ</TabsTrigger>
+                        </TabsList>
+                        <TabsContent value="owned">
+                            <OwnedRequestHeaderList
+                                ownedHeaderList={ownedHeaderList}
+                                loading={loading}
+                                onConfirmRequestHeader={handleApiConfirmReqeustHader}
+                            />
+                        </TabsContent>
+                        <TabsContent value="approve">
+                            <ApproveRequestHeaderList
+                                approveHeaderList={approvedHeaderList}
+                                loading={loading}
+                            />
+                        </TabsContent>
+                    </Tabs>
+                ) : (
+                    <>
+                        <div className="flex flex-col items-center justify-center w-full">
+                            <p className="mb-5">loading...</p>
+                            <BarLoader width={'50%'} />
+                        </div>
+                    </>
+                )}
+
             </div>
 
             {/* Dialog */}
@@ -226,3 +289,4 @@ const WorkflowPage = () => {
 }
 
 export default WorkflowPage;
+

@@ -2,21 +2,22 @@
 
 import * as z from "zod";
 import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
-import ReadMore from "./read-more";
+import ReadMore from "../../read-more";
 import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
 import { useEffect, useRef, useState } from "react";
-import { fetchdetailcommenthistorybyid } from "@/lib/mssql-service";
+import { fetchdetailapprovercommenthistorybyid, fetchdetailcommenthistorybyid } from "@/lib/mssql-service";
 import { Button } from "@/components/ui/button";
 import { formatHour } from "@/lib/date";
 import EditRequestHeaderForm from "@/components/forms/form-edit-request-other";
 import { useToast } from "@/hooks/use-toast";
 import { IOracleUsermap } from "@/lib/oracle-mapping";
 import { Skeleton } from "@/components/ui/skeleton";
-import GallaryOtherHeaderRequestAttach from "./gallary-other-request-header-attach";
+// import GallaryOtherHeaderRequestAttach from "../../gallary-other-request-header-attach";
 import { BeatLoader } from "react-spinners";
 import { EditRequestDetailSchema } from "@/schemas";
+import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/fetchdetailapprovercommenthistorybyid/i-res-fetchdetailapprovercommenthistorybyid";
 
-interface TimelineCloneProps {
+interface ApproveApproveCommentHistoryProps {
     data: (X_REQUEST_OTHER_HEADER & {
         X_SUBJECT_LOA: {
             SUBJECT_NAME: string;
@@ -24,13 +25,13 @@ interface TimelineCloneProps {
     });
 }
 
-const TimelineClone = ({
+const ApproveCommentHistory = ({
     data,
-}: TimelineCloneProps) => {
+}: ApproveApproveCommentHistoryProps) => {
 
     /* Timeline data */
     const { toast } = useToast()
-    const [commentData, setCommentData] = useState<IResFetchdetailcommenthistorybyid | undefined>(undefined);
+    const [commentData, setCommentData] = useState<IResFetchdetailapprovercommenthistorybyid | undefined>(undefined);
     const [showLoading, setShowLoading] = useState(false);
     const [loading, setLoading] = useState<boolean>(false);
 
@@ -69,10 +70,10 @@ const TimelineClone = ({
 
     const fetchData = async () => {
         setLoading(true)
-        const response = await fetchdetailcommenthistorybyid(data.DOC_ID)
+        const response = await fetchdetailapprovercommenthistorybyid(data.DOC_ID)
 
         if (response.isError) {
-            setCommentData({} as IResFetchdetailcommenthistorybyid)
+            setCommentData({} as IResFetchdetailapprovercommenthistorybyid)
         }
         setCommentData(response.responseData)
         setLoading(false)
@@ -130,8 +131,8 @@ const TimelineClone = ({
             <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
 
             <ol>
-                {commentData && commentData.data.length !== 0 && commentData.data.map((item, index) => (
-                    <li key={index} className={`${index % 2 === 0 ? 'border-purple-600' : 'border-green-600'} border-l-2 ${index === commentData.data.length - 1 ? 'border-transparent' : ''}`}>
+                {commentData && commentData.data && commentData.data.data && commentData.data.data.length !== 0 && commentData.data.data?.map((item, index) => (
+                    <li key={index} className={`${index % 2 === 0 ? 'border-purple-600' : 'border-green-600'} border-l-2 ${index === commentData.data.data.length - 1 ? 'border-transparent' : ''}`}>
                         <div className="md:flex flex-start">
                             {/* Purple or Green circle, size 1.5 rem */}
                             <div className={`w-6 h-6 flex items-center justify-center rounded-full -ml-3.5 ${index % 2 === 0 ? 'bg-purple-600' : 'bg-green-600'}`}>
@@ -140,7 +141,7 @@ const TimelineClone = ({
                                 </svg>
                             </div>
                             {/* Card container with padding, rounded corners, shadow, gray background, max width 28rem, margin left 1.5rem, margin bottom 2.5rem */}
-                            <div className={`block p-6 rounded-lg shadow-lg bg-gray-100  w-[90%] ml-6 ${index === commentData.data.length - 1 ? 'mb-0' : 'mb-10'}`}>
+                            <div className={`block p-6 rounded-lg shadow-lg bg-gray-100  w-[90%] ml-6 ${index === commentData.data.data?.length - 1 ? 'mb-0' : 'mb-10'}`}>
 
                                 {/* Card header */}
                                 <div className={`${isEdit ? 'hidden' : ''}`}>
@@ -160,12 +161,12 @@ const TimelineClone = ({
                                         <Skeleton className="m-3 w-full h-[2px]"></Skeleton>
                                     </div>
                                     {/* File upload record */}
-                                    <GallaryOtherHeaderRequestAttach
+                                    {/* <GallaryOtherHeaderRequestAttach
                                         detail_id={item.DETAIL_ID ?? ''}
                                         onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
                                             handleFileAttachInit(files)
                                         }} 
-                                        onFileEditSuccess={editSuccess}/>
+                                        onFileEditSuccess={editSuccess}/> */}
                                 </div>
 
                                 {/* Edit form */}
@@ -230,5 +231,5 @@ const TimelineClone = ({
     )
 }
 
-export default TimelineClone;
+export default ApproveCommentHistory;
 

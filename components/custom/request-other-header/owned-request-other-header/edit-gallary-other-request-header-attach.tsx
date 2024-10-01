@@ -3,7 +3,7 @@ import { X_REQUEST_OTHER_DETAIL_ATTACH } from "@prisma/client";
 import React, { use, useEffect, useRef, useState } from "react";
 import { BeatLoader } from "react-spinners";
 import * as z from "zod";
-import { Button } from "../ui/button";
+import { Button } from "../../../ui/button";
 import { UploadIcon } from "@radix-ui/react-icons";
 import { useToast } from "@/hooks/use-toast";
 interface EditGallaryOtherHeaderRequestAttachProps {

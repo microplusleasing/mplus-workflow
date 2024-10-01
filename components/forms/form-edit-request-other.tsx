@@ -14,7 +14,7 @@ import { FormSuccess } from "./form-success";
 import { BeatLoader } from "react-spinners";
 import { AuthDialog } from "../dialog/auth-dialog";
 import { IOracleUsermap } from "@/lib/oracle-mapping";
-import EditGallaryOtherHeaderRequestAttach from "../custom/edit-gallary-other-request-header-attach";
+import EditGallaryOtherHeaderRequestAttach from "../custom/request-other-header/owned-request-other-header/edit-gallary-other-request-header-attach";
 
 type EditRequestHeaderFormProps = {
     data: (X_REQUEST_OTHER_DETAIL_COMMENT & {

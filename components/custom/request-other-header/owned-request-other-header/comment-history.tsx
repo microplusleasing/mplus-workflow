@@ -1,0 +1,234 @@
+"use client"
+
+import * as z from "zod";
+import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
+import ReadMore from "../../read-more";
+import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
+import { useEffect, useRef, useState } from "react";
+import { fetchdetailcommenthistorybyid } from "@/lib/mssql-service";
+import { Button } from "@/components/ui/button";
+import { formatHour } from "@/lib/date";
+import EditRequestHeaderForm from "@/components/forms/form-edit-request-other";
+import { useToast } from "@/hooks/use-toast";
+import { IOracleUsermap } from "@/lib/oracle-mapping";
+import { Skeleton } from "@/components/ui/skeleton";
+import GallaryOtherHeaderRequestAttach from "./gallary-other-request-header-attach";
+import { BeatLoader } from "react-spinners";
+import { EditRequestDetailSchema } from "@/schemas";
+
+interface CommentHistoryProps {
+    data: (X_REQUEST_OTHER_HEADER & {
+        X_SUBJECT_LOA: {
+            SUBJECT_NAME: string;
+        };
+    });
+}
+
+const CommentHistory = ({
+    data,
+}: CommentHistoryProps) => {
+
+    /* Timeline data */
+    const { toast } = useToast()
+    const [commentData, setCommentData] = useState<IResFetchdetailcommenthistorybyid | undefined>(undefined);
+    const [showLoading, setShowLoading] = useState(false);
+    const [loading, setLoading] = useState<boolean>(false);
+
+
+    const [isEdit, setIsEdit] = useState<boolean>(false);
+    const [isFileInit, setIsFileInit] = useState<boolean>(false);
+    const editformRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
+    const [isFormValid, setIsFormValid] = useState(false);
+    const [loadingEditHeader, setLoadingEditHeader] = useState(false);
+    const [commentRows, setCommentRows] = useState<number>(5)
+    const [fileAttach, setFileAttach] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[]>([])
+    const [editSuccess, setEditSuccess] = useState<boolean>(false)
+
+    useEffect(() => {
+        fetchData();
+    }, [])
+
+    useEffect(() => {
+        let timer: NodeJS.Timeout | null = null;
+
+        if (loading) {
+            // Start a 1-second delay to show loading state
+            timer = setTimeout(() => {
+                setShowLoading(true);
+            }, 1000);
+        } else {
+            // If loading becomes false, immediately hide the loading indicator
+            setShowLoading(false);
+        }
+
+        // Cleanup timer when loading changes or component unmounts
+        return () => {
+            if (timer) clearTimeout(timer);
+        };
+    }, [loading]);
+
+    const fetchData = async () => {
+        setLoading(true)
+        const response = await fetchdetailcommenthistorybyid(data.DOC_ID)
+
+        if (response.isError) {
+            setCommentData({} as IResFetchdetailcommenthistorybyid)
+        }
+        setCommentData(response.responseData)
+        setLoading(false)
+    }
+
+    const handleFormEditSuccess = (success: boolean, successMessage: string) => {
+        fetchData();
+    }
+
+    const handleFormValidityChange = (isValid: boolean) => {
+        setIsFormValid(isValid);
+    };
+
+    const handleLoadingEditHeader = (loading: boolean) => {
+        setLoadingEditHeader(loading)
+    }
+
+    const handleEditClick = async (data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
+        X_REQUEST_OTHER_DETAIL: {
+            FILE_COUNT_ATTACHED: number;
+        };
+    } & IOracleUsermap)) => {
+        const comment_rows = data.STAGE_COMMENT ? (Math.ceil(data.STAGE_COMMENT.length / 100)) : 5
+        setCommentRows(comment_rows)
+        setIsEdit(true)
+    }
+
+    const handleFileAttachInit = (files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
+        setFileAttach(files)
+        setIsFileInit(true)
+    }
+
+    const handleCancleEdit = (edit_close: boolean, edit_success: boolean) => {
+        if (edit_close) {
+            setIsEdit(false)
+        }
+
+        if (edit_success) {
+            fetchData();
+            setEditSuccess(prev => !prev)
+        }
+    }
+    const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {
+        console.log(`trigger values update in timeline clone`, JSON.stringify(values))
+    }
+
+    return (
+        <div className="ml-3">
+            {/* loading */}
+            {showLoading && (
+                <div className="flex items-center justify-center h-[120px]">
+                    <BeatLoader />
+                </div>
+            )}
+            <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
+
+            <ol>
+                {commentData && commentData.data.length !== 0 && commentData.data.map((item, index) => (
+                    <li key={index} className={`${index % 2 === 0 ? 'border-purple-600' : 'border-green-600'} border-l-2 ${index === commentData.data.length - 1 ? 'border-transparent' : ''}`}>
+                        <div className="md:flex flex-start">
+                            {/* Purple or Green circle, size 1.5 rem */}
+                            <div className={`w-6 h-6 flex items-center justify-center rounded-full -ml-3.5 ${index % 2 === 0 ? 'bg-purple-600' : 'bg-green-600'}`}>
+                                <svg aria-hidden="true" focusable="false" data-prefix="fas" className="text-white w-3 h-3" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
+                                    <path fill="currentColor" d="M0 464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V192H0v272zm64-192c0-8.8 7.2-16 16-16h288c8.8 0 16 7.2 16 16v64c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16v-64zM400 64h-48V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H160V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H48C21.5 64 0 85.5 0 112v48h448v-48c0-26.5-21.5-48-48-48z"></path>
+                                </svg>
+                            </div>
+                            {/* Card container with padding, rounded corners, shadow, gray background, max width 28rem, margin left 1.5rem, margin bottom 2.5rem */}
+                            <div className={`block p-6 rounded-lg shadow-lg bg-gray-100  w-[90%] ml-6 ${index === commentData.data.length - 1 ? 'mb-0' : 'mb-10'}`}>
+
+                                {/* Card header */}
+                                <div className={`${isEdit ? 'hidden' : ''}`}>
+                                    <div className="flex justify-between mb-4">
+                                        <p
+                                            className="font-medium text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
+                                            Stage&nbsp;&nbsp;1&nbsp;&nbsp;
+                                        </p>
+                                    </div>
+                                    <p className="text-sky-700 mb-2">
+                                        ความคิดเห็น&nbsp;:&nbsp;
+                                    </p>
+                                    {/* Paragraph (content) */}
+                                    <ReadMore text={item.STAGE_COMMENT ?? ''} />
+                                    {/* file upload (only in case of have relationship which is X_REQUEST_OTHER_DETAIL) */}
+                                    <div>
+                                        <Skeleton className="m-3 w-full h-[2px]"></Skeleton>
+                                    </div>
+                                    {/* File upload record */}
+                                    <GallaryOtherHeaderRequestAttach
+                                        detail_id={item.DETAIL_ID ?? ''}
+                                        onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
+                                            handleFileAttachInit(files)
+                                        }} 
+                                        onFileEditSuccess={editSuccess}/>
+                                </div>
+
+                                {/* Edit form */}
+                                {isEdit && (
+                                    <div className="mb-4">
+                                        <EditRequestHeaderForm
+                                            data={item}
+                                            fileAttach={fileAttach}
+                                            row={commentRows}
+                                            onFormvalidityChange={handleFormValidityChange}
+                                            onFormCreateSuccess={handleFormEditSuccess}
+                                            onLoading={handleLoadingEditHeader}
+                                            onSubmitEdit={() => { }}
+                                            onCancleEdit={handleCancleEdit}
+                                            onEditSuccess={handleEditSuccess}
+                                        />
+                                    </div>
+                                )}
+
+                                {/* Edit button */}
+                                {!isEdit && (
+                                    <div className="mt-3 mb-3">
+                                        <Button
+                                            size={"sm"}
+                                            disabled={!isFileInit}
+                                            className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+                                            onClick={() => {
+                                                handleEditClick(item)
+                                            }}>
+                                            แก้ไขคำขอ
+                                        </Button>
+                                    </div>
+                                )}
+                                {/* footer (comment by , create date) */}
+                                <div className="flex justify-between">
+                                    <div className="flex-col">
+                                        <p
+                                            className="text-[12px] text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
+                                            Comment&nbsp;By&nbsp;:&nbsp;{item.oracle_user.full_name}
+                                        </p>
+                                    </div>
+                                    <div className="flex-col">
+                                        <p
+                                            className="text-[12px] text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
+                                            {item.CREATED_TIME !== null ? (
+                                                <>
+                                                    {formatHour(item.CREATED_TIME)}
+                                                </>
+                                            ) : (
+                                                ''
+                                            )}
+                                        </p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </li>
+                ))}
+            </ol>
+        </div>
+
+    )
+}
+
+export default CommentHistory;
+

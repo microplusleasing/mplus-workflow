@@ -10,6 +10,8 @@ import { IOracleUsermap } from "./oracle-mapping";
 import { request } from "http";
 import { IResFetchattachfileotherrequestheader } from "@/interfaces/apis/fetchattachfileotherrequestheader/i-res-fetchattachfileotherrequestheader";
 import { IResFetchattachfileotherrequestheaderfix } from "@/interfaces/apis/fetchattachfileotherrequestheader/i-res-fetchattachfileotherrequestheader_fix";
+import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
+import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/fetchdetailapprovercommenthistorybyid/i-res-fetchdetailapprovercommenthistorybyid";
 
 // Client-side function to call the API route
 export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -165,22 +167,38 @@ export const fetchownedrequestheaderlist = async (): Promise<{ responseData: IRe
     return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchownedrequestheaderlist>('/api/auth/fetchownedrequestheaderlist', 'POST');
 };
 
+export const fetchapproverequestheaderlist = async (): Promise<{ responseData: IResFetchapproverequestheaderlist; isError: boolean }> => {
+    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchapproverequestheaderlist>('/api/auth/fetchapproverequestheaderlist', 'POST');
+};
+
 export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailcommenthistorybyid, isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_DETAIL_COMMENT & { X_REQUEST_OTHER_DETAIL: { FILE_COUNT_ATTACHED: number } }  & IOracleUsermap)[], IResFetchdetailcommenthistorybyid>(`/api/auth/fetchdetailcommenthistorybyid?doc_id=${doc_id}`, 'GET');
+    return fetchapi<(X_REQUEST_OTHER_DETAIL_COMMENT & { X_REQUEST_OTHER_DETAIL: { FILE_COUNT_ATTACHED: number } } & IOracleUsermap)[], IResFetchdetailcommenthistorybyid>(`/api/auth/fetchdetailcommenthistorybyid?doc_id=${doc_id}`, 'GET');
+};
+
+export const fetchdetailapprovercommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailapprovercommenthistorybyid, isError: boolean }> => {
+    return fetchapi<({
+        data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
+            X_REQUEST_OTHER_DETAIL: {
+                FILE_COUNT_ATTACHED: number;
+            };
+        } & IOracleUsermap)[],
+        can_edit_comment: boolean,
+        can_add_comment: boolean
+    }), IResFetchdetailapprovercommenthistorybyid>(`/api/auth/fetchdetailapprovercommenthistorybyid?doc_id=${doc_id}`, 'GET');
 };
 
 export const fetchhistoryrequestheaderlist = async (requestData: { pageno: number, pagesize: number }): Promise<{ responseData: IResFetchhistoryrequestheaderlist, isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & {X_SUBJECT_LOA: {SUBJECT_NAME: string}})[], IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', requestData);
+    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', requestData);
 };
 
-export const sendrequestheader = async (requestData: {doc_id: string}): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
+export const sendrequestheader = async (requestData: { doc_id: string }): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
     return fetchapi<any[], IResSendrequestheader>(`/api/auth/sendrequestheader`, 'POST', requestData);
 };
 
-export const fetchattachfileotherrequestheader = async (request : {detail_id: string}): Promise<{ responseData: IResFetchattachfileotherrequestheader, isError: boolean }> => {
+export const fetchattachfileotherrequestheader = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheader, isError: boolean }> => {
     return fetchapi<X_REQUEST_OTHER_DETAIL_ATTACH[], IResFetchattachfileotherrequestheader>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
 }
 
-export const fetchattachfileotherrequestheader_fix = async (request : {detail_id: string}): Promise<{ responseData: IResFetchattachfileotherrequestheaderfix, isError: boolean }> => {
-    return fetchapi<{base64: string, filename: string, filetype: string}[], IResFetchattachfileotherrequestheaderfix>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
+export const fetchattachfileotherrequestheader_fix = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheaderfix, isError: boolean }> => {
+    return fetchapi<{ base64: string, filename: string, filetype: string }[], IResFetchattachfileotherrequestheaderfix>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
 }
