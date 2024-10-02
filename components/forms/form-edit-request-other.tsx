@@ -22,13 +22,14 @@ type EditRequestHeaderFormProps = {
             FILE_COUNT_ATTACHED: number;
         };
     } & IOracleUsermap) | undefined
+    index: number
     fileAttach: X_REQUEST_OTHER_DETAIL_ATTACH[]
     row: number
     onFormvalidityChange: (isValid: boolean) => void;
     onFormCreateSuccess: (success: boolean, successMessage: string) => void;
     onLoading: (loading: boolean) => void;
     onSubmitEdit: () => void
-    onCancleEdit: (edit_close: boolean, edit_success: boolean) => void
+    onCancleEdit: (edit_close: boolean, edit_success: boolean, index: number) => void
     onEditSuccess: (values: z.infer<typeof EditRequestDetailSchema>) => void
 };
 
@@ -105,7 +106,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         setSuccess(data.success);
 
                         setEditSuccess(values)
-                        props.onCancleEdit(true, true)
+                        props.onCancleEdit(true, true, props.index)
                     }
 
                     setLoadingEditRequestHeader(false)
@@ -196,7 +197,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         </Button>
                         <Button
                             type="button"
-                            onClick={() => props.onCancleEdit(true, false)}
+                            onClick={() => props.onCancleEdit(true, false, props.index)}
                             disabled={isPending || loading || loadingEditRequestHeader}
                             className="bg-red-500 hover:bg-red-700 text-white"
                         >

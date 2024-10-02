@@ -167,8 +167,7 @@ async function fetchapi<FetchResponseType, ApiResponseType extends { status: num
 
 
 export const createcommentapproverrequestother = async (data: IReqCreatecommentapproverrequestother): Promise<{ responseData: IResponseBasic; isError: boolean }> => {
-    return fetchapi<| { error: any; success?: undefined }
-        | { success: any; error?: undefined }, IResponseBasic>('/api/auth/createcommentapproverrequestother', 'POST', data);
+    return fetchapi<{ status: number; message: string; data: any[]; }, IResponseBasic>('/api/auth/createcommentapproverrequestother', 'POST', data);
 };
 
 export const fetchownedrequestheaderlist = async (): Promise<{ responseData: IResFetchownedrequestheaderlist; isError: boolean }> => {
@@ -188,6 +187,7 @@ export const fetchdetailapprovercommenthistorybyid = async (doc_id: string): Pro
         data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
             X_REQUEST_OTHER_DETAIL: {
                 FILE_COUNT_ATTACHED: number;
+                DETAIL_ID: string;
             };
         } & IOracleUsermap)[],
         can_edit_comment: boolean,

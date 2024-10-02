@@ -19,6 +19,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
     loading
 }) => {
     const [expandedItems, setExpandedItems] = useState<{ [key: string]: boolean }>({});
+    const [allowApproveOrReject, setAllowApproveOrReject] = useState<boolean>(false);
 
     const toggleAccordion = (id: string) => {
         setExpandedItems((prevState) => {
@@ -31,6 +32,10 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
             };
         });
     };
+
+    const handleAllowApproveOrReject = (allow: boolean) => {
+        setAllowApproveOrReject(allow)
+    }
 
     const approveHeaders = approveHeaderList?.data ?? []
     return (
@@ -46,12 +51,15 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                     </CardTitle>
                                     <CardTitle>
                                         <div className="flex flex-row-reverse space-x-reverse space-x-4">
-                                            <Button className="bg-rose-600 text-white hover:bg-rose-500 hover:text-white">
+                                            <Button
+                                                disabled={!allowApproveOrReject}
+                                                className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed">
                                                 <ResetIcon className="h-4 w-4" />
                                                 &nbsp;Rework
                                             </Button>
                                             <Button
-                                                className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white">
+                                                disabled={!allowApproveOrReject}
+                                                className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed">
                                                 <PaperPlaneIcon className="h-4 w-4" />
                                                 &nbsp;อนุมัติ
                                             </Button>
@@ -92,7 +100,8 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                         </div>
                                         <CollapsibleContent className="space-y-2">
                                             <ApproveCommentHistory
-                                             data={apl}/>
+                                                data={apl}
+                                                onAllowApproveOrReject={handleAllowApproveOrReject} />
                                         </CollapsibleContent>
                                     </Collapsible>
 

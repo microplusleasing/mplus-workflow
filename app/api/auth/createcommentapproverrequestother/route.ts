@@ -140,7 +140,7 @@ export async function POST(req: Request): Promise<NextResponse> {
         if (detailCommentHistory && detailCommentHistory.UPD_USER === session.userdata.username) {
             const responseData = {
                 status: 400,
-                message: 'ไม่สามารถเพื่ม comment ได้เนื่องจาก comment ล่าสุดเป็นของคุณแล้ว',
+                message: 'ไม่สามารถเพิ่ม comment ได้เนื่องจาก comment ล่าสุดเป็นของคุณแล้ว',
                 data: []
             }
             return NextResponse.json(responseData, { status: 400 });
@@ -158,7 +158,8 @@ export async function POST(req: Request): Promise<NextResponse> {
                 DOC_ID: doc_id,
                 STAGE_COMMENT: comment,
                 UPD_USER: upd_user,
-                REWORK_FLOW: detailCommentHistory.REWORK_FLOW
+                REWORK_FLOW: detailCommentHistory.REWORK_FLOW,
+                STAGE_FLOW: 1
             },
         });
 

@@ -8,6 +8,7 @@ export interface IResFetchdetailapprovercommenthistorybyid {
         data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
             X_REQUEST_OTHER_DETAIL: {
                 FILE_COUNT_ATTACHED: number;
+                DETAIL_ID: string;
             };
         } & IOracleUsermap)[],
         can_edit_comment: boolean,

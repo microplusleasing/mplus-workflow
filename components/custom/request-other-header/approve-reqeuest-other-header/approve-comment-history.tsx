@@ -25,10 +25,12 @@ interface ApproveApproveCommentHistoryProps {
             SUBJECT_NAME: string;
         };
     });
+    onAllowApproveOrReject: (allow: boolean) => void;
 }
 
 const ApproveCommentHistory = ({
     data,
+    onAllowApproveOrReject,
 }: ApproveApproveCommentHistoryProps) => {
 
     /* Timeline data */
@@ -38,7 +40,8 @@ const ApproveCommentHistory = ({
     const [loading, setLoading] = useState<boolean>(false);
 
 
-    const [isEdit, setIsEdit] = useState<boolean>(false);
+    const [editStates, setEditStates] = useState(new Array(commentData?.data.data.length).fill(false));
+
     const [isFileInit, setIsFileInit] = useState<boolean>(false);
     const editformRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
@@ -91,6 +94,8 @@ const ApproveCommentHistory = ({
             setCommentData({} as IResFetchdetailapprovercommenthistorybyid)
         }
         setCommentData(response.responseData)
+
+        onAllowApproveOrReject(response.responseData.data.can_edit_comment)
         setLoading(false)
     }
 
@@ -110,20 +115,24 @@ const ApproveCommentHistory = ({
         X_REQUEST_OTHER_DETAIL: {
             FILE_COUNT_ATTACHED: number;
         };
-    } & IOracleUsermap)) => {
+    } & IOracleUsermap), index: number) => {
         const comment_rows = data.STAGE_COMMENT ? (Math.ceil(data.STAGE_COMMENT.length / 100)) : 5
         setCommentRows(comment_rows)
-        setIsEdit(true)
+        setEditStates((prev) =>
+            prev.map((editState, i) => (i === index ? !editState : editState)))
     }
+
+
 
     const handleFileAttachInit = (files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
         setFileAttach(files)
         setIsFileInit(true)
     }
 
-    const handleCancleEdit = (edit_close: boolean, edit_success: boolean) => {
+    const handleCancleEdit = (edit_close: boolean, edit_success: boolean, index: number) => {
         if (edit_close) {
-            setIsEdit(false)
+            setEditStates((prev) =>
+                prev.map((editState, i) => (i === index ? !editState : editState)))
         }
 
         if (edit_success) {
@@ -166,7 +175,10 @@ const ApproveCommentHistory = ({
                     <BeatLoader />
                 </div>
             )}
-            <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
+
+            {!showLoading && (
+                <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
+            )}
 
             {/* add Comment button */}
             {commentData && commentData.data.can_add_comment && (
@@ -179,7 +191,7 @@ const ApproveCommentHistory = ({
                         }}
                         className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                     >
-                        เพื่ม Comment
+                        เพิ่ม Comment
                     </Button>
                 </div>
             )}
@@ -198,11 +210,11 @@ const ApproveCommentHistory = ({
                             <div className={`block p-6 rounded-lg shadow-lg bg-gray-100  w-[90%] ml-6 ${index === commentData.data.data?.length - 1 ? 'mb-0' : 'mb-10'}`}>
 
                                 {/* Card header */}
-                                <div className={`${isEdit ? 'hidden' : ''}`}>
+                                <div className={`${editStates[index] ? 'hidden' : ''}`}>
                                     <div className="flex justify-between mb-4">
                                         <p
                                             className="font-medium text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
-                                            Stage&nbsp;&nbsp;1&nbsp;&nbsp;
+                                            Stage&nbsp;&nbsp;{item.STAGE_FLOW ? item.STAGE_FLOW : 'Reqeuster'}&nbsp;&nbsp;
                                         </p>
                                     </div>
                                     <p className="text-sky-700 mb-2">
@@ -226,9 +238,10 @@ const ApproveCommentHistory = ({
                                 </div>
 
                                 {/* Edit form */}
-                                {isEdit && (
+                                {editStates[index] && (
                                     <div className="mb-4">
                                         <EditRequestHeaderForm
+                                            index={index}
                                             data={item}
                                             fileAttach={fileAttach}
                                             row={commentRows}
@@ -243,14 +256,14 @@ const ApproveCommentHistory = ({
                                 )}
 
                                 {/* Edit button */}
-                                {!isEdit && (index === 0) && commentData && commentData.data.can_edit_comment && (
+                                {!editStates[index] && (index === 0) && commentData && commentData.data.can_edit_comment && (
                                     <div className="mt-3 mb-3">
                                         <Button
                                             size={"sm"}
                                             disabled={!isFileInit}
                                             className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             onClick={() => {
-                                                handleEditClick(item)
+                                                handleEditClick(item, index)
                                             }}>
                                             แก้ไข Comment
                                         </Button>
@@ -290,7 +303,7 @@ const ApproveCommentHistory = ({
                 disableCloseButton={loadingCreateComment}
                 isOpen={openDialogCreateCommentHeader}
                 setIsOpen={setOpenDialogCreateCommentHeader}
-                dialogTitle="เพื่ม Comment"
+                dialogTitle="เพิ่ม Comment"
                 dialogDescription=""
                 footer={(
                     <>
@@ -309,7 +322,7 @@ const ApproveCommentHistory = ({
                                 onClick={handleCreateCommentButtonClick}
                                 disabled={!isFormValid || loadingCreateComment}
                             >
-                                เพื่ม Comment
+                                ยืนยันการเพิ่ม Comment
                             </Button>
                         </div>
                     </>

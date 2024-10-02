@@ -52,6 +52,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
                 X_REQUEST_OTHER_DETAIL: {
                     select: {
                         FILE_COUNT_ATTACHED: true,
+                        DETAIL_ID: true
                     }
                 }
             },

@@ -75,7 +75,7 @@ const CommentRequestOther = forwardRef((props: CommentRequestOtherProps, ref) =>
 
                     if (data.responseData.status === 200) {
 
-                        setSuccess(data.responseData.data.success);
+                        setSuccess(data.responseData.data.message);
                     }
 
 
