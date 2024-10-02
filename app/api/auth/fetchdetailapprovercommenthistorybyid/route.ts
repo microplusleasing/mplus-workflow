@@ -57,7 +57,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
                 }
             },
             orderBy: [
-                { REWORK_FLOW: 'desc' },   
+                { REWORK_FLOW: 'desc' },
                 { CREATED_TIME: 'desc' }
             ]
         })
@@ -118,11 +118,12 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             },
             select: {
                 LOA_ID: true,
+                LOA_STAGE: true
             },
         });
 
-        // Check if all LOA_IDs do not match `lastUpdUser`
-        let canAddComment = loaList.every((loa) => loa.LOA_ID !== lastUpdUser);
+        // ตรวจสอบว่า LOA_ID ทั้งหมดไม่ตรงกับ `lastUpdUser` หรือถ้า LOA_ID หนึ่งตรงกับชื่อผู้ใช้ใน session และ stage_flow ตรงกัน
+        let canAddComment = loaList.every((loa) => loa.LOA_ID !== lastUpdUser) || loaList.some((loa) => loa.LOA_ID === session.userdata.username && xRequestOtherHeader?.STAGE_FLOW === loa.LOA_STAGE && lastUpdUser !== session.userdata.username);
         let canEditComment = lastUpdUser === session.userdata.username;
 
         // Add the `can_add_comment` field to each item in detailCommentHistory

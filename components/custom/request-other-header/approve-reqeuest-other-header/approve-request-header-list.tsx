@@ -39,7 +39,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
 
     const approveHeaders = approveHeaderList?.data ?? []
     return (
-        <div className="flex felx-col items-center justify-center w-full">
+        <div className="flex flex-col items-center justify-center w-full">
             {!loading && approveHeaders.length > 0 ? (
                 approveHeaders.map((apl, i) => (
                     <div key={apl.DOC_ID} className="w-[95%]">

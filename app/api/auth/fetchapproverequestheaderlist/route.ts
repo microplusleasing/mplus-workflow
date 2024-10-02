@@ -58,8 +58,9 @@ export const POST = async (req: Request): Promise<NextResponse> => {
     }
   });
 
-  // ex
   const addonfild = await maporacleuser(approveRequestOtherHeaderList, 'REQUESTER')
+
+  /* ... เพื่ม field ที่บอกสถานะของรายการว่าอยู่ในสถานะอนุมัติหรือไม่ */
 
   if (approveRequestOtherHeaderList.length === 0) {
     return NextResponse.json({ message: `ไม่มีรายการรออนุมัติภายใต้ user : ${username}` }, { status: 404 })
