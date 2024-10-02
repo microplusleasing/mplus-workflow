@@ -35,26 +35,19 @@ type EditRequestHeaderFormProps = {
 
 // Wrap the form in forwardRef to enable ref forwarding
 const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref) => {
+    /* ... varaible state ... */
     const [error, setError] = useState<string | undefined>("");
     const [success, setSuccess] = useState<string | undefined>("");
-    const [isPending, startTransition] = useTransition();
+    const [editSuccess, setEditSuccess] = useState<z.infer<typeof EditRequestDetailSchema> | undefined>(undefined);
+    const [loadingEditRequestHeader, setLoadingEditRequestHeader] = useState(false);
+    const [toastState, setToastState] = useState<{ title: string, description: React.ReactNode, duration: number } | undefined>(undefined);
 
     /* ... loading subject data ... */
     const [loading, setLoading] = useState(true);
 
-    /* ... loadng edit request header ... */
-    const [loadingEditRequestHeader, setLoadingEditRequestHeader] = useState(false);
 
     /* ... auth Dialog ... */
     const [openAuthDialog, setOpenAuthDialog] = useState(false);
-
-    /* ... edit success flag ... */
-    const [editSuccess, setEditSuccess] = useState<z.infer<typeof EditRequestDetailSchema> | undefined>(undefined);
-
-    // เรียกข้อมูลจาก API ที่เก็บข้อมูลในตาราง X_SUBJECT_LOA มาแสดงผลใน dropdown จังหวะ page init
-    useEffect(() => {
-        setLoading(false);
-    }, []);
 
     // กำหนดค่าเริ่มต้นให้กับ form และกำหนด resolver ให้กับ form (ref. on EditRequestDetailSchema)
     const form = useForm<z.infer<typeof EditRequestDetailSchema>>({
@@ -69,6 +62,52 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
         },
     });
 
+
+    /* .... Function ... */
+    const onSubmit = async (values: z.infer<typeof EditRequestDetailSchema>) => {
+        try {
+            // Reset states before starting
+            setLoadingEditRequestHeader(true);
+            setError("");
+            setSuccess("");
+
+            // API call
+            const data = await editrequestotherdetail(values);
+
+            // Handle error response
+            if (data?.error) {
+                setError(data.error);
+                setToastState({
+                    title: `แก้ไขข้อมูลล้มเหลว ❌`,
+                    description: data.error,
+                    duration: 5000,
+                });
+                return; // Early return on error
+            }
+
+            // Handle success response
+            if (data?.success) {
+                setSuccess(data.success);
+                setEditSuccess(values); // Set values for edit success
+                setToastState({
+                    title: `แก้ไขข้อมูลสำเร็จ ✅`,
+                    description: data.success,
+                    duration: 5000,
+                });
+                props.onCancleEdit(true, true, props.index); // Close dialog and notify parent
+            }
+        } catch (error) {
+            setError("Something went wrong");
+            setToastState({
+                title: `Error occurred`,
+                description: "Something went wrong during submission.",
+                duration: 5000,
+            });
+        } finally {
+            setLoadingEditRequestHeader(false);
+        }
+    };
+
     // เพื่อส่งค่าไปยังหน้า Edit gallary.tsx และรับค่ากลับมา
     const handleFilesChange = (files: z.infer<typeof EditRequestDetailSchema.shape.files_field>) => {
         form.setValue("is_file_edit", true, { shouldDirty: true });
@@ -79,11 +118,6 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
         }
     };
 
-    // ใช้สำหรับการแสดงผล enable/disable ปุ่ม submit ในหน้า workflow/page.tsx ด้วยค่า valid จากหน้านี้
-    useEffect(() => {
-        props.onFormvalidityChange(form.formState.isValid);
-    }, [form.formState.isValid, props]);
-
     // ใช้สำหรับเรียกใช้ function ในหน้านี้ จากหน้า workflow/page.tsx ผ่านปุ่ม submit ในหน้า workflow/page.tsx
     useImperativeHandle(ref, () => ({
         handleSubmitForm: () => {
@@ -92,31 +126,10 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
         isValid: form.formState.isValid,
     }));
 
-    const onSubmit = (values: z.infer<typeof EditRequestDetailSchema>) => {
-        setLoadingEditRequestHeader(true);
-        setError("");
-        setSuccess("");
-        startTransition(async () => {
-            editrequestotherdetail(values)
-                .then((data) => {
-                    if (data?.error) {
-                        setError(data.error);
-                    }
-                    if (data?.success) {
-                        setSuccess(data.success);
-
-                        setEditSuccess(values)
-                        props.onCancleEdit(true, true, props.index)
-                    }
-
-                    setLoadingEditRequestHeader(false)
-                })
-                .catch(() => {
-                    setError("Something went wrong")
-                    setLoadingEditRequestHeader(false)
-                });
-        });
-    };
+    // เรียกข้อมูลจาก API ที่เก็บข้อมูลในตาราง X_SUBJECT_LOA มาแสดงผลใน dropdown จังหวะ page init
+    useEffect(() => {
+        setLoading(false);
+    }, []);
 
     // ใช้ส่งค่ากลับไปยัง workflow/page.tsx เพื่อแสดง toast และปิด dialog
     useEffect(() => {
@@ -126,16 +139,22 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
         }
     }, [success]);
 
-    // ใช้สำหรับการแสดงผล loading ปุ่มสร้าง ในหน้า workflow/page.tsx
-    useEffect(() => {
-        props.onLoading(loadingEditRequestHeader)
-    }, [loadingEditRequestHeader])
-
     useEffect(() => {
         if (editSuccess) {
             props.onEditSuccess(editSuccess)
         }
     }, [editSuccess])
+
+    // ใช้สำหรับการแสดงผล loading ปุ่มสร้าง ในหน้า workflow/page.tsx
+    useEffect(() => {
+        props.onLoading(loadingEditRequestHeader)
+    }, [loadingEditRequestHeader])
+
+    // ใช้สำหรับการแสดงผล enable/disable ปุ่ม submit ในหน้า workflow/page.tsx ด้วยค่า valid จากหน้านี้
+    useEffect(() => {
+        props.onFormvalidityChange(form.formState.isValid);
+    }, [form.formState.isValid, props]);
+
 
     return (
         <Form {...form}>
@@ -158,7 +177,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                                     <Textarea
                                         {...field}
                                         onChange={(e) => field.onChange(e.target.value)}
-                                        disabled={isPending || loading || loadingEditRequestHeader}
+                                        disabled={loading || loadingEditRequestHeader}
                                         placeholder="กรอกรายละเอียดของ request"
                                         rows={props.row}
                                     />
@@ -190,7 +209,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                     <div className="flex justify-end space-x-4">
                         <Button
                             type="submit"
-                            disabled={(isPending || loading || loadingEditRequestHeader || !form.formState.isValid || !form.formState.isDirty)}
+                            disabled={(loading || loadingEditRequestHeader || !form.formState.isValid || !form.formState.isDirty)}
                             className="bg-blue-500 hover:bg-blue-700 text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                         >
                             ยืนยันการแก้ไข
@@ -198,7 +217,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         <Button
                             type="button"
                             onClick={() => props.onCancleEdit(true, false, props.index)}
-                            disabled={isPending || loading || loadingEditRequestHeader}
+                            disabled={loading || loadingEditRequestHeader}
                             className="bg-red-500 hover:bg-red-700 text-white"
                         >
                             ยกเลิก

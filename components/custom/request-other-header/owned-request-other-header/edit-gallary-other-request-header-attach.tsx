@@ -116,7 +116,7 @@ const EditGallaryOtherHeaderRequestAttach = ({
                     const totalFiles = files.length;
                     if (errors.length > 0) {
                         setToastState({
-                            title: `อัพโหลดสำเร็จ ${validFilesCount} จากทั้งหมด ${totalFiles} ไฟล์`,
+                            title: `เพื่มไฟล์แนบ ${validFilesCount} จากทั้งหมด ${totalFiles} ไฟล์`,
                             description: (
                                 <>
                                     {errors.map((error, index) => (
@@ -128,7 +128,7 @@ const EditGallaryOtherHeaderRequestAttach = ({
                         });
                     } else {
                         setToastState({
-                            title: `อัพโหลดสำเร็จทั้งหมด ${validFilesCount} ไฟล์ ✅`,
+                            title: `เพื่มไฟล์แนบ ${validFilesCount} ไฟล์ ✅`,
                             description: "",
                             duration: 5000
                         });

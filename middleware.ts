@@ -61,7 +61,6 @@ export async function middleware(request: NextRequest) {
 
         const segments = request.nextUrl.pathname.replace(/\$/, '').split('/')
         const isCancled = canceledRoute.every((item) => segments.includes(item))
-        console.log(`isCancled : ${isCancled}`)
         return isCancled
     }
 
@@ -104,8 +103,6 @@ export async function middleware(request: NextRequest) {
             return NextResponse.json({ message: 'Unauthorized' }, { status: 403 });
         }
     }
-
-    console.log(`currentPath : ${currentPath}`)
 
     // prevent access to cancled route (rediect to landing page)
     if (session && isCancledRoute) {

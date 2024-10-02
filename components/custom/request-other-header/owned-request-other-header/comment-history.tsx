@@ -173,6 +173,7 @@ const CommentHistory = ({
                                     <div className="mb-4">
                                         <EditRequestHeaderForm
                                             data={item}
+                                            index={index}
                                             fileAttach={fileAttach}
                                             row={commentRows}
                                             onFormvalidityChange={handleFormValidityChange}

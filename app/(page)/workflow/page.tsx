@@ -200,6 +200,7 @@ const WorkflowPage = () => {
                             <TabsTrigger value="approve">รายการคำขอรออนุมัติ</TabsTrigger>
                         </TabsList>
                         <TabsContent value="owned">
+                            {/* รายการคำขอของคุณ */}
                             <OwnedRequestHeaderList
                                 ownedHeaderList={ownedHeaderList}
                                 loading={loading}
@@ -207,6 +208,7 @@ const WorkflowPage = () => {
                             />
                         </TabsContent>
                         <TabsContent value="approve">
+                            {/* รายการคำขอรออนุมัติ */}
                             <ApproveRequestHeaderList
                                 approveHeaderList={approvedHeaderList}
                                 loading={loading}
