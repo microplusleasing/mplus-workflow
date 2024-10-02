@@ -106,8 +106,13 @@ export const editrequestotherdetail = async (values: z.infer<typeof EditRequestD
         const data = await response.json();
 
         if (!response.ok) {
-            return { error: data.error || 'Failed to create request' };
+            if (response.status === 403) {
+                return { error: data.error || 'unauthorized' };
+            } else {
+                return { error: data.error || 'Failed to create request' };
+            }
         }
+
 
         return { success: data.success };
     } catch (error) {

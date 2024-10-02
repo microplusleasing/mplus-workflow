@@ -43,14 +43,18 @@ const ApproveCommentHistory = ({
     const [editStates, setEditStates] = useState(new Array(commentData?.data.data.length).fill(false));
 
     const [isFileInit, setIsFileInit] = useState<boolean>(false);
+    /*.... form สำหระับการแก้ไข comment request header ref .... */
     const editformRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
     const [loadingEditHeader, setLoadingEditHeader] = useState(false);
     const [commentRows, setCommentRows] = useState<number>(5)
-    const [fileAttach, setFileAttach] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[]>([])
+    // const [fileAttach, setFileAttach] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[]>([])
+    let fileAttach = [] as X_REQUEST_OTHER_DETAIL_ATTACH[]
     const [editSuccess, setEditSuccess] = useState<boolean>(false)
+    const [toastState, setToastState] = useState<{ title: string, description: React.ReactNode, duration: number } | undefined>(undefined);
 
     /* ... comment request header ref ... */
+    /* .... form สำหระับการสร้าง comment request header ref .... */
     const formRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [loadingCreateComment, setLoadingCreateComment] = useState(false);
     const [openDialogCreateCommentHeader, setOpenDialogCreateCommentHeader] = useState(false);
@@ -85,6 +89,14 @@ const ApproveCommentHistory = ({
             if (timer) clearTimeout(timer);
         };
     }, [loading]);
+
+    useEffect(() => {
+        toast({
+            title: toastState?.title,
+            description: toastState?.description,
+            duration: toastState?.duration
+        })
+    }, [toastState])
 
     const fetchData = async () => {
         setLoading(true)
@@ -125,19 +137,27 @@ const ApproveCommentHistory = ({
 
 
     const handleFileAttachInit = (files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
-        setFileAttach(files)
+        fileAttach = files
         setIsFileInit(true)
     }
 
-    const handleCancleEdit = (edit_close: boolean, edit_success: boolean, index: number) => {
-        if (edit_close) {
+    const handleFormClose = async (close: boolean, status: 'close' | 'error' | 'success', message: string, index: number) => {
+
+        if (close) {
             setEditStates((prev) =>
                 prev.map((editState, i) => (i === index ? !editState : editState)))
         }
 
-        if (edit_success) {
-            fetchData();
-            setEditSuccess(prev => !prev)
+        if (close) {
+            if (status === 'success') {
+                await fetchData();
+                setEditSuccess(prev => !prev)
+                setToastState({
+                    title: 'แก้ไขข้อมูลสำเร็จ ✅',
+                    description: `${message ?? 'อัพเดทข้อมูลสำเร็จ'}`,
+                    duration: 5000
+                })
+            }
         }
     }
     const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {
@@ -241,15 +261,14 @@ const ApproveCommentHistory = ({
                                 {editStates[index] && (
                                     <div className="mb-4">
                                         <EditRequestHeaderForm
-                                            index={index}
+                                            ref={editformRef}
                                             data={item}
+                                            index={index}
                                             fileAttach={fileAttach}
                                             row={commentRows}
                                             onFormvalidityChange={handleFormValidityChange}
-                                            onFormCreateSuccess={handleFormEditSuccess}
                                             onLoading={handleLoadingEditHeader}
-                                            onSubmitEdit={() => { }}
-                                            onCancleEdit={handleCancleEdit}
+                                            onFormClose={handleFormClose}
                                             onEditSuccess={handleEditSuccess}
                                         />
                                     </div>

@@ -26,10 +26,8 @@ type EditRequestHeaderFormProps = {
     fileAttach: X_REQUEST_OTHER_DETAIL_ATTACH[]
     row: number
     onFormvalidityChange: (isValid: boolean) => void;
-    onFormCreateSuccess: (success: boolean, successMessage: string) => void;
     onLoading: (loading: boolean) => void;
-    onSubmitEdit: () => void
-    onCancleEdit: (edit_close: boolean, edit_success: boolean, index: number) => void
+    onFormClose: (close: boolean, status: 'success' | 'error' | 'close', message: string, index: number) => void
     onEditSuccess: (values: z.infer<typeof EditRequestDetailSchema>) => void
 };
 
@@ -40,7 +38,6 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
     const [success, setSuccess] = useState<string | undefined>("");
     const [editSuccess, setEditSuccess] = useState<z.infer<typeof EditRequestDetailSchema> | undefined>(undefined);
     const [loadingEditRequestHeader, setLoadingEditRequestHeader] = useState(false);
-    const [toastState, setToastState] = useState<{ title: string, description: React.ReactNode, duration: number } | undefined>(undefined);
 
     /* ... loading subject data ... */
     const [loading, setLoading] = useState(true);
@@ -76,33 +73,20 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
 
             // Handle error response
             if (data?.error) {
+                if (data.error === "unauthorized") {
+                    setOpenAuthDialog(true);
+                }
+
                 setError(data.error);
-                setToastState({
-                    title: `แก้ไขข้อมูลล้มเหลว ❌`,
-                    description: data.error,
-                    duration: 5000,
-                });
                 return; // Early return on error
             }
 
             // Handle success response
             if (data?.success) {
-                setSuccess(data.success);
-                setEditSuccess(values); // Set values for edit success
-                setToastState({
-                    title: `แก้ไขข้อมูลสำเร็จ ✅`,
-                    description: data.success,
-                    duration: 5000,
-                });
-                props.onCancleEdit(true, true, props.index); // Close dialog and notify parent
+                props.onFormClose(true, 'success', data.success, props.index); // Close dialog and notify parent
             }
         } catch (error) {
             setError("Something went wrong");
-            setToastState({
-                title: `Error occurred`,
-                description: "Something went wrong during submission.",
-                duration: 5000,
-            });
         } finally {
             setLoadingEditRequestHeader(false);
         }
@@ -130,14 +114,6 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
     useEffect(() => {
         setLoading(false);
     }, []);
-
-    // ใช้ส่งค่ากลับไปยัง workflow/page.tsx เพื่อแสดง toast และปิด dialog
-    useEffect(() => {
-        if (success) {
-            // Notify parent component of success
-            props.onFormCreateSuccess(true, success);
-        }
-    }, [success]);
 
     useEffect(() => {
         if (editSuccess) {
@@ -216,7 +192,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         </Button>
                         <Button
                             type="button"
-                            onClick={() => props.onCancleEdit(true, false, props.index)}
+                            onClick={() => props.onFormClose(true, 'close', '', props.index)}
                             disabled={loading || loadingEditRequestHeader}
                             className="bg-red-500 hover:bg-red-700 text-white"
                         >

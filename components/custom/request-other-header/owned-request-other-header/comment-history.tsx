@@ -43,6 +43,7 @@ const CommentHistory = ({
     const [commentRows, setCommentRows] = useState<number>(5)
     const [fileAttach, setFileAttach] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[]>([])
     const [editSuccess, setEditSuccess] = useState<boolean>(false)
+    const [toastState, setToastState] = useState<{ title: string, description: React.ReactNode, duration: number } | undefined>(undefined);
 
     useEffect(() => {
         fetchData();
@@ -67,6 +68,16 @@ const CommentHistory = ({
         };
     }, [loading]);
 
+    useEffect(() => {
+        if (toastState) [
+            toast({
+                title: toastState.title,
+                description: toastState.description,
+                duration: toastState.duration,
+            })
+        ]
+    }, [toastState])
+
     const fetchData = async () => {
         setLoading(true)
         const response = await fetchdetailcommenthistorybyid(data.DOC_ID)
@@ -76,10 +87,6 @@ const CommentHistory = ({
         }
         setCommentData(response.responseData)
         setLoading(false)
-    }
-
-    const handleFormEditSuccess = (success: boolean, successMessage: string) => {
-        fetchData();
     }
 
     const handleFormValidityChange = (isValid: boolean) => {
@@ -105,16 +112,27 @@ const CommentHistory = ({
         setIsFileInit(true)
     }
 
-    const handleCancleEdit = (edit_close: boolean, edit_success: boolean) => {
-        if (edit_close) {
+    const handleFormClose = async (close: boolean, status: 'close' | 'error' | 'success', message: string, index: number) => {
+
+        /* กรณ๊กดปุ่มยกเลิก */
+        if (close) {
             setIsEdit(false)
         }
 
-        if (edit_success) {
-            fetchData();
-            setEditSuccess(prev => !prev)
+        /*... กรณีกดบันทึก (เรียก api และแก้ไขข้อมูลสำเร็จ)... */
+        if (close) {
+            if (status === 'success') {
+                await fetchData();
+                setEditSuccess(prev => !prev)
+                setToastState({
+                    title: 'แก้ไขข้อมูลสำเร็จ ✅',
+                    description: `${message ?? 'อัพเดทข้อมูลสำเร็จ'}`,
+                    duration: 5000
+                })
+            }
         }
     }
+    
     const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {
         console.log(`trigger values update in timeline clone`, JSON.stringify(values))
     }
@@ -164,23 +182,22 @@ const CommentHistory = ({
                                         detail_id={item.DETAIL_ID ?? ''}
                                         onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
                                             handleFileAttachInit(files)
-                                        }} 
-                                        onFileEditSuccess={editSuccess}/>
+                                        }}
+                                        onFileEditSuccess={editSuccess} />
                                 </div>
 
                                 {/* Edit form */}
                                 {isEdit && (
                                     <div className="mb-4">
                                         <EditRequestHeaderForm
+                                            ref={editformRef}
                                             data={item}
                                             index={index}
                                             fileAttach={fileAttach}
                                             row={commentRows}
                                             onFormvalidityChange={handleFormValidityChange}
-                                            onFormCreateSuccess={handleFormEditSuccess}
                                             onLoading={handleLoadingEditHeader}
-                                            onSubmitEdit={() => { }}
-                                            onCancleEdit={handleCancleEdit}
+                                            onFormClose={handleFormClose}
                                             onEditSuccess={handleEditSuccess}
                                         />
                                     </div>
