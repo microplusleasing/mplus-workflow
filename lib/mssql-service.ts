@@ -180,7 +180,11 @@ export const fetchownedrequestheaderlist = async (): Promise<{ responseData: IRe
 };
 
 export const fetchapproverequestheaderlist = async (): Promise<{ responseData: IResFetchapproverequestheaderlist; isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchapproverequestheaderlist>('/api/auth/fetchapproverequestheaderlist', 'POST');
+    return fetchapi<(X_REQUEST_OTHER_HEADER & {
+        X_SUBJECT_LOA: {
+            SUBJECT_NAME: string;
+        }; IS_APPROVED: boolean;
+    })[], IResFetchapproverequestheaderlist>('/api/auth/fetchapproverequestheaderlist', 'POST');
 };
 
 export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailcommenthistorybyid, isError: boolean }> => {

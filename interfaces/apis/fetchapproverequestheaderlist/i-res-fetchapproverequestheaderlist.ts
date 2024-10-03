@@ -6,6 +6,6 @@ export interface IResFetchapproverequestheaderlist {
     data: (X_REQUEST_OTHER_HEADER & {
         X_SUBJECT_LOA: {
             SUBJECT_NAME: string;
-        };
+        }; IS_APPROVED: boolean;
     })[];
 }
