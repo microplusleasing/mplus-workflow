@@ -41,8 +41,7 @@ const ApproveCommentHistory = ({
 
 
     const [editStates, setEditStates] = useState(new Array(commentData?.data.data.length).fill(false));
-
-    const [isFileInit, setIsFileInit] = useState<boolean>(false);
+    const [isFileInit, setIsFileInit] = useState(new Array(commentData?.data.data.length).fill(false));
     /*.... form สำหระับการแก้ไข comment request header ref .... */
     const editformRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
@@ -136,9 +135,11 @@ const ApproveCommentHistory = ({
 
 
 
-    const handleFileAttachInit = (files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
+    const handleFileAttachInit = (files: X_REQUEST_OTHER_DETAIL_ATTACH[], index: number) => {
         fileAttach = files
-        setIsFileInit(true)
+        setIsFileInit((prev) => 
+            prev.map((initState, i) => (i === index ? true : initState))
+        );
     }
 
     const handleFormClose = async (close: boolean, status: 'close' | 'error' | 'success', message: string, index: number) => {
@@ -251,7 +252,7 @@ const ApproveCommentHistory = ({
                                         <GallaryOtherHeaderRequestAttach
                                             detail_id={item.DETAIL_ID ?? ''}
                                             onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
-                                                handleFileAttachInit(files)
+                                                handleFileAttachInit(files, index)
                                             }}
                                             onFileEditSuccess={editSuccess} />
                                     )}
