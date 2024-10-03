@@ -58,9 +58,25 @@ export const POST = async (req: Request): Promise<NextResponse> => {
     }
   });
 
-  const addonfild = await maporacleuser(approveRequestOtherHeaderList, 'REQUESTER')
+  /* ... เพื่ม field ที่บอกสถานะของรายการว่าอยู่ในสถานะอนุมัติหรือไม่ 
+  โดยแต่ละ row ให้เราดูจากค่า subject_id ของ approveRequestOtherHeaderList แล้วนำ subject_id มาเช็คกับ x_SUBJECT_LOA_LIST 
+  และ x_REQUEST_OTHER_DETAIL_COMMENT โดยถ้า x_REQUEST_OTHER_DETAIL_COMMENT.UPD_USER ตรงกับ x_SUBJECT_LOA_LIST.LOA_ID ใดก็ได้ (some) ให้อนุมัตได้ */
+  for (let i = 0; i < approveRequestOtherHeaderList.length; i++) {
+    const requestOtherDetailComment = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findMany({
+      where: {
+        DOC_NO: approveRequestOtherHeaderList[i].DOC_NO,
+        UPD_USER: username
+      }
+    })
 
-  /* ... เพื่ม field ที่บอกสถานะของรายการว่าอยู่ในสถานะอนุมัติหรือไม่ */
+    if (requestOtherDetailComment.length > 0) {
+      approveRequestOtherHeaderList[i].IS_APPROVED = true
+    } else {
+      approveRequestOtherHeaderList[i].IS_APPROVED = false
+    }
+  }
+
+  const addonfild = await maporacleuser(approveRequestOtherHeaderList, 'REQUESTER')
 
   if (approveRequestOtherHeaderList.length === 0) {
     return NextResponse.json({ message: `ไม่มีรายการรออนุมัติภายใต้ user : ${username}` }, { status: 404 })

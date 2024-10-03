@@ -25,11 +25,13 @@ interface ApproveApproveCommentHistoryProps {
             SUBJECT_NAME: string;
         };
     });
-    onAllowApproveOrReject: (allow: boolean) => void;
+    index: number;
+    onAllowApproveOrReject: (allow: boolean, index: number) => void;
 }
 
 const ApproveCommentHistory = ({
-    data,
+    data,    
+    index,
     onAllowApproveOrReject,
 }: ApproveApproveCommentHistoryProps) => {
 
@@ -108,7 +110,7 @@ const ApproveCommentHistory = ({
         }
         setCommentData(response.responseData)
 
-        onAllowApproveOrReject(response.responseData.data.can_edit_comment)
+        onAllowApproveOrReject(response.responseData.data.can_edit_comment, index)
         setLoading(false)
     }
 
