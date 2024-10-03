@@ -18,6 +18,10 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
     approveHeaderList,
     loading
 }) => {
+
+    /* ... สร้าง temp ของ approvedHeaderList และ update allow ลงใน temp แทนตัวที่เป็น props ... */
+    let tempApproveHeaderList = approveHeaderList;
+
     const [expandedItems, setExpandedItems] = useState<{ [key: string]: boolean }>({});
     const [allowApproveOrReject, setAllowApproveOrReject] = useState(new Array(approveHeaderList.data.length).fill(false))
 
@@ -40,9 +44,11 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
             newState[index] = allow;
             return newState;
         })
+
+        tempApproveHeaderList.data[index].IS_APPROVED = allow
     }
 
-    const approveHeaders = approveHeaderList?.data ?? []
+    const approveHeaders = tempApproveHeaderList?.data ?? []
     return (
         <div className="flex flex-col items-center justify-center w-full">
             {!loading && approveHeaders.length > 0 ? (
@@ -57,13 +63,13 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                     <CardTitle>
                                         <div className="flex flex-row-reverse space-x-reverse space-x-4">
                                             <Button
-                                                disabled={!allowApproveOrReject[i]}
+                                                disabled={!(allowApproveOrReject[i] || apl.IS_APPROVED)}
                                                 className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed">
                                                 <ResetIcon className="h-4 w-4" />
                                                 &nbsp;Rework
                                             </Button>
                                             <Button
-                                                disabled={!allowApproveOrReject[i]}
+                                                disabled={!(allowApproveOrReject[i] || apl.IS_APPROVED)}
                                                 className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed">
                                                 <PaperPlaneIcon className="h-4 w-4" />
                                                 &nbsp;อนุมัติ
