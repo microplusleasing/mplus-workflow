@@ -90,11 +90,13 @@ const ApproveCommentHistory = ({
     }, [loading]);
 
     useEffect(() => {
-        toast({
-            title: toastState?.title,
-            description: toastState?.description,
-            duration: toastState?.duration
-        })
+        if (toastState) {
+            toast({
+                title: toastState?.title,
+                description: toastState?.description,
+                duration: toastState?.duration
+            })
+        }
     }, [toastState])
 
     const fetchData = async () => {
@@ -108,10 +110,6 @@ const ApproveCommentHistory = ({
 
         onAllowApproveOrReject(response.responseData.data.can_edit_comment)
         setLoading(false)
-    }
-
-    const handleFormEditSuccess = (success: boolean, successMessage: string) => {
-        fetchData();
     }
 
     const handleFormValidityChange = (isValid: boolean) => {
@@ -137,7 +135,7 @@ const ApproveCommentHistory = ({
 
     const handleFileAttachInit = (files: X_REQUEST_OTHER_DETAIL_ATTACH[], index: number) => {
         fileAttach = files
-        setIsFileInit((prev) => 
+        setIsFileInit((prev) =>
             prev.map((initState, i) => (i === index ? true : initState))
         );
     }
@@ -162,7 +160,7 @@ const ApproveCommentHistory = ({
         }
     }
     const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {
-        console.log(`trigger values update in timeline clone`, JSON.stringify(values))
+        // handle when Edit comment success with values
     }
 
     /* .... create comment request header ... */
@@ -173,7 +171,6 @@ const ApproveCommentHistory = ({
     };
 
     const handleFormCreateCommentSuccess = (success: boolean, successMessage: string) => {
-        console.log(`trigger create comment success in timeline clone`, success, successMessage)
         setOpenDialogCreateCommentHeader(false)
         toast({
             title: 'สำเร็จ ✅',
@@ -205,6 +202,7 @@ const ApproveCommentHistory = ({
             {commentData && commentData.data.can_add_comment && (
                 <div className="mt-3 mb-5 ml-2">
                     <Button
+                        type="button"
                         size={"sm"}
                         disabled={!isFileInit}
                         onClick={() => {
@@ -279,6 +277,7 @@ const ApproveCommentHistory = ({
                                 {!editStates[index] && (index === 0) && commentData && commentData.data.can_edit_comment && (
                                     <div className="mt-3 mb-3">
                                         <Button
+                                            type="button"
                                             size={"sm"}
                                             disabled={!isFileInit}
                                             className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
@@ -338,6 +337,7 @@ const ApproveCommentHistory = ({
                                 </div>
                             )}
                             <Button
+                                type="button"
                                 className="w-full"
                                 onClick={handleCreateCommentButtonClick}
                                 disabled={!isFormValid || loadingCreateComment}
