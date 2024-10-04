@@ -18,7 +18,7 @@ import { from } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import RequestHeaderForm from "@/components/forms/form-request-other";
-import { fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendapproverequestheader, sendrequestheader } from "@/lib/mssql-service";
+import { fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendapproverequestheader, sendrequestheader, sendreworkrequestheaderlist } from "@/lib/mssql-service";
 import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { BarLoader, BeatLoader } from "react-spinners";
 
@@ -178,13 +178,46 @@ const WorkflowPage = () => {
                 return;
             }
 
-            /* ... remove approveHeaderList where doc_id is equal to doc_id ... */
-            // approvedHeaderList.data.filter((item) => item.DOC_ID !== doc_id);
             await fetchData()
             
             setLoadingDialog(false);
             toast({
                 title: 'อนุมัติคำขอสำเร็จ ✅',
+                description: response.responseData.data.message,
+                duration: 5000
+            })
+        } else {
+            setLoadingDialog(false);
+            toast({
+                title: 'เกิดข้อผิดพลาด ❌',
+                description: 'ไม่สามารถยืนยันคำขอได้ (DOC_ID is empty)',
+                duration: 5000
+            });
+        }
+    }
+
+    /* ... confirm rework request header ... */
+    const handleApiConfirmReworkReqeustHader = async (doc_id: string) => {
+        console.log(`trigger doc_id from apporve submit button : ${doc_id}`)
+        setLoadingDialog(true);
+        if (doc_id) {
+            const response = await sendreworkrequestheaderlist({ doc_id: doc_id })
+
+            if (response.isError) {
+                setLoadingDialog(false);
+                toast({
+                    title: 'เกิดข้อผิดพลาด ❌',
+                    description: response.responseData.message,
+                    duration: 5000
+                });
+                return;
+            }
+
+            await fetchData()
+            
+            setLoadingDialog(false);
+            toast({
+                title: 'Rework คำขอสำเร็จ ✅',
                 description: response.responseData.data.message,
                 duration: 5000
             })
@@ -254,6 +287,7 @@ const WorkflowPage = () => {
                                 approveHeaderList={approvedHeaderList}
                                 loading={loading}
                                 onConfirmApproveRequestHeader={handleApiConfirmApproveReqeustHader}
+                                onConfirmReworkRequestHeader={handleApiConfirmReworkReqeustHader}
                             />
                         </TabsContent>
                     </Tabs>

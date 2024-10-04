@@ -22,10 +22,14 @@ interface CommentHistoryProps {
             SUBJECT_NAME: string;
         };
     });
+    index: number
+    onAllowSendRequest: (allow: boolean, index: number) => void
 }
 /* ... parent component : [OwnedRequestHeaderList] ... */
 const CommentHistory = ({
     data,
+    index,
+    onAllowSendRequest
 }: CommentHistoryProps) => {
 
     /* Timeline data */

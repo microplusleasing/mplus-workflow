@@ -15,6 +15,8 @@ import { IResponseBasic } from "@/interfaces/apis/i-response-basic";
 import { IReqCreatecommentapproverrequestother } from "@/interfaces/apis/createcommentapproverrequestother/i-req-createcommentapproverrequestother";
 import { IReqSendApproveRequestHeader } from "@/interfaces/apis/sendapproverequestheader/i-req-sendapproverequestheader";
 import { IResSendApproveRequestHeader } from "@/interfaces/apis/sendapproverequestheader/i-res-sendapproverequestheader";
+import { IReqSendReworkRequestHeader } from "@/interfaces/apis/sendreworkrequestheaderlist/i-req-sendreworkrequestheader";
+import { IResSendReworkRequestHeader } from "@/interfaces/apis/sendreworkrequestheaderlist/i-res-sendreworkrequestheader";
 
 // Client-side function to call the API route
 export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -222,4 +224,8 @@ export const fetchattachfileotherrequestheader_fix = async (request: { detail_id
 
 export const sendapproverequestheader = async (data: IReqSendApproveRequestHeader): Promise<{ responseData: IResSendApproveRequestHeader, isError: boolean }> => {
     return fetchapi<{ status: number; message: string; data: any[]; }, IResSendApproveRequestHeader>(`/api/auth/sendapproverequestheader`, 'POST', data);
+}
+
+export const sendreworkrequestheaderlist = async (data: IReqSendReworkRequestHeader): Promise<{ responseData: IResSendReworkRequestHeader, isError: boolean }> => {
+    return fetchapi<{ status: number; message: string; data: any[]; }, IResSendReworkRequestHeader>(`/api/auth/sendreworkrequestheaderlist`, 'POST', data);
 }

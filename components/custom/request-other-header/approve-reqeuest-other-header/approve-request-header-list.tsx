@@ -14,12 +14,14 @@ interface ApproveRequestHeaderListProps {
     approveHeaderList: IResFetchapproverequestheaderlist;
     loading: boolean;
     onConfirmApproveRequestHeader?: (doc_id: string) => void;
+    onConfirmReworkRequestHeader?: (doc_id: string) => void;
 }
 
 const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
     approveHeaderList,
     loading,
-    onConfirmApproveRequestHeader
+    onConfirmApproveRequestHeader,
+    onConfirmReworkRequestHeader
 }) => {
 
     /* ... สร้าง temp ของ approvedHeaderList และ update allow ลงใน temp แทนตัวที่เป็น props ... */
@@ -53,11 +55,18 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
 
     /* ... send request confirm dialog ... */
     const [openDialogConfirmApproveRequest, setOpenDialogConfirmApproveRequest] = useState(false);
+    const [openDialogConfirmReworkRequest, setOpenDialogConfirmReworkRequest] = useState(false);
+
     const [docId, setDocId] = useState<string>('');
 
     const openConfirmApproveDialog = async (doc_id: string) => {
         setDocId(doc_id);
         setOpenDialogConfirmApproveRequest(true);
+    }
+
+    const openConfirmReworkDialog = async (doc_id: string) => {
+        setDocId(doc_id);
+        setOpenDialogConfirmReworkRequest(true);
     }
 
     const confirmApproveRequestHeader = async (doc_id: string): Promise<void> => {
@@ -66,11 +75,17 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
         }
     }
 
+    const confirmReworkRequestHeader = async (doc_id: string): Promise<void> => {
+        if (onConfirmReworkRequestHeader) {
+            onConfirmReworkRequestHeader(doc_id)
+        }
+    }
+
     const approveHeaders = tempApproveHeaderList?.data ?? []
     return (
         <div className="flex flex-col items-center justify-center w-full">
             {!loading && approveHeaders.length > 0 ? (
-                approveHeaders.map((apl, i) => (
+                approveHeaders.map((apl, index) => (
                     <div key={apl.DOC_ID} className="w-[95%]">
                         <Card className="mt-5">
                             <CardHeader>
@@ -82,7 +97,8 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                         <div className="flex flex-row-reverse space-x-reverse space-x-4">
                                             <Button
                                                 type="button"
-                                                disabled={!(allowApproveOrReject[i] || apl.IS_APPROVED)}
+                                                onClick={() => openConfirmReworkDialog(apl.DOC_ID)}
+                                                disabled={!(allowApproveOrReject[index] || apl.IS_APPROVED)}
                                                 className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             // className="bg-rose-600 text-white hover:bg-rose-500 hover:text-white"
                                             >
@@ -92,7 +108,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                             <Button
                                                 type="button"
                                                 onClick={() => openConfirmApproveDialog(apl.DOC_ID)}
-                                                disabled={!(allowApproveOrReject[i] || apl.IS_APPROVED)}
+                                                disabled={!(allowApproveOrReject[index] || apl.IS_APPROVED)}
                                                 className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             // className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white"
                                             >
@@ -137,7 +153,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                         <CollapsibleContent className="space-y-2">
                                             <ApproveCommentHistory
                                                 data={apl}
-                                                index={i}
+                                                index={index}
                                                 onAllowApproveOrReject={handleAllowApproveOrReject} />
                                         </CollapsibleContent>
                                     </Collapsible>
@@ -158,7 +174,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                 </>
             )}
             {/* Dialog */}
-            {/* ยืนยันการส่งคำขอ  */}
+            {/* ยืนยันการอนุมัติ  */}
             < ConfirmDialog
                 isOpen={openDialogConfirmApproveRequest}
                 setIsOpen={setOpenDialogConfirmApproveRequest}
@@ -168,6 +184,17 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                 dialogTitle="ยืนยันการอนุมัติรายการคำขอ ?"
                 dialogDescription={[`ยืนยันการอนมัติรายการคำขอ ?`,]}
             />
+            {/* ยืนยันการ Rework  */}
+            < ConfirmDialog
+                isOpen={openDialogConfirmReworkRequest}
+                setIsOpen={setOpenDialogConfirmReworkRequest}
+                onConfirm={async () => {
+                    await confirmReworkRequestHeader(docId)
+                }}
+                dialogTitle="ยืนยันการ Rework รายการคำขอ ?"
+                dialogDescription={[`ยืนยันการ Rework รายการคำขอ ?`,]}
+            />
+            
         </div>
     );
 };

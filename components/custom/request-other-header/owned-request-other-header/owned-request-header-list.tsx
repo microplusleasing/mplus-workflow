@@ -15,6 +15,8 @@ import { BarLoader } from "react-spinners";
 import { ConfirmDialog } from "../../../dialog/confirm-dialog";
 import CommentHistory from "./comment-history";
 
+/* ... to do work ... */
+/* ... เพื่มเงื่อนไขการส่งคำขอ ในกรณีที่มีการ rework ต้องเช็คว่ามีการแก้ไขข้อมูล (สร้าง comment , detail ใหม่) ที่ปุ่มส่งคำขอ .... */
 interface OwnedRequestHeaderListProps {
     ownedHeaderList: IResFetchownedrequestheaderlist;
     loading: boolean;
@@ -45,6 +47,10 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
         });
     };
 
+    const handleAllowSendRequest = (allow: boolean, index: number) => {
+        /* ... waiting for implementation ... */
+    }
+
     /* ... send request confirm dialog ... */
     const [openDialogConfirmRequest, setOpenDialogConfirmRequest] = useState(false);
     const [docId, setDocId] = useState<string>('');
@@ -73,7 +79,7 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
     return (
         <div className="flex flex-col items-center justify-center w-full">
             {!loading && ownedHeaders.length > 0 ? (
-                ownedHeaders.map((ownedHeaders, i) => (
+                ownedHeaders.map((ownedHeaders, index) => (
                     <div key={ownedHeaders.DOC_ID} className="w-[95%]">
                         <Card className="mt-5">
                             <CardHeader>
@@ -131,6 +137,9 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                         <CollapsibleContent className="space-y-2">
                                             <CommentHistory
                                                 data={ownedHeaders}
+                                                index={index}
+                                                onAllowSendRequest={handleAllowSendRequest}
+
                                             />
                                         </CollapsibleContent>
                                     </Collapsible>

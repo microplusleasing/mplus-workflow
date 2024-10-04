@@ -1,26 +1,113 @@
 import { returnResponseData } from "@/lib/http"
 import { NextResponse } from "next/server"
 import { getSession } from "@/lib/session"
+import { sqldb } from "@/lib/sqldb"
 
 export const POST = async (request: Request): Promise<NextResponse> => {
-
     try {
 
         const session = await getSession()
 
         if (!session) {
-            returnResponseData(403, 'Unauthorized', 403, [])
+            return returnResponseData(403, 'Unauthorized', 403, [])
         }
 
         const body = await request.json()
         const { doc_id } = body
 
         if (!doc_id) {
-            return returnResponseData(400, 'No doc_id parameter found', 400, [])
+            return returnResponseData(400, 'ไม่พบค่า parameter doc_id', 400, [])
         }
 
-        return returnResponseData(200, 'Success', 200, [])
+        /* ... เช็คเงื่อนไขการRework ... */
+        /* ... ตรวจสอบว่า DOC_ID นี้มีเงือนไขถูกต้องในการส่ง request หรือไม่ ... */
+        const header = await sqldb.x_REQUEST_OTHER_HEADER.findUnique({
+            where: {
+                DOC_ID: doc_id
+            },
+            include: {
+                X_REQUEST_OTHER_DETAIL_COMMENT: {
+                    orderBy:
+                        [
+                            { REWORK_FLOW: 'desc' },
+                            { STAGE_FLOW: 'desc' }
+                        ],
+                    take: 1, // get only recent comment
+                    include: {
+                        X_REQUEST_OTHER_DETAIL: true
+                    }
+                }
+            }
+        })
+
+        if (!header) {
+            return returnResponseData(400, 'ไม่พบข้อมูล x_REQUEST_OTHER_HEADER จาก DOC_ID', 400, [])
+        }
+
+        if (!header.SUBJECT_ID) {
+            return returnResponseData(400, 'ไม่พบข้อมูล SUBJECT_ID จาก DOC_ID', 400, [])
+        }
+
+        if (!header.STAGE_FLOW) {
+            return returnResponseData(400, 'ไม่พบข้อมูล STAGE_FLOW จาก DOC_ID', 400, [])
+        }
+
+        if (header.IS_APPROVED) {
+            return returnResponseData(400, 'DOC_ID นี้ได้ผ่านการ Rework ไปแล้ว ไม่สามารถ Rework ซ้ำได้', 400, [])
+        }
+
+        /* ... ดึงค่า LOA user ที่มีสิทธื์ในการ Rework ... */
+        const loalist = await sqldb.x_SUBJECT_LOA_LIST.findMany({
+            where: {
+                SUBJECT_ID: header.SUBJECT_ID,
+                LOA_STAGE: header.STAGE_FLOW
+            }, orderBy: {
+                LOA_STAGE: 'desc'
+            }
+        })
+
+        if (!loalist || loalist.length === 0) {
+            return returnResponseData(400, 'ไม่พบข้อมูล LOA ใน STAGE นี้', 400, [])
+        }
+
+        if (!(header.X_REQUEST_OTHER_DETAIL_COMMENT && header.X_REQUEST_OTHER_DETAIL_COMMENT.length > 0)) {
+            return returnResponseData(400, 'ไม่พบข้อมูล X_REQUEST_OTHER_DETAIL_COMMENT จาก DOC_ID', 400, [])
+        }
+
+        if (header.STAGE_FLOW === 0) {
+            return returnResponseData(400, 'ไม่สามารถReworkได้เนื่องจากไม่มี comment ใน STAGE นี้', 400, [])
+        }
+
+        if (header.X_REQUEST_OTHER_DETAIL_COMMENT[0].STAGE_FLOW !== header.STAGE_FLOW) {
+            return returnResponseData(400, 'ไม่สามารถReworkได้เนื่องจากไม่มี comment ใน STAGE นี้', 400, [])
+        }
+
+        if (!loalist.some(loa => loa.LOA_ID === header.X_REQUEST_OTHER_DETAIL_COMMENT[0].UPD_USER)) {
+            return returnResponseData(400, 'ยังไม่มีการ comment จากผู้Reworkใน STAGE นี้', 400, [])
+        }
+
+        if (!loalist.some(loa => loa.LOA_ID === session.userdata.username)) {
+            return returnResponseData(400, 'ไม่มีสิทธิ์ในการReworkใน STAGE นี้', 400, [])
+        }
+
+        /* ... ดึงค่า REWORK_ID จาก x_REQUEST_OTHER_DETAIL_COMMENT ... */
+        const REWORK_ID = header.X_REQUEST_OTHER_DETAIL_COMMENT[0].REWORK_ID ?? 0
+        /* ... อัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER ... */
+        const updateresult = await sqldb.$transaction(async (transaction) => {
+            const updateheader = await transaction.x_REQUEST_OTHER_HEADER.update({
+                where: { DOC_ID: doc_id },
+                data: { STAGE_FLOW: null, REWORK_ID: REWORK_ID + 1 }
+            })
+
+            return [updateheader]
+        })
+
+        if (!updateresult) {
+            return returnResponseData(500, 'ไม่สามารถอัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER ได้', 500, [])
+        }
+
+        return returnResponseData(200, 'Reworkคำขอเรียบร้อย', 200, [])
     } catch (e: any) {
-        return returnResponseData(500, e.message, 500, [])
+        return returnResponseData(500, `ERROR: ${e.message ?? 'No error message'}`, 500, [])
     }
 }
