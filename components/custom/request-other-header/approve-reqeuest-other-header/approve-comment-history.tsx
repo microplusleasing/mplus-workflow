@@ -18,19 +18,20 @@ import { EditRequestDetailSchema } from "@/schemas";
 import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/fetchdetailapprovercommenthistorybyid/i-res-fetchdetailapprovercommenthistorybyid";
 import { BaseDialog } from "@/components/dialog/base-dialog";
 import CommentRequestOther from "@/components/forms/form-comment-request-other";
+import { ChatBubbleIcon } from "@radix-ui/react-icons";
 
 interface ApproveApproveCommentHistoryProps {
     data: (X_REQUEST_OTHER_HEADER & {
         X_SUBJECT_LOA: {
             SUBJECT_NAME: string;
-        };
+        }; IS_APPROVED: boolean;
     });
     index: number;
     onAllowApproveOrReject: (allow: boolean, index: number) => void;
 }
 
 const ApproveCommentHistory = ({
-    data,    
+    data,
     index,
     onAllowApproveOrReject,
 }: ApproveApproveCommentHistoryProps) => {
@@ -219,13 +220,11 @@ const ApproveCommentHistory = ({
 
             <ol>
                 {commentData && commentData.data && commentData.data.data && commentData.data.data.length !== 0 && commentData.data.data?.map((item, index) => (
-                    <li key={index} className={`${index % 2 === 0 ? 'border-purple-600' : 'border-green-600'} border-l-2 ${index === commentData.data.data.length - 1 ? 'border-transparent' : ''}`}>
+                    <li key={index} className={`border-green-600 border-l-2 ${index === commentData.data.data.length - 1 ? 'border-transparent' : ''}`}>
                         <div className="md:flex flex-start">
                             {/* Purple or Green circle, size 1.5 rem */}
-                            <div className={`w-6 h-6 flex items-center justify-center rounded-full -ml-3.5 ${index % 2 === 0 ? 'bg-purple-600' : 'bg-green-600'}`}>
-                                <svg aria-hidden="true" focusable="false" data-prefix="fas" className="text-white w-3 h-3" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
-                                    <path fill="currentColor" d="M0 464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V192H0v272zm64-192c0-8.8 7.2-16 16-16h288c8.8 0 16 7.2 16 16v64c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16v-64zM400 64h-48V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H160V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H48C21.5 64 0 85.5 0 112v48h448v-48c0-26.5-21.5-48-48-48z"></path>
-                                </svg>
+                            <div className={`w-6 h-6 flex items-center justify-center rounded-full -ml-3.5 bg-green-600`}>
+                                <ChatBubbleIcon className="w-3 h-3 text-white"/>
                             </div>
                             {/* Card container with padding, rounded corners, shadow, gray background, max width 28rem, margin left 1.5rem, margin bottom 2.5rem */}
                             <div className={`block p-6 rounded-lg shadow-lg bg-gray-100  w-[90%] ml-6 ${index === commentData.data.data?.length - 1 ? 'mb-0' : 'mb-10'}`}>
@@ -294,8 +293,8 @@ const ApproveCommentHistory = ({
                                 <div className="flex justify-between">
                                     <div className="flex-col">
                                         <p
-                                            className="text-[12px] text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
-                                            Comment&nbsp;By&nbsp;:&nbsp;{item.oracle_user.full_name}
+                                            className="mt-2 text-[12px] text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
+                                            {index === commentData.data.data.length - 1 ? <>Request&nbsp;By&nbsp;&nbsp;:&nbsp;&nbsp;</> : <>Comment&nbsp;By&nbsp;&nbsp;:&nbsp;&nbsp;</>}{item.oracle_user.full_name}
                                         </p>
                                     </div>
                                     <div className="flex-col">

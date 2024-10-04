@@ -42,6 +42,7 @@ export async function POST(req: any): Promise<NextResponse> {
             request_detail_field,
         });
 
+        console.log(`hellowwww`)
         if (!validatedFields.success) {
             return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ' }, { status: 500 });
         }
@@ -62,7 +63,7 @@ export async function POST(req: any): Promise<NextResponse> {
                 }
             }
         })
-
+        console.log(`hellowwww 2`)
         /* ... เช็คเงื่อนไขดังต่อไปนี้ ถ้าไม่ตรงตามเงื่อนไขให้ return ค่า error ... */
         /* 1. ตรวจสอบว่า x_REQUEST_OTHER_COMMENT มีข้อมูลหรือไม่ */
         if (!comment) {
@@ -78,7 +79,7 @@ export async function POST(req: any): Promise<NextResponse> {
         if (comment.UPD_USER !== session.userdata.username) {
             return NextResponse.json({ error: 'ไม่สามารถแก้ไขข้อมูลของผู้ใช้งานอื่นได้' }, { status: 500 });
         }
-
+        console.log(`hellowwww 3`)
         /* 4. ตรวจสอบว่ารายการ COMMENT_ID ต้องเป็นตัวที่ล่าสุดเท่านั้น (REWORK_FLOW ของ รายการอื่นๆภายใต้ DOC_ID ต้องไม่มากว่าปัจจุบัน) */
         const rework_flow = comment.REWORK_FLOW || 0
         const comment_history = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findFirst({
@@ -93,12 +94,12 @@ export async function POST(req: any): Promise<NextResponse> {
         if (comment_history) {
             return NextResponse.json({ error: 'ไม่สามารถแก้ไขข้อมูลรายการที่ไม่ใช่รายการล่าสุดได้' }, { status: 500 });
         }
-
+        console.log(`hellowwww 4`)
         /* .... เช็คเงื่อนไขว่าเป็นการแก้ไข request comment หรือเปล่า .... */
-        if (comment.X_REQUEST_OTHER_DETAIL && comment.X_REQUEST_OTHER_DETAIL[0].DETAIL_ID) {
-            is_detail = true
+        if (comment.X_REQUEST_OTHER_DETAIL && comment.X_REQUEST_OTHER_DETAIL.length > 0) {
+            is_detail = true;
             if (comment.X_REQUEST_OTHER_DETAIL[0].DETAIL_ID !== detail_id_field) {
-                return NextResponse.json({ error: 'ไม่พบรายการ detail ที่ต้องการแก้ไข' }, { status: 404 });
+            return NextResponse.json({ error: 'ไม่พบรายการ detail ที่ต้องการแก้ไข' }, { status: 404 });
             }
         }
 
@@ -109,12 +110,12 @@ export async function POST(req: any): Promise<NextResponse> {
         ในกรณีที่ is_detail === false ให้อีพเดทแค่ schema เดียว (x_REQUEST_OTHER_COMMENT)... */
 
         /* .... ดึงค่าเวลาจาก server .... */
+        console.log(`hellowwww 5`)
         let current_date = await getCurrentDateFromServer()
 
         if (!current_date) {
             return NextResponse.json({ error: 'ไม่สามารถดึงข้อมูลเวลาจาก server ได้' }, { status: 500 });
         }
-
         const updateData = await sqldb.$transaction(async (transaction) => {
             let updatedComment = null;
             let updatedDetail = null;

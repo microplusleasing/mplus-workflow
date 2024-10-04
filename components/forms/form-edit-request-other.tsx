@@ -162,7 +162,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         )}
                     />
                     {/* Multiple File Upload */}
-                    {(props.data?.X_REQUEST_OTHER_DETAIL[0].FILE_COUNT_ATTACHED ?? 0) > 0 && (
+                    {(props.data?.X_REQUEST_OTHER_DETAIL?.[0]?.FILE_COUNT_ATTACHED ?? 0) > 0 && (
                         <EditGallaryOtherHeaderRequestAttach
                             fileDataProp={props.fileAttach}
                             editLoading={loadingEditRequestHeader}

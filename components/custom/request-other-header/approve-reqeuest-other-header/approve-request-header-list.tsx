@@ -84,8 +84,8 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                                 type="button"
                                                 disabled={!(allowApproveOrReject[i] || apl.IS_APPROVED)}
                                                 className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
-                                                // className="bg-rose-600 text-white hover:bg-rose-500 hover:text-white"
-                                                >
+                                            // className="bg-rose-600 text-white hover:bg-rose-500 hover:text-white"
+                                            >
                                                 <ResetIcon className="h-4 w-4" />
                                                 &nbsp;Rework
                                             </Button>
@@ -94,8 +94,8 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                                 onClick={() => openConfirmApproveDialog(apl.DOC_ID)}
                                                 disabled={!(allowApproveOrReject[i] || apl.IS_APPROVED)}
                                                 className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
-                                                // className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white"
-                                                >
+                                            // className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white"
+                                            >
                                                 <PaperPlaneIcon className="h-4 w-4" />
                                                 &nbsp;อนุมัติ
                                             </Button>
@@ -145,28 +145,31 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                 </div>
                             </CardContent>
                         </Card>
-                        {/* Dialog */}
-                        {/* ยืนยันการส่งคำขอ  */}
-                        < ConfirmDialog
-                            isOpen={openDialogConfirmApproveRequest}
-                            setIsOpen={setOpenDialogConfirmApproveRequest}
-                            onConfirm={async () => {
-                                await confirmApproveRequestHeader(docId)
-                            }}
-                            dialogTitle="ยืนยันการอนุมัติรายการคำขอ ?"
-                            dialogDescription={[`ยืนยันการอนมัติรายการคำขอ ?`,]}
-                        />
                     </div>
                 ))
-            ) : (<>
-                {loading ?
-                    <>
-                        <p className="mb-5">loading...</p>
-                        <BarLoader width={'50%'} />
+            ) : (
+                <>
+                    {loading ?
+                        <>
+                            <p className="mb-5">loading...</p>
+                            <BarLoader width={'50%'} />
 
-                    </> : <EmptyCard title="ไม่มีรายการคำขอรอการอนุมัติ" />}</>)}
+                        </> : <EmptyCard title="ไม่มีรายการคำขอรอการอนุมัติ" />}
+                </>
+            )}
+            {/* Dialog */}
+            {/* ยืนยันการส่งคำขอ  */}
+            < ConfirmDialog
+                isOpen={openDialogConfirmApproveRequest}
+                setIsOpen={setOpenDialogConfirmApproveRequest}
+                onConfirm={async () => {
+                    await confirmApproveRequestHeader(docId)
+                }}
+                dialogTitle="ยืนยันการอนุมัติรายการคำขอ ?"
+                dialogDescription={[`ยืนยันการอนมัติรายการคำขอ ?`,]}
+            />
         </div>
     );
-}
+};
 
 export default ApproveRequestHeaderList;

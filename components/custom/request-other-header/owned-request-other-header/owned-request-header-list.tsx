@@ -60,7 +60,13 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
             onConfirmRequestHeader(doc_id)
         }
     }
-    
+
+    const findloanamebydocid = (doc_id: string) => {
+        const ownedHeaders = ownedHeaderList?.data ?? [];
+        const ownedHeader = ownedHeaders.find((header) => header.DOC_ID === doc_id);
+        return ownedHeader?.X_SUBJECT_LOA.SUBJECT_NAME;
+    }
+
     // Safely handle the case where `headerList.data` might be undefined
     const ownedHeaders = ownedHeaderList?.data ?? []; // Provide a default empty array if `data` is undefined
 
@@ -123,8 +129,8 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                             </CollapsibleTrigger>
                                         </div>
                                         <CollapsibleContent className="space-y-2">
-                                            <CommentHistory 
-                                            data={ownedHeaders} 
+                                            <CommentHistory
+                                                data={ownedHeaders}
                                             />
                                         </CollapsibleContent>
                                     </Collapsible>
@@ -132,17 +138,6 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                 </div>
                             </CardContent>
                         </Card>
-                        {/* Dialog */}
-                        {/* ยืนยันการส่งคำขอ  */}
-                        < ConfirmDialog
-                            isOpen={openDialogConfirmRequest}
-                            setIsOpen={setOpenDialogConfirmRequest}
-                            onConfirm={async () => {
-                                await confirmRequestHeader(docId)
-                            }}
-                            dialogTitle="ยืนยันการส่งรายการคำขอ ?"
-                            dialogDescription={[`ยืนยันการส่งรายการคำขอ ?`, ownedHeaders.X_SUBJECT_LOA.SUBJECT_NAME]}
-                        />
                     </div>
                 ))
             ) : (
@@ -155,6 +150,17 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                         </> : <EmptyCard title="ไม่มีรายการคำขอ" />}
                 </>
             )}
+            {/* Dialog */}
+            {/* ยืนยันการส่งคำขอ  */}
+            < ConfirmDialog
+                isOpen={openDialogConfirmRequest}
+                setIsOpen={setOpenDialogConfirmRequest}
+                onConfirm={async () => {
+                    await confirmRequestHeader(docId)
+                }}
+                dialogTitle="ยืนยันการส่งรายการคำขอ ?"
+                dialogDescription={[`ยืนยันการส่งรายการคำขอ ?`, findloanamebydocid(docId) || 'Unknown']}
+            />
         </div>
     );
 };

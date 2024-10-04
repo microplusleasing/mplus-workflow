@@ -159,7 +159,7 @@ export async function POST(req: Request): Promise<NextResponse> {
                 STAGE_COMMENT: comment,
                 UPD_USER: upd_user,
                 REWORK_FLOW: detailCommentHistory.REWORK_FLOW,
-                STAGE_FLOW: 1
+                STAGE_FLOW: header.STAGE_FLOW
             },
         });
 

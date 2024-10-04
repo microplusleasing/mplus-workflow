@@ -140,13 +140,17 @@ const WorkflowPage = () => {
                 return;
             }
 
-            await fetchData();
+            /* ...remove approverHeaderList where doc_id is equal to doc_id ... */
+            approvedHeaderList.data.filter((item) => item.DOC_ID !== doc_id);
+            setApprovedHeaderList(approvedHeaderList)   
+
             setLoadingDialog(false);
             toast({
                 title: 'ส่งคำขอสำเร็จ ✅',
-                description: response.responseData.message,
+                description: response.responseData.data.message,
                 duration: 5000
             })
+            fetchData()
         } else {
             setLoadingDialog(false);
             toast({
@@ -165,7 +169,7 @@ const WorkflowPage = () => {
             const response = await sendapproverequestheader({ doc_id: doc_id })
 
             if (response.isError) {
-                setLoading(false);
+                setLoadingDialog(false);
                 toast({
                     title: 'เกิดข้อผิดพลาด ❌',
                     description: response.responseData.message,
@@ -174,11 +178,14 @@ const WorkflowPage = () => {
                 return;
             }
 
-            await fetchData();
+            /* ... remove approveHeaderList where doc_id is equal to doc_id ... */
+            // approvedHeaderList.data.filter((item) => item.DOC_ID !== doc_id);
+            await fetchData()
+            
             setLoadingDialog(false);
             toast({
                 title: 'อนุมัติคำขอสำเร็จ ✅',
-                description: response.responseData.message,
+                description: response.responseData.data.message,
                 duration: 5000
             })
         } else {

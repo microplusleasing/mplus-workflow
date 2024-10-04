@@ -209,7 +209,7 @@ export const fetchhistoryrequestheaderlist = async (requestData: { pageno: numbe
 };
 
 export const sendrequestheader = async (requestData: { doc_id: string }): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
-    return fetchapi<any[], IResSendrequestheader>(`/api/auth/sendrequestheader`, 'POST', requestData);
+    return fetchapi<{ status: number; message: string; data: any[]; }, IResSendrequestheader>(`/api/auth/sendrequestheader`, 'POST', requestData);
 };
 
 export const fetchattachfileotherrequestheader = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheader, isError: boolean }> => {
@@ -221,5 +221,5 @@ export const fetchattachfileotherrequestheader_fix = async (request: { detail_id
 }
 
 export const sendapproverequestheader = async (data: IReqSendApproveRequestHeader): Promise<{ responseData: IResSendApproveRequestHeader, isError: boolean }> => {
-    return fetchapi<any[], IResSendApproveRequestHeader>(`/api/auth/sendapproverequestheader`, 'POST', data);
+    return fetchapi<{ status: number; message: string; data: any[]; }, IResSendApproveRequestHeader>(`/api/auth/sendapproverequestheader`, 'POST', data);
 }
