@@ -18,7 +18,7 @@ import { from } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import RequestHeaderForm from "@/components/forms/form-request-other";
-import { fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendrequestheader } from "@/lib/mssql-service";
+import { fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendapproverequestheader, sendrequestheader } from "@/lib/mssql-service";
 import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { BarLoader, BeatLoader } from "react-spinners";
 
@@ -157,6 +157,40 @@ const WorkflowPage = () => {
         }
     }
 
+    /* ... confirm approve request header ... */
+    const handleApiConfirmApproveReqeustHader = async (doc_id: string) => {
+        console.log(`trigger doc_id from apporve submit button : ${doc_id}`)
+        setLoadingDialog(true);
+        if (doc_id) {
+            const response = await sendapproverequestheader({ doc_id: doc_id })
+
+            if (response.isError) {
+                setLoading(false);
+                toast({
+                    title: 'เกิดข้อผิดพลาด ❌',
+                    description: response.responseData.message,
+                    duration: 5000
+                });
+                return;
+            }
+
+            await fetchData();
+            setLoadingDialog(false);
+            toast({
+                title: 'อนุมัติคำขอสำเร็จ ✅',
+                description: response.responseData.message,
+                duration: 5000
+            })
+        } else {
+            setLoadingDialog(false);
+            toast({
+                title: 'เกิดข้อผิดพลาด ❌',
+                description: 'ไม่สามารถยืนยันคำขอได้ (DOC_ID is empty)',
+                duration: 5000
+            });
+        }
+    }
+
     return (
         <div>
             <HeaderBar
@@ -212,6 +246,7 @@ const WorkflowPage = () => {
                             <ApproveRequestHeaderList
                                 approveHeaderList={approvedHeaderList}
                                 loading={loading}
+                                onConfirmApproveRequestHeader={handleApiConfirmApproveReqeustHader}
                             />
                         </TabsContent>
                     </Tabs>

@@ -7,9 +7,7 @@ import {
     AlertDialogFooter,
     AlertDialogHeader,
     AlertDialogTitle,
-    AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
-import { Button } from "@/components/ui/button"
 
 interface ConfirmDialogProps {
     isOpen: boolean
@@ -34,20 +32,17 @@ export const ConfirmDialog = ({
         await onConfirm()
         setIsOpen(false)
     }
+
     return (
         <AlertDialog open={isOpen} onOpenChange={setIsOpen}>
-            <AlertDialogTrigger asChild>
-                <Button variant="outline" className="hidden">Show Dialog</Button>
-            </AlertDialogTrigger>
             <AlertDialogContent>
                 <AlertDialogHeader>
                     <AlertDialogTitle>
                         {dialogTitle ?? 'Dialog Title'}
                     </AlertDialogTitle>
-                    {dialogDescription && dialogDescription.length > 1 ? (
+                    {dialogDescription && dialogDescription.length > 0 ? (
                         dialogDescription.map((desc, index) => (
-                            <AlertDialogDescription
-                                key={index}>
+                            <AlertDialogDescription key={index}>
                                 {desc}
                             </AlertDialogDescription>
                         ))

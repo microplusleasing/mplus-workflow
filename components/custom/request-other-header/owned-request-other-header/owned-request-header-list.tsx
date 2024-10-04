@@ -21,6 +21,7 @@ interface OwnedRequestHeaderListProps {
     onConfirmRequestHeader?: (doc_id: string) => void;
 }
 
+/* ... PARENT COMPONENT : [page.tsx (workflow)] ... */
 const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
     {
         ownedHeaderList,
@@ -44,7 +45,7 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
         });
     };
 
-    /* ... confirm dialog ... */
+    /* ... send request confirm dialog ... */
     const [openDialogConfirmRequest, setOpenDialogConfirmRequest] = useState(false);
     const [docId, setDocId] = useState<string>('');
 
@@ -131,7 +132,8 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                 </div>
                             </CardContent>
                         </Card>
-                        {/* ยืนยันการส่ง SMS / QR Code  */}
+                        {/* Dialog */}
+                        {/* ยืนยันการส่งคำขอ  */}
                         < ConfirmDialog
                             isOpen={openDialogConfirmRequest}
                             setIsOpen={setOpenDialogConfirmRequest}

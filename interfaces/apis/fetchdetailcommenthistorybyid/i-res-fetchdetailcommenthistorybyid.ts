@@ -7,6 +7,6 @@ export interface IResFetchdetailcommenthistorybyid {
     data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
         X_REQUEST_OTHER_DETAIL: {
             FILE_COUNT_ATTACHED: number;
-        };
+        }[];
     } & IOracleUsermap)[];
 }

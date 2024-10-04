@@ -95,9 +95,9 @@ export async function POST(req: any): Promise<NextResponse> {
         }
 
         /* .... เช็คเงื่อนไขว่าเป็นการแก้ไข request comment หรือเปล่า .... */
-        if (comment.X_REQUEST_OTHER_DETAIL && comment.X_REQUEST_OTHER_DETAIL.DETAIL_ID) {
+        if (comment.X_REQUEST_OTHER_DETAIL && comment.X_REQUEST_OTHER_DETAIL[0].DETAIL_ID) {
             is_detail = true
-            if (comment.X_REQUEST_OTHER_DETAIL.DETAIL_ID !== detail_id_field) {
+            if (comment.X_REQUEST_OTHER_DETAIL[0].DETAIL_ID !== detail_id_field) {
                 return NextResponse.json({ error: 'ไม่พบรายการ detail ที่ต้องการแก้ไข' }, { status: 404 });
             }
         }
@@ -123,7 +123,7 @@ export async function POST(req: any): Promise<NextResponse> {
             if (is_detail && comment.X_REQUEST_OTHER_DETAIL) {
 
                 /* .... กำหนดค่าจำนวนไฟล์แนบปัจจุบัน (ใช้่ในกรณ๊ที่ is_detail === true) .... */
-                let file_count = is_file_edit ? filesArray.length : comment.X_REQUEST_OTHER_DETAIL.FILE_COUNT_ATTACHED || null
+                let file_count = is_file_edit ? filesArray.length : comment.X_REQUEST_OTHER_DETAIL[0].FILE_COUNT_ATTACHED || null
 
                 // Update x_REQUEST_OTHER_DETAIL
                 updatedDetail = await transaction.x_REQUEST_OTHER_DETAIL.update({
@@ -139,7 +139,8 @@ export async function POST(req: any): Promise<NextResponse> {
                     updatedComment = await transaction.x_REQUEST_OTHER_DETAIL_COMMENT.update({
                         where: { COMMENT_ID: comment_id_field },
                         data: {
-
+                            STAGE_COMMENT: request_detail_field,
+                            UPDATED_TIME: current_date,
                         },
                     });
 

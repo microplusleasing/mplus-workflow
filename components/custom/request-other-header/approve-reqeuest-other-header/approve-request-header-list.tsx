@@ -8,15 +8,18 @@ import { useState } from "react";
 import { BarLoader } from "react-spinners";
 import EmptyCard from "../../empty-card";
 import ApproveCommentHistory from "./approve-comment-history";
+import { ConfirmDialog } from "@/components/dialog/confirm-dialog";
 
 interface ApproveRequestHeaderListProps {
     approveHeaderList: IResFetchapproverequestheaderlist;
     loading: boolean;
+    onConfirmApproveRequestHeader?: (doc_id: string) => void;
 }
 
 const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
     approveHeaderList,
-    loading
+    loading,
+    onConfirmApproveRequestHeader
 }) => {
 
     /* ... สร้าง temp ของ approvedHeaderList และ update allow ลงใน temp แทนตัวที่เป็น props ... */
@@ -48,6 +51,21 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
         tempApproveHeaderList.data[index].IS_APPROVED = allow
     }
 
+    /* ... send request confirm dialog ... */
+    const [openDialogConfirmApproveRequest, setOpenDialogConfirmApproveRequest] = useState(false);
+    const [docId, setDocId] = useState<string>('');
+
+    const openConfirmApproveDialog = async (doc_id: string) => {
+        setDocId(doc_id);
+        setOpenDialogConfirmApproveRequest(true);
+    }
+
+    const confirmApproveRequestHeader = async (doc_id: string): Promise<void> => {
+        if (onConfirmApproveRequestHeader) {
+            onConfirmApproveRequestHeader(doc_id)
+        }
+    }
+
     const approveHeaders = tempApproveHeaderList?.data ?? []
     return (
         <div className="flex flex-col items-center justify-center w-full">
@@ -63,14 +81,21 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                     <CardTitle>
                                         <div className="flex flex-row-reverse space-x-reverse space-x-4">
                                             <Button
+                                                type="button"
                                                 disabled={!(allowApproveOrReject[i] || apl.IS_APPROVED)}
-                                                className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed">
+                                                className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+                                                // className="bg-rose-600 text-white hover:bg-rose-500 hover:text-white"
+                                                >
                                                 <ResetIcon className="h-4 w-4" />
                                                 &nbsp;Rework
                                             </Button>
                                             <Button
+                                                type="button"
+                                                onClick={() => openConfirmApproveDialog(apl.DOC_ID)}
                                                 disabled={!(allowApproveOrReject[i] || apl.IS_APPROVED)}
-                                                className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed">
+                                                className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+                                                // className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white"
+                                                >
                                                 <PaperPlaneIcon className="h-4 w-4" />
                                                 &nbsp;อนุมัติ
                                             </Button>
@@ -120,6 +145,17 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                 </div>
                             </CardContent>
                         </Card>
+                        {/* Dialog */}
+                        {/* ยืนยันการส่งคำขอ  */}
+                        < ConfirmDialog
+                            isOpen={openDialogConfirmApproveRequest}
+                            setIsOpen={setOpenDialogConfirmApproveRequest}
+                            onConfirm={async () => {
+                                await confirmApproveRequestHeader(docId)
+                            }}
+                            dialogTitle="ยืนยันการอนุมัติรายการคำขอ ?"
+                            dialogDescription={[`ยืนยันการอนมัติรายการคำขอ ?`,]}
+                        />
                     </div>
                 ))
             ) : (<>

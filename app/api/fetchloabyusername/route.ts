@@ -1,4 +1,4 @@
-import { loa_getDbConnection } from "@/lib/loa-db";
+import { getDbConnection } from "@/lib/db";
 import { obj_key_tolowercase } from "@/util/apiutility";
 import { NextResponse } from "next/server";
 
@@ -6,7 +6,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
 
     try {
 
-        let connectiondb = await loa_getDbConnection();
+        let connectiondb = await getDbConnection();
 
         if (!connectiondb.success) {
             const responseData = {

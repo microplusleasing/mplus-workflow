@@ -125,7 +125,7 @@ const ApproveCommentHistory = ({
     const handleEditClick = async (data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
         X_REQUEST_OTHER_DETAIL: {
             FILE_COUNT_ATTACHED: number;
-        };
+        }[];
     } & IOracleUsermap), index: number) => {
         const comment_rows = data.STAGE_COMMENT ? (Math.ceil(data.STAGE_COMMENT.length / 100)) : 5
         setCommentRows(comment_rows)

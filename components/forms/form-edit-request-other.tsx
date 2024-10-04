@@ -20,7 +20,7 @@ type EditRequestHeaderFormProps = {
     data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
         X_REQUEST_OTHER_DETAIL: {
             FILE_COUNT_ATTACHED: number;
-        };
+        }[];
     } & IOracleUsermap) | undefined
     index: number
     fileAttach: X_REQUEST_OTHER_DETAIL_ATTACH[]
@@ -31,7 +31,7 @@ type EditRequestHeaderFormProps = {
     onEditSuccess: (values: z.infer<typeof EditRequestDetailSchema>) => void
 };
 
-// Wrap the form in forwardRef to enable ref forwarding
+/* ... parent component : [CommentHistory] ... */
 const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref) => {
     /* ... varaible state ... */
     const [error, setError] = useState<string | undefined>("");
@@ -58,7 +58,6 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
             files_field: [], // Initialize files field as an empty array
         },
     });
-
 
     /* .... Function ... */
     const onSubmit = async (values: z.infer<typeof EditRequestDetailSchema>) => {
@@ -163,7 +162,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         )}
                     />
                     {/* Multiple File Upload */}
-                    {(props.data?.X_REQUEST_OTHER_DETAIL?.FILE_COUNT_ATTACHED ?? 0) > 0 && (
+                    {(props.data?.X_REQUEST_OTHER_DETAIL[0].FILE_COUNT_ATTACHED ?? 0) > 0 && (
                         <EditGallaryOtherHeaderRequestAttach
                             fileDataProp={props.fileAttach}
                             editLoading={loadingEditRequestHeader}

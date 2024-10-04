@@ -95,17 +95,6 @@ export async function POST(req: any): Promise<NextResponse> {
                 throw new Error('Failed to create doc_no in X_REQUEST_OTHER_HEADER');
             }
 
-            const createdDetail = await transaction.x_REQUEST_OTHER_DETAIL.create({
-                data: {
-                    DETAIL_ID: detail_id,
-                    COMMENT_ID: comment_id,
-                    DOC_NO: doc_no,
-                    DOC_ID: doc_id,
-                    REQUEST_DETAIL: request_detail,
-                    FILE_COUNT_ATTACHED: file_count_attached,
-                },
-            });
-
             const createComment = await transaction.x_REQUEST_OTHER_DETAIL_COMMENT.create({
                 data: {
                     COMMENT_ID: comment_id,
@@ -115,6 +104,17 @@ export async function POST(req: any): Promise<NextResponse> {
                     STAGE_COMMENT: request_detail,
                     UPD_USER: requester,
                     REWORK_FLOW: 0
+                },
+            });
+
+            const createdDetail = await transaction.x_REQUEST_OTHER_DETAIL.create({
+                data: {
+                    DETAIL_ID: detail_id,
+                    COMMENT_ID: comment_id,
+                    DOC_NO: doc_no,
+                    DOC_ID: doc_id,
+                    REQUEST_DETAIL: request_detail,
+                    FILE_COUNT_ATTACHED: file_count_attached,
                 },
             });
 
