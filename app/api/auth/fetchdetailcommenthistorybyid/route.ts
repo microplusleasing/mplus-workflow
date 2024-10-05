@@ -52,13 +52,70 @@ export const GET = async (req: Request): Promise<NextResponse> => {
                 X_REQUEST_OTHER_DETAIL: {
                     select: {
                         FILE_COUNT_ATTACHED: true,
+                        DETAIL_ID: true
                     }
                 }
             },
-            orderBy: {
-                REWORK_ID: 'asc',
+            orderBy: [
+                {
+                    REWORK_ID: {
+                        sort: 'asc',
+                        nulls: 'first'
+                    }
+                },
+                { REWORK_FLOW: 'desc' },
+                { CREATED_TIME: 'desc' }
+            ]
+        })
+
+
+        /* ... ตรวจสอบว่ามีรายการ request (comment) ล่าสุดจาก requester หรือไม่ ภายใต้ rework_id ของ header นั้นๆ 
+        โดยมีเงื่อนไขเป็น rework_id ที่มีค่ามากสุด... */
+        const lastCommentRequester = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findFirst({
+            include: {
+                X_REQUEST_OTHER_DETAIL: {
+                    select: {
+                        FILE_COUNT_ATTACHED: true,
+                        DETAIL_ID: true
+                    }
+                }
+            },
+            where: {
+                UPD_USER: session.userdata.username,
+                DOC_ID: doc_id,
+                REWORK_ID: {
+                    not: null
+                }
+            },
+            orderBy: [
+                {
+                    REWORK_ID: 'desc'
+                }
+            ]
+        })
+
+        /* ... เช็คว่าเป็นคำขอสร้างใหม่หรือไม่ โดยดูจาก x_REQUEST_OTHER_HEADER.REWORK_ID == null และ STAGE_FLOW == null ... */
+        const header = await sqldb.x_REQUEST_OTHER_HEADER.findFirst({
+            where: {
+                DOC_ID: doc_id
             }
         })
+
+        let canAddRequest: boolean = false
+        let canEditRequest: boolean = false
+
+        if (header?.REWORK_ID === null) {
+            canAddRequest = false
+            canEditRequest = true
+        } else {
+            if (!lastCommentRequester) {
+                canAddRequest = true
+                canEditRequest = false
+            } else {
+                canAddRequest = false
+                canEditRequest = true
+            }
+        }
 
         /* ... map use oracle ... */
         const detailCommentHistory_map = await maporacleuser(detailCommentHistory, 'UPD_USER')
@@ -71,7 +128,9 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             return NextResponse.json({ error: 'NO DATA FOUND' }, { status: 404 })
         }
 
-        return NextResponse.json(detailCommentHistory_map, { status: 200 })
+        let returnData = { data: detailCommentHistory_map, can_add_request: canAddRequest, can_edit_request: canEditRequest }
+
+        return NextResponse.json(returnData, { status: 200 })
 
     } catch (e: any) {
         const responseData = {

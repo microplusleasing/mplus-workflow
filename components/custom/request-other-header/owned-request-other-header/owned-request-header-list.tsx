@@ -16,7 +16,11 @@ import { ConfirmDialog } from "../../../dialog/confirm-dialog";
 import CommentHistory from "./comment-history";
 
 /* ... to do work ... */
-/* ... เพื่มเงื่อนไขการส่งคำขอ ในกรณีที่มีการ rework ต้องเช็คว่ามีการแก้ไขข้อมูล (สร้าง comment , detail ใหม่) ที่ปุ่มส่งคำขอ .... */
+/* ... เพื่มเงื่อนไขการส่งคำขอ ในกรณีที่มีการ rework ต้องเช็คว่ามีการแก้ไขข้อมูล (สร้าง comment , detail ใหม่) ที่ปุ่มส่งคำขอ .... 
+API ที่เกี่ยวข้อง 
+fetchdetailcommenthistorybyid => ต้องเพื่มค่า can_add_request, can_edit_request และ re structure การ validate ใหม่ 
+sendrequestheader => เบื้องต้นต้องตรวจสอบว่าคำขอ (request) สามารถอนุมัติได้ไหม 
+สร้าง api อีกเส้นเพื่อเอาไว้ เพื่ม comment (include file attach) ...*/
 interface OwnedRequestHeaderListProps {
     ownedHeaderList: IResFetchownedrequestheaderlist;
     loading: boolean;
@@ -139,7 +143,6 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                                 data={ownedHeaders}
                                                 index={index}
                                                 onAllowSendRequest={handleAllowSendRequest}
-
                                             />
                                         </CollapsibleContent>
                                     </Collapsible>
@@ -155,7 +158,6 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                         <>
                             <p className="mb-5">loading...</p>
                             <BarLoader width={'50%'} />
-
                         </> : <EmptyCard title="ไม่มีรายการคำขอ" />}
                 </>
             )}

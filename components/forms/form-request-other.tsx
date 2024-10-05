@@ -89,7 +89,7 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
         },
     });
 
-    // เพื่อส่งค่าไปยังหน้า MultipleFileUpload.tsx และรับค่ากลับมา
+    // เพื่อรับค่าไฟล์แนบจาก component multiple-file-upload
     const handleFilesChange = (files: z.infer<typeof RequestHeaderSchema.shape.files_field>) => {
         form.setValue("files_field", files); // Set the files_field in the form
     };
@@ -236,7 +236,6 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
                         )}
                     />
                     {/* Multiple File Upload */}
-                    {/* <MultipleFileUpload onFilesChange={handleFilesChange} /> */}
                     <MultipleFileUpload onFilesChange={handleFilesChange} />
                     {/* Form Error or success */}
                     <FormError message={error} />

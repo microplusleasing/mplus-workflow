@@ -45,7 +45,7 @@ const ApproveCommentHistory = ({
 
     const [editStates, setEditStates] = useState(new Array(commentData?.data.data.length).fill(false));
     const [isFileInit, setIsFileInit] = useState(new Array(commentData?.data.data.length).fill(false));
-    /*.... form สำหระับการแก้ไข comment request header ref .... */
+    /*.... form สำหรับการแก้ไข comment request header ref .... */
     const editformRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
     const [loadingEditHeader, setLoadingEditHeader] = useState(false);

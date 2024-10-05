@@ -92,6 +92,27 @@ export const POST = async (request: Request): Promise<NextResponse> => {
 
         /* ... ดึงค่า REWORK_ID จาก x_REQUEST_OTHER_DETAIL_COMMENT ... */
         const REWORK_ID = header.X_REQUEST_OTHER_DETAIL_COMMENT[0].REWORK_ID ?? 0
+
+        /* ... ดึงข้อมูลล่าสุดจาก x_REQUEST_OTHER_DETAIL_COMMENT 
+        โดยมีเงื่อนไขคือ header.REWORK_ID === comment.REWORK_ID และค่า STAGE_FLOW ต้องมีค่ามากสุด ... */
+        const lastcomment = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findFirst({
+            where: {
+                DOC_ID: doc_id,
+                REWORK_ID: header.X_REQUEST_OTHER_DETAIL_COMMENT[0].REWORK_ID ?? null
+            },
+            orderBy: {
+                STAGE_FLOW: 'desc'
+            }
+        })
+
+        if (!lastcomment) {
+            return returnResponseData(400, 'ไม่พบข้อมูล comment ล่าสุดจาก DOC_ID', 400, [])
+        }
+
+        if (loalist.every(loa => loa.LOA_ID !== lastcomment.UPD_USER)) {
+            return returnResponseData(400, 'ไม่สามารถ Rework ได้เนื่องจากยังไม่มีการ comment จากผู้ Rework ใน STAGE นี้', 400, [])
+        }
+
         /* ... อัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER ... */
         const updateresult = await sqldb.$transaction(async (transaction) => {
             const updateheader = await transaction.x_REQUEST_OTHER_HEADER.update({
@@ -99,11 +120,16 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 data: { STAGE_FLOW: null, REWORK_ID: REWORK_ID + 1 }
             })
 
-            return [updateheader]
-        })
+            const updatecomment = await transaction.x_REQUEST_OTHER_DETAIL_COMMENT.update({
+                where: {COMMENT_ID: lastcomment.COMMENT_ID},
+                data: {IS_REWORK: true}
+            })
 
-        if (!updateresult) {
-            return returnResponseData(500, 'ไม่สามารถอัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER ได้', 500, [])
+            return { updateheader, updatecomment }
+        });
+
+        if (!updateresult || !updateresult.updateheader || !updateresult.updatecomment) {
+            return returnResponseData(500, 'ไม่สามารถอัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER หรือ x_REQUEST_OTHER_DETAIL_COMMENT ได้', 500, [])
         }
 
         return returnResponseData(200, 'Reworkคำขอเรียบร้อย', 200, [])

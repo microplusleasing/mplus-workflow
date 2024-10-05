@@ -190,7 +190,16 @@ export const fetchapproverequestheaderlist = async (): Promise<{ responseData: I
 };
 
 export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailcommenthistorybyid, isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_DETAIL_COMMENT & { X_REQUEST_OTHER_DETAIL: { FILE_COUNT_ATTACHED: number }[] } & IOracleUsermap)[], IResFetchdetailcommenthistorybyid>(`/api/auth/fetchdetailcommenthistorybyid?doc_id=${doc_id}`, 'GET');
+    return fetchapi<({
+        data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
+            X_REQUEST_OTHER_DETAIL: {
+                FILE_COUNT_ATTACHED: number;
+                DETAIL_ID: string;
+            }[];
+        } & IOracleUsermap)[],
+        can_edit_request: boolean,
+        can_add_request: boolean
+    }), IResFetchdetailcommenthistorybyid>(`/api/auth/fetchdetailcommenthistorybyid?doc_id=${doc_id}`, 'GET');
 };
 
 export const fetchdetailapprovercommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailapprovercommenthistorybyid, isError: boolean }> => {

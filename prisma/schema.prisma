@@ -8,8 +8,8 @@ datasource db {
 }
 
 model X_REQUEST_OTHER_HEADER {
-  DOC_ID                         String                           @id(map: "PK__X_REQUES__C41D45C2CBF9CB1B") @db.NVarChar(50)
-  DOC_NO                         String?                          @unique(map: "UQ__X_REQUES__C41DBC91786324AB") @db.NVarChar(20)
+  DOC_ID                         String                           @id(map: "PK__X_REQUES__C41D45C2B8C9FF16") @db.NVarChar(50)
+  DOC_NO                         String?                          @unique(map: "UQ__X_REQUES__C41DBC91F68DE8F7") @db.NVarChar(20)
   REQUESTER                      String?                          @db.NVarChar(9)
   TITLE_NAME                     String?                          @db.NVarChar(100)
   SUBJECT_ID                     String?                          @db.NVarChar(3)
@@ -26,12 +26,12 @@ model X_REQUEST_OTHER_HEADER {
 }
 
 model SEQUENCEMONTHTRACKER {
-  SEQUENCENAME String  @id(map: "PK__SEQUENCE__7F5BB408251089CF") @db.NVarChar(50)
+  SEQUENCENAME String  @id(map: "PK__SEQUENCE__7F5BB408D5CB432E") @db.NVarChar(50)
   CURRENTMONTH String? @db.NVarChar(6)
 }
 
 model X_REQUEST_OTHER_DETAIL_ATTACH {
-  FILE_ID                String                  @id(map: "PK__X_REQUES__49C04C7A6B78C703") @db.VarChar(50)
+  FILE_ID                String                  @id(map: "PK__X_REQUES__49C04C7ADC452F27") @db.VarChar(50)
   FILE_NO                Int?
   DETAIL_ID              String?                 @db.NVarChar(50)
   REWORK_ID              Int?
@@ -44,7 +44,7 @@ model X_REQUEST_OTHER_DETAIL_ATTACH {
 }
 
 model X_SUBJECT_LOA {
-  SUBJECT_ID             String                   @id(map: "PK__X_SUBJEC__F892EEA7355E43A5") @db.NVarChar(3)
+  SUBJECT_ID             String                   @id(map: "PK__X_SUBJEC__F892EEA719689658") @db.NVarChar(3)
   SUBJECT_NAME           String?                  @db.NVarChar(200)
   LOA_COUNT              Int
   CREATED_TIME           DateTime?                @default(now(), map: "DF__X_SUBJECT__CREAT__24927208") @db.DateTime
@@ -55,7 +55,7 @@ model X_SUBJECT_LOA {
 }
 
 model X_SUBJECT_LOA_TAIL {
-  SUBJECT_ID    String        @id(map: "PK__X_SUBJEC__F892EEA7C2BC24B9") @db.NVarChar(3)
+  SUBJECT_ID    String        @id(map: "PK__X_SUBJEC__F892EEA71EE2229D") @db.NVarChar(3)
   USERID_LOA    String?       @db.NVarChar(10)
   EMAIL_LOA     String?       @db.NVarChar(100)
   X_SUBJECT_LOA X_SUBJECT_LOA @relation(fields: [SUBJECT_ID], references: [SUBJECT_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_STAGE_FLOW_TAIL")
@@ -73,7 +73,7 @@ model X_SUBJECT_LOA_LIST {
 }
 
 model X_REQUEST_OTHER_DETAIL {
-  DETAIL_ID                      String                          @id(map: "PK__X_REQUES__76047C4415DDB2E2") @db.NVarChar(50)
+  DETAIL_ID                      String                          @id(map: "PK__X_REQUES__76047C4449F076C8") @db.NVarChar(50)
   DOC_NO                         String?                         @db.NVarChar(20)
   DOC_ID                         String?                         @db.NVarChar(50)
   COMMENT_ID                     String?                         @db.NVarChar(50)
@@ -88,7 +88,7 @@ model X_REQUEST_OTHER_DETAIL {
 }
 
 model X_REQUEST_OTHER_DETAIL_COMMENT {
-  COMMENT_ID             String                   @id(map: "PK__X_REQUES__C55F98D082315DBE") @db.NVarChar(50)
+  COMMENT_ID             String                   @id(map: "PK__X_REQUES__C55F98D00FC328DC") @db.NVarChar(50)
   DETAIL_ID              String?                  @db.NVarChar(50)
   DOC_NO                 String?                  @db.NVarChar(20)
   DOC_ID                 String?                  @db.NVarChar(50)
@@ -98,6 +98,7 @@ model X_REQUEST_OTHER_DETAIL_COMMENT {
   UPD_USER               String?                  @db.NVarChar(10)
   REWORK_FLOW            Int?
   STAGE_FLOW             Int?
+  IS_REWORK              Boolean?
   CREATED_TIME           DateTime?                @default(now(), map: "DF__X_REQUEST__CREAT__2C3393D0") @db.DateTime
   UPDATED_TIME           DateTime?                @db.DateTime
   X_REQUEST_OTHER_DETAIL X_REQUEST_OTHER_DETAIL[]

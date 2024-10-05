@@ -15,6 +15,9 @@ import { Skeleton } from "@/components/ui/skeleton";
 import GallaryOtherHeaderRequestAttach from "../gallary-other-request-header-attach";
 import { BeatLoader } from "react-spinners";
 import { EditRequestDetailSchema } from "@/schemas";
+import { BaseDialog } from "@/components/dialog/base-dialog";
+import RecreateRequestOther from "@/components/forms/form-recreate-request-other";
+import { ChatBubbleIcon, ResetIcon } from "@radix-ui/react-icons";
 
 interface CommentHistoryProps {
     data: (X_REQUEST_OTHER_HEADER & {
@@ -39,15 +42,25 @@ const CommentHistory = ({
     const [loading, setLoading] = useState<boolean>(false);
 
 
-    const [isEdit, setIsEdit] = useState<boolean>(false);
-    const [isFileInit, setIsFileInit] = useState<boolean>(false);
+    const [isEdit, setIsEdit] = useState(new Array(commentData?.data.data.length).fill(false));
+    const [isFileInit, setIsFileInit] = useState(new Array(commentData?.data.data.length).fill(false));
+    /* ... from สำหรับการแแก้ไขข้อมูล re-create request other header ref ... */
     const editformRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
     const [loadingEditHeader, setLoadingEditHeader] = useState(false);
     const [commentRows, setCommentRows] = useState<number>(5)
-    const [fileAttach, setFileAttach] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[]>([])
+    const [fileAttach, setFileAttach] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[][]>([])
     const [editSuccess, setEditSuccess] = useState<boolean>(false)
     const [toastState, setToastState] = useState<{ title: string, description: React.ReactNode, duration: number } | undefined>(undefined);
+
+    /* ... re-create request header ref ... */
+    /* .... form สำหระับการสร้าง re-create request header ref .... */
+    const formRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
+    const [loadingCreateRequest, setLoadingCreateRequest] = useState(false);
+    const [openDialogCreateRequestHeader, setOpenDialogCreateRequestHeader] = useState(false);
+
+    /* ... loading dialog ... */
+    const [loadingDialog, setLoadingDialog] = useState(false);
 
     useEffect(() => {
         fetchData();
@@ -105,22 +118,30 @@ const CommentHistory = ({
         X_REQUEST_OTHER_DETAIL: {
             FILE_COUNT_ATTACHED: number;
         }[];
-    } & IOracleUsermap)) => {
+    } & IOracleUsermap), index: number) => {
         const comment_rows = data.STAGE_COMMENT ? (Math.ceil(data.STAGE_COMMENT.length / 100)) : 5
         setCommentRows(comment_rows)
-        setIsEdit(true)
+        setIsEdit((prev) =>
+            prev.map((editState, i) => (i === index ? !editState : editState)))
     }
 
-    const handleFileAttachInit = (files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
-        setFileAttach(files)
-        setIsFileInit(true)
+    const handleFileAttachInit = (files: X_REQUEST_OTHER_DETAIL_ATTACH[], index: number) => {
+        setFileAttach((prev) => {
+            const newFileAttach = [...prev]
+            newFileAttach[index] = files
+            return newFileAttach
+        })
+        setIsFileInit((prev) =>
+            prev.map((initState, i) => (i === index ? true : initState))
+        );
     }
 
     const handleFormClose = async (close: boolean, status: 'close' | 'error' | 'success', message: string, index: number) => {
 
         /* กรณ๊กดปุ่มยกเลิก */
         if (close) {
-            setIsEdit(false)
+            setIsEdit((prev) =>
+                prev.map((editState, i) => (i === index ? !editState : editState)))
         }
 
         /*... กรณีกดบันทึก (เรียก api และแก้ไขข้อมูลสำเร็จ)... */
@@ -136,9 +157,31 @@ const CommentHistory = ({
             }
         }
     }
-    
+
     const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {
         console.log(`trigger values update in timeline clone`, JSON.stringify(values))
+    }
+
+    /* .... create comment request header ... */
+    const handleCreateRequestButtonClick = () => {
+        if (formRef.current) {
+            formRef.current.handleSubmitForm();
+        }
+    };
+
+    const handleFormCreateRequestSuccess = (success: boolean, successMessage: string) => {
+        setOpenDialogCreateRequestHeader(false)
+        toast({
+            title: 'สำเร็จ ✅',
+            description: successMessage,
+            duration: 7000
+        });
+
+        fetchData();
+    }
+
+    const handleLoadingCreateRequestHeader = () => {
+        setLoadingCreateRequest(loading)
     }
 
     return (
@@ -149,23 +192,44 @@ const CommentHistory = ({
                     <BeatLoader />
                 </div>
             )}
-            <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
+            {!showLoading && (
+                <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
+            )}
+
+            {/* add Comment button */}
+            {commentData && commentData.data.can_add_request && (
+                <div className="mt-3 mb-5 ml-2">
+                    <Button
+                        type="button"
+                        size={"sm"}
+                        disabled={!isFileInit}
+                        onClick={() => {
+                            setOpenDialogCreateRequestHeader(true)
+                        }}
+                        className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+                    >
+                        เพิ่ม Comment
+                    </Button>
+                </div>
+            )}
 
             <ol>
-                {commentData && commentData.data.length !== 0 && commentData.data.map((item, index) => (
-                    <li key={index} className={`${index % 2 === 0 ? 'border-purple-600' : 'border-green-600'} border-l-2 ${index === commentData.data.length - 1 ? 'border-transparent' : ''}`}>
+                {commentData && commentData.data.data.length !== 0 && commentData.data.data.map((item, index) => (
+                    <li key={index} className={`${item.IS_REWORK ? 'border-rose-600' : 'border-green-600'} border-l-2 ${index === commentData.data.data.length - 1 ? 'border-transparent' : ''}`}>
                         <div className="md:flex flex-start">
                             {/* Purple or Green circle, size 1.5 rem */}
-                            <div className={`w-6 h-6 flex items-center justify-center rounded-full -ml-3.5 ${index % 2 === 0 ? 'bg-purple-600' : 'bg-green-600'}`}>
-                                <svg aria-hidden="true" focusable="false" data-prefix="fas" className="text-white w-3 h-3" role="img" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512">
-                                    <path fill="currentColor" d="M0 464c0 26.5 21.5 48 48 48h352c26.5 0 48-21.5 48-48V192H0v272zm64-192c0-8.8 7.2-16 16-16h288c8.8 0 16 7.2 16 16v64c0 8.8-7.2 16-16 16H80c-8.8 0-16-7.2-16-16v-64zM400 64h-48V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H160V16c0-8.8-7.2-16-16-16h-32c-8.8 0-16 7.2-16 16v48H48C21.5 64 0 85.5 0 112v48h448v-48c0-26.5-21.5-48-48-48z"></path>
-                                </svg>
+                            <div className={`w-6 h-6 flex items-center justify-center rounded-full -ml-3.5 ${item.IS_REWORK ? 'bg-rose-600' : 'bg-green-600'}`}>
+                                {item.IS_REWORK ? (
+                                    <ResetIcon className="w-3 h-3 text-white" />
+                                ) : (
+                                    <ChatBubbleIcon className="w-3 h-3 text-white" />
+                                )}
                             </div>
                             {/* Card container with padding, rounded corners, shadow, gray background, max width 28rem, margin left 1.5rem, margin bottom 2.5rem */}
-                            <div className={`block p-6 rounded-lg shadow-lg bg-gray-100  w-[90%] ml-6 ${index === commentData.data.length - 1 ? 'mb-0' : 'mb-10'}`}>
+                            <div className={`block p-6 rounded-lg shadow-lg bg-gray-100  w-[90%] ml-6 ${index === commentData.data.data.length - 1 ? 'mb-0' : 'mb-10'}`}>
 
                                 {/* Card header */}
-                                <div className={`${isEdit ? 'hidden' : ''}`}>
+                                <div className={`${isEdit[index] ? 'hidden' : ''}`}>
                                     <div className="flex justify-between mb-4">
                                         <p
                                             className="font-medium text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
@@ -182,22 +246,24 @@ const CommentHistory = ({
                                         <Skeleton className="m-3 w-full h-[2px]"></Skeleton>
                                     </div>
                                     {/* File upload record */}
-                                    <GallaryOtherHeaderRequestAttach
-                                        detail_id={item.DETAIL_ID ?? ''}
-                                        onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
-                                            handleFileAttachInit(files)
-                                        }}
-                                        onFileEditSuccess={editSuccess} />
+                                    {item.X_REQUEST_OTHER_DETAIL.length > 0 && (
+                                        <GallaryOtherHeaderRequestAttach
+                                            detail_id={item.DETAIL_ID ?? ''}
+                                            onFileInit={(files: X_REQUEST_OTHER_DETAIL_ATTACH[]) => {
+                                                handleFileAttachInit(files, index)
+                                            }}
+                                            onFileEditSuccess={editSuccess} />
+                                    )}
                                 </div>
 
                                 {/* Edit form */}
-                                {isEdit && (
+                                {isEdit[index] && (
                                     <div className="mb-4">
                                         <EditRequestHeaderForm
                                             ref={editformRef}
                                             data={item}
                                             index={index}
-                                            fileAttach={fileAttach}
+                                            fileAttach={fileAttach[index]}
                                             row={commentRows}
                                             onFormvalidityChange={handleFormValidityChange}
                                             onLoading={handleLoadingEditHeader}
@@ -208,14 +274,14 @@ const CommentHistory = ({
                                 )}
 
                                 {/* Edit button */}
-                                {!isEdit && (
+                                {!isEdit[index] && (index === 0) && commentData && commentData.data.can_edit_request && (
                                     <div className="mt-3 mb-3">
                                         <Button
                                             size={"sm"}
                                             disabled={!isFileInit}
                                             className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             onClick={() => {
-                                                handleEditClick(item)
+                                                handleEditClick(item, index)
                                             }}>
                                             แก้ไขคำขอ
                                         </Button>
@@ -247,6 +313,60 @@ const CommentHistory = ({
                     </li>
                 ))}
             </ol>
+            {/* dialog area */}
+            {/* add comment Request header */}
+            <BaseDialog
+                iswide={true}
+                disableClickOutside={true}
+                disableCloseButton={loadingCreateRequest}
+                isOpen={openDialogCreateRequestHeader}
+                setIsOpen={setOpenDialogCreateRequestHeader}
+                dialogTitle="เพิ่ม Comment"
+                dialogDescription=""
+                footer={(
+                    <>
+                        <div className="flex flex-col w-full">
+                            {/* loading */}
+                            {loadingCreateRequest && (
+                                <div className="flex flex-col justify-center items-center space-y-3 mb-5">
+                                    <p>
+                                        กรุณารอซักครู่ ...
+                                    </p>
+                                    <BeatLoader />
+                                </div>
+                            )}
+                            <Button
+                                type="button"
+                                className="w-full"
+                                onClick={handleCreateRequestButtonClick}
+                                disabled={!isFormValid || loadingCreateRequest}
+                            >
+                                ยืนยันการเพิ่ม Comment
+                            </Button>
+                        </div>
+                    </>
+                )}
+            >
+                <RecreateRequestOther
+                    ref={formRef}
+                    onFormvalidityChange={handleFormValidityChange}
+                    onFormCreateCommentSuccess={handleFormCreateRequestSuccess}
+                    onLoading={handleLoadingCreateRequestHeader}
+                    doc_id={data.DOC_ID}
+                    doc_no={data.DOC_NO ?? ''}
+                />
+            </BaseDialog>
+            {/* Loading Dialog */}
+            <BaseDialog
+                dialogTitle="กรุณารอสักครู่"
+                dialogDescription=""
+                isOpen={loadingDialog}
+                setIsOpen={() => false}
+            >
+                <div className="flex items-center justify-center h-[120px]">
+                    <BeatLoader />
+                </div>
+            </BaseDialog>
         </div>
 
     )
