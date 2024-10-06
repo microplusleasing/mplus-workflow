@@ -131,7 +131,7 @@ const WorkflowPage = () => {
             const response = await sendrequestheader({ doc_id: doc_id })
 
             if (response.isError) {
-                setLoading(false);
+                setLoadingDialog(false);
                 toast({
                     title: 'เกิดข้อผิดพลาด ❌',
                     description: response.responseData.message,
@@ -140,17 +140,15 @@ const WorkflowPage = () => {
                 return;
             }
 
-            /* ...remove approverHeaderList where doc_id is equal to doc_id ... */
-            approvedHeaderList.data.filter((item) => item.DOC_ID !== doc_id);
-            setApprovedHeaderList(approvedHeaderList)   
-
             setLoadingDialog(false);
             toast({
                 title: 'ส่งคำขอสำเร็จ ✅',
                 description: response.responseData.data.message,
                 duration: 5000
             })
+
             fetchData()
+            
         } else {
             setLoadingDialog(false);
             toast({

@@ -28,10 +28,16 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             include: {
                 X_REQUEST_OTHER_DETAIL_COMMENT: {
                     orderBy:
-                        [
-                            { REWORK_FLOW: 'desc' },
-                            { STAGE_FLOW: 'desc' }
-                        ],
+                    [
+                        { REWORK_ID: {
+                            sort: 'desc',
+                            nulls: 'last'
+                        } },
+                        { STAGE_FLOW: {
+                            sort: 'desc',
+                            nulls: 'last'
+                        } }
+                    ],
                     take: 1, // get only recent comment
                     include: {
                         X_REQUEST_OTHER_DETAIL: true
@@ -91,7 +97,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         }
 
         /* ... ดึงค่า REWORK_ID จาก x_REQUEST_OTHER_DETAIL_COMMENT ... */
-        const REWORK_ID = header.X_REQUEST_OTHER_DETAIL_COMMENT[0].REWORK_ID ?? 0
+        const REWORK_ID = header.REWORK_ID ?? 0
 
         /* ... ดึงข้อมูลล่าสุดจาก x_REQUEST_OTHER_DETAIL_COMMENT 
         โดยมีเงื่อนไขคือ header.REWORK_ID === comment.REWORK_ID และค่า STAGE_FLOW ต้องมีค่ามากสุด ... */

@@ -121,10 +121,23 @@ export async function POST(req: Request): Promise<NextResponse> {
                     }
                 }
             },
-            orderBy: {
-                REWORK_FLOW: 'desc',
-            }
+            orderBy: [
+                {
+                    REWORK_ID: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    }
+                },
+                {
+                    REWORK_FLOW: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    },
+                }
+            ]
         })
+
+        console.log(`recent deatilcomment : ${JSON.stringify(detailCommentHistory)}`)
 
         /* ... เช็คว่าต้องมีรายการ Request (x_REQUEST_OTHER_DETAIL) อยู่ก่อนถึงจะสามารถทำ comment ได้ ... */
         if (!detailCommentHistory) {
@@ -146,7 +159,6 @@ export async function POST(req: Request): Promise<NextResponse> {
             return NextResponse.json(responseData, { status: 400 });
         }
 
-
         /* ... สร้างข้อมูลเพื่อทำการ insert ลงใน X_REQUEST_OTHER_DETAIL_COMMENT ... */
         const comment_id = uuidv4();
         const upd_user = session.userdata.username;
@@ -159,6 +171,7 @@ export async function POST(req: Request): Promise<NextResponse> {
                 STAGE_COMMENT: comment,
                 UPD_USER: upd_user,
                 REWORK_FLOW: detailCommentHistory.REWORK_FLOW,
+                REWORK_ID: detailCommentHistory.REWORK_ID,
                 STAGE_FLOW: header.STAGE_FLOW
             },
         });

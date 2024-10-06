@@ -56,21 +56,28 @@ export const GET = async (req: Request): Promise<NextResponse> => {
                     }
                 }
             },
-            orderBy: [
-                {
-                    REWORK_ID: {
-                        sort: 'asc',
-                        nulls: 'first'
-                    }
-                },
-                { REWORK_FLOW: 'desc' },
+            orderBy: 
                 { CREATED_TIME: 'desc' }
-            ]
+            
         })
 
 
         /* ... ตรวจสอบว่ามีรายการ request (comment) ล่าสุดจาก requester หรือไม่ ภายใต้ rework_id ของ header นั้นๆ 
         โดยมีเงื่อนไขเป็น rework_id ที่มีค่ามากสุด... */
+
+        /* ... ดึงค่า rework_id จาก x_REQUEST_OTHER_HEADER ... */
+        const header = await sqldb.x_REQUEST_OTHER_HEADER.findFirst({
+            where: {
+                DOC_ID: doc_id
+            }
+        })
+
+        if (!header) {
+            return NextResponse.json({ error: 'ไม่พบข้อมูลของเอกสารนี้' }, { status: 404 })
+        }
+
+        const rework_id = header.REWORK_ID ?? null
+
         const lastCommentRequester = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findFirst({
             include: {
                 X_REQUEST_OTHER_DETAIL: {
@@ -83,23 +90,28 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             where: {
                 UPD_USER: session.userdata.username,
                 DOC_ID: doc_id,
-                REWORK_ID: {
-                    not: null
-                }
+                REWORK_ID: rework_id
             },
             orderBy: [
                 {
-                    REWORK_ID: 'desc'
+                    REWORK_ID: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    }
+                },
+                {
+                    REWORK_FLOW: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    },
                 }
             ]
         })
 
+        console.log(`lastCommentRequester : ${JSON.stringify(lastCommentRequester)}`)
+
         /* ... เช็คว่าเป็นคำขอสร้างใหม่หรือไม่ โดยดูจาก x_REQUEST_OTHER_HEADER.REWORK_ID == null และ STAGE_FLOW == null ... */
-        const header = await sqldb.x_REQUEST_OTHER_HEADER.findFirst({
-            where: {
-                DOC_ID: doc_id
-            }
-        })
+
 
         let canAddRequest: boolean = false
         let canEditRequest: boolean = false

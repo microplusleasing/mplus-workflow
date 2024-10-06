@@ -1,5 +1,5 @@
 import * as z from "zod"
-import { EditRequestDetailSchema, RequestHeaderSchema } from "@/schemas";
+import { EditRequestDetailSchema, RecreateRequestOtherSchema, RequestHeaderSchema } from "@/schemas";
 import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { IResponseError } from "@/interfaces/apis/i-response-error";
 import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
@@ -52,6 +52,56 @@ export const createrequestheader = async (values: z.infer<typeof RequestHeaderSc
         }
 
         const response = await fetch('/api/auth/createrequestheader', {
+            method: 'POST',
+            body: formData,
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+            return { error: data.error || 'Failed to create request' };
+        }
+
+        return { success: data.success };
+    } catch (error) {
+        console.error('Error:', error);
+        return { error: 'Something went wrong' };
+    }
+};
+
+export const recreatecommentrequestother = async (values: z.infer<typeof RecreateRequestOtherSchema>) => {
+    try {
+
+        // Create a new FormData object
+        const formData = new FormData();
+
+        // Append the form data to the FormData object
+        formData.append('doc_id_field', values.doc_id_field);
+        formData.append('doc_no_field', values.doc_no_field);
+        formData.append('request_detail_field', values.request_detail_field);
+
+        // Append the files to the FormData object
+        if (values.files_field) {
+            values.files_field.forEach((file, index) => {
+
+                if (file.fileContent instanceof Blob) {
+
+                    // create a File object form the Blob with the name and type
+                    const fileToUpload = new File(
+                        [file.fileContent],
+                        file.fileName,
+                        { type: file.fileType }
+                    );
+                    console.log("File to upload:", fileToUpload);
+                    formData.append(`files_${index + 1}`, fileToUpload);
+                } else {
+                    console.error('File content is not a Blob', file.fileContent);
+                }
+
+            });
+        }
+
+        const response = await fetch('/api/auth/recreatecommentrequestother', {
             method: 'POST',
             body: formData,
         });
@@ -178,14 +228,14 @@ export const createcommentapproverrequestother = async (data: IReqCreatecommenta
 };
 
 export const fetchownedrequestheaderlist = async (): Promise<{ responseData: IResFetchownedrequestheaderlist; isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchownedrequestheaderlist>('/api/auth/fetchownedrequestheaderlist', 'POST');
+    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string }; CAN_REQUEST: boolean; })[], IResFetchownedrequestheaderlist>('/api/auth/fetchownedrequestheaderlist', 'POST');
 };
 
 export const fetchapproverequestheaderlist = async (): Promise<{ responseData: IResFetchapproverequestheaderlist; isError: boolean }> => {
     return fetchapi<(X_REQUEST_OTHER_HEADER & {
         X_SUBJECT_LOA: {
             SUBJECT_NAME: string;
-        }; IS_APPROVED: boolean;
+        }; CAN_APPROVED: boolean;
     })[], IResFetchapproverequestheaderlist>('/api/auth/fetchapproverequestheaderlist', 'POST');
 };
 

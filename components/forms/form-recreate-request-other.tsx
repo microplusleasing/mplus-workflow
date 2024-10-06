@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useState, useTransition } from "react";
 import * as z from "zod";
 import { RecreateRequestOtherSchema } from "@/schemas";
-import { createcommentapproverrequestother } from "@/lib/mssql-service";
+import { recreatecommentrequestother } from "@/lib/mssql-service";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -35,9 +35,8 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
         resolver: zodResolver(RecreateRequestOtherSchema),
         mode: "onChange",
         defaultValues: {
-            comment: "",
-            doc_id: props.doc_id,
-            doc_no: props.doc_no,
+            doc_id_field: props.doc_id,
+            doc_no_field: props.doc_no,
             files_field: []
         }
     })
@@ -69,22 +68,15 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
                 setLoadingSubmitComment(false)
                 return;
             }
-            createcommentapproverrequestother({ comment: values.comment, doc_id: props.doc_id, doc_no: props.doc_no })
+            recreatecommentrequestother(values)
                 .then((data) => {
-                    console.log(`data: ${JSON.stringify(data)}`)
-                    if (data.isError) {
-                        setError(data.responseData.message);
+                    if (data.error) {
+                        setError(data.error);
                     }
 
-                    if (data.responseData.status === 403) {
-                        setOpenAuthDialog(true)
+                    if (data?.success) {
+                        setSuccess(data.success);
                     }
-
-                    if (data.responseData.status === 200) {
-
-                        setSuccess(data.responseData.data.message);
-                    }
-
 
                     setLoadingSubmitComment(false)
                 })
@@ -112,7 +104,7 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
                 <div className="space-y-4">
                     <FormField
                         control={form.control}
-                        name="comment"
+                        name="request_detail_field"
                         render={({ field }) => (
                             <FormItem>
                                 <FormLabel>รายละเอียดคำขอ</FormLabel>

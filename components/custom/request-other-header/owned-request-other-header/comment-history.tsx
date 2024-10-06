@@ -103,6 +103,7 @@ const CommentHistory = ({
             setCommentData({} as IResFetchdetailcommenthistorybyid)
         }
         setCommentData(response.responseData)
+        onAllowSendRequest(response.responseData.data.can_edit_request, index)
         setLoading(false)
     }
 
@@ -233,7 +234,7 @@ const CommentHistory = ({
                                     <div className="flex justify-between mb-4">
                                         <p
                                             className="font-medium text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
-                                            Stage&nbsp;&nbsp;1&nbsp;&nbsp;
+                                            {item.STAGE_FLOW ? `Stage  ${item.STAGE_FLOW}  ` : `Requester`}
                                         </p>
                                     </div>
                                     <p className="text-sky-700 mb-2">
@@ -291,8 +292,8 @@ const CommentHistory = ({
                                 <div className="flex justify-between">
                                     <div className="flex-col">
                                         <p
-                                            className="text-[12px] text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
-                                            Comment&nbsp;By&nbsp;:&nbsp;{item.oracle_user.full_name}
+                                            className="mt-2 text-[12px] text-purple-600 hover:text-purple-700 focus:text-purple-800 duration-300 transition ease-in-out text-sm">
+                                            {commentData.data.data[index].X_REQUEST_OTHER_DETAIL.length !== 0 ? <>Request&nbsp;By&nbsp;&nbsp;:&nbsp;&nbsp;</> : <>Comment&nbsp;By&nbsp;&nbsp;:&nbsp;&nbsp;</>}{item.oracle_user.full_name}
                                         </p>
                                     </div>
                                     <div className="flex-col">

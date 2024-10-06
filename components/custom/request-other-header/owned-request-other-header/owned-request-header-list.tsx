@@ -36,7 +36,12 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
     }
 ) => {
 
+    /* ... สร้าง temp ของ requestHeaderList และ update allow ลงใน temp แทนตัวที่เป็น props ... */
+    let tempownedHeaderList = ownedHeaderList;
+
     const [expandedItems, setExpandedItems] = useState<{ [key: string]: boolean }>({});
+    const [allowRequest, setAllowRequest] = useState(new Array(ownedHeaderList.data.length).fill(false))
+
 
     // Toggle accordion using the document's unique ID
     const toggleAccordion = (id: string) => {
@@ -52,7 +57,14 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
     };
 
     const handleAllowSendRequest = (allow: boolean, index: number) => {
-        /* ... waiting for implementation ... */
+
+        setAllowRequest((prevState) => {
+            const newState = [...prevState];
+            newState[index] = allow;
+            return newState;
+        })
+
+        tempownedHeaderList.data[index].CAN_REQUEST = allow;
     }
 
     /* ... send request confirm dialog ... */
@@ -78,28 +90,32 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
     }
 
     // Safely handle the case where `headerList.data` might be undefined
-    const ownedHeaders = ownedHeaderList?.data ?? []; // Provide a default empty array if `data` is undefined
+    const ownedHeaders = tempownedHeaderList?.data ?? []; // Provide a default empty array if `data` is undefined
 
     return (
         <div className="flex flex-col items-center justify-center w-full">
             {!loading && ownedHeaders.length > 0 ? (
-                ownedHeaders.map((ownedHeaders, index) => (
-                    <div key={ownedHeaders.DOC_ID} className="w-[95%]">
+                ownedHeaders.map((ol, index) => (
+                    <div key={ol.DOC_ID} className="w-[95%]">
                         <Card className="mt-5">
                             <CardHeader>
                                 <div className="flex flex-row justify-between">
                                     <CardTitle className="text-xl">
-                                        {ownedHeaders.DOC_NO}
+                                        {ol.DOC_NO}
                                     </CardTitle>
                                     <CardTitle>
                                         <div className="flex flex-row-reverse space-x-reverse space-x-4">
-                                            <Button className="bg-rose-600 text-white hover:bg-rose-500 hover:text-white">
+                                            <Button
+                                                className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+                                            >
                                                 <TrashIcon className="h-4 w-4" />
                                                 &nbsp;ยกเลิก
                                             </Button>
                                             <Button
-                                                onClick={() => openConfirmDialog(ownedHeaders.DOC_ID)}
-                                                className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white">
+                                                onClick={() => openConfirmDialog(ol.DOC_ID)}
+                                                disabled={!(allowRequest[index] || ol.CAN_REQUEST)}
+                                                className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
+                                            >
                                                 <PaperPlaneIcon className="h-4 w-4" />
                                                 &nbsp;ส่งคำขอ
                                             </Button>
@@ -110,20 +126,20 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                             <CardContent>
                                 <div className="sm: space-y-3 md:space-y-0 md:flex md:flex-row md:justify-between">
                                     <div>
-                                        <p>วันที่สร้างรายการ : {ownedHeaders.CREATED_TIME ? formatDate(ownedHeaders.CREATED_TIME) : '-'}</p>
+                                        <p>วันที่สร้างรายการ : {ol.CREATED_TIME ? formatDate(ol.CREATED_TIME) : '-'}</p>
                                     </div>
                                     <div className="text-left">
-                                        <p>ประเภทคำขอ : {ownedHeaders.X_SUBJECT_LOA.SUBJECT_NAME}</p>
+                                        <p>ประเภทคำขอ : {ol.X_SUBJECT_LOA.SUBJECT_NAME}</p>
                                     </div>
                                     <div>
-                                        <p>Stage flow : {ownedHeaders.STAGE_LOA}</p>
+                                        <p>Stage flow : {ol.STAGE_LOA}</p>
                                     </div>
                                 </div>
 
                                 <div className="flex flex-row mt-5">
                                     <Collapsible
-                                        open={expandedItems[ownedHeaders.DOC_ID]}
-                                        onOpenChange={() => { toggleAccordion(ownedHeaders.DOC_ID) }}
+                                        open={expandedItems[ol.DOC_ID]}
+                                        onOpenChange={() => { toggleAccordion(ol.DOC_ID) }}
                                         className="w-full space-y-2"
                                     >
                                         <div className="flex items-center justify-between space-x-4 px-4">
@@ -133,14 +149,14 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                                     className="flex flex-row items-center justify-center spaxe-x-3"
                                                     type="button"
                                                 >
-                                                    {expandedItems[ownedHeaders.DOC_ID] ? <ArrowUpIcon className="h-3 w-3" /> : <ArrowDownIcon className="h-3 w-3" />}
-                                                    &nbsp;{expandedItems[ownedHeaders.DOC_ID] ? 'ซ่อน' : 'ดูรายการ'}
+                                                    {expandedItems[ol.DOC_ID] ? <ArrowUpIcon className="h-3 w-3" /> : <ArrowDownIcon className="h-3 w-3" />}
+                                                    &nbsp;{expandedItems[ol.DOC_ID] ? 'ซ่อน' : 'ดูรายการ'}
                                                 </Button>
                                             </CollapsibleTrigger>
                                         </div>
                                         <CollapsibleContent className="space-y-2">
                                             <CommentHistory
-                                                data={ownedHeaders}
+                                                data={ol}
                                                 index={index}
                                                 onAllowSendRequest={handleAllowSendRequest}
                                             />

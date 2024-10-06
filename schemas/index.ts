@@ -73,13 +73,15 @@ export const CommentRequestOtherCommentSchema = z.object({
     })
 })
 export const RecreateRequestOtherSchema = z.object({
-    comment: z.string().trim().min(1, {
-        message: "กรุณากรอกข้อความ"
+    request_detail_field: z.string().trim().min(1, {
+        message: "กรุณากรอกรายละเอียดของคำขอ"
+    }).max(4000, {
+        message: "กรุณากรอกข้อมูลไม่เกิน 4000 ตัวอักษร"
     }),
-    doc_id: z.string().trim().min(1, {
+    doc_id_field: z.string().trim().min(1, {
         message: "doc_id is required"
     }),
-    doc_no: z.string().trim().min(1, {
+    doc_no_field: z.string().trim().min(1, {
         message: "doc_no is required"
     }),
     files_field: z.array(

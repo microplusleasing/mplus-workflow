@@ -7,5 +7,6 @@ export interface IResFetchownedrequestheaderlist {
         X_SUBJECT_LOA: {
             SUBJECT_NAME: string;
         };
+        CAN_REQUEST: boolean;
     })[];
 }

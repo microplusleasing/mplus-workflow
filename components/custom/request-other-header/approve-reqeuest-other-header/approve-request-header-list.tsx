@@ -50,7 +50,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
             return newState;
         })
 
-        tempApproveHeaderList.data[index].IS_APPROVED = allow
+        tempApproveHeaderList.data[index].CAN_APPROVED = allow
     }
 
     /* ... send request confirm dialog ... */
@@ -98,7 +98,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                             <Button
                                                 type="button"
                                                 onClick={() => openConfirmReworkDialog(apl.DOC_ID)}
-                                                disabled={!(allowApproveOrReject[index] || apl.IS_APPROVED)}
+                                                disabled={!(allowApproveOrReject[index] || apl.CAN_APPROVED)}
                                                 className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             // className="bg-rose-600 text-white hover:bg-rose-500 hover:text-white"
                                             >
@@ -108,7 +108,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                             <Button
                                                 type="button"
                                                 onClick={() => openConfirmApproveDialog(apl.DOC_ID)}
-                                                disabled={!(allowApproveOrReject[index] || apl.IS_APPROVED)}
+                                                disabled={!(allowApproveOrReject[index] || apl.CAN_APPROVED)}
                                                 className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             // className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white"
                                             >

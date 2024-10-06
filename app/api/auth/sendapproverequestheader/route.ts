@@ -29,8 +29,14 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 X_REQUEST_OTHER_DETAIL_COMMENT: {
                     orderBy:
                         [
-                            { REWORK_FLOW: 'desc' },
-                            { STAGE_FLOW: 'desc' }
+                            { REWORK_ID: {
+                                sort: 'desc',
+                                nulls: 'last'
+                            } },
+                            { STAGE_FLOW: {
+                                sort: 'desc',
+                                nulls: 'last'
+                            } }
                         ],
                     take: 1, // get only recent comment
                     include: {
@@ -39,6 +45,8 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 }
             }
         })
+
+        console.log(`comment detail : ${JSON.stringify(header)}`)
 
         if (!header) {
             return returnResponseData(400, 'ไม่พบข้อมูล x_REQUEST_OTHER_HEADER จาก DOC_ID', 400, [])

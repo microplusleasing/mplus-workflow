@@ -74,8 +74,46 @@ export const POST = async (request: Request): Promise<NextResponse> => {
 
         let connection = connectiondb.data
 
+        /* ... ตรวจสอบว่ามีการ comment โดย requester ตรงตาม REWORK_ID ล่าสุดภายใต้ x_REQUEST_OTHER_HEADER หรือไม่ ดูจากรายการใน x_REQUEST_OTHER_DETAIL , x_REQEUST_OTHER_DETAIL_COMMENT ต้องมี UPD_USER === session.userdata.username และ
+        x_REQUEST_OTHER_HEADER.REWORK_ID == x_REQUEST_OTHER_DETAIL_COMMENT.REWORK_ID ... */
+        const header = await sqldb.x_REQUEST_OTHER_HEADER.findUnique({
+            where: {
+                DOC_ID: doc_id
+            }
+        })
+        if (!header) {
+            return returnError(500, 'ไม่พบข้อมูล header', 500)
+        }
+        
+        const rework_id = header.REWORK_ID ?? null
+        const lastCommentRequester = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findFirst({
+            where: {
+                UPD_USER: session.userdata.username,
+                DOC_ID: doc_id,
+                REWORK_ID: rework_id
+            },
+            orderBy: [
+                {
+                    REWORK_ID: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    }
+                },
+                {
+                    REWORK_FLOW: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    }
+                }
+            ]
+        })
+
+        if (!lastCommentRequester) {
+            return returnError(500, 'ไม่พบข้อมูล comment จาก requester ใน STAGE นี้', 500)
+        }
+
         /* ... กำหนดการแจ้งเตือนไปยัง LOA (ถ้ามี) / ถ้าไม่พบ loa ให้ทำการส่ง request ไปยัง X_SUBJECT_LOA_LIST.LOA_STAGE: 1 ... */
-        let request_userid: string;
+        let loa_id: string;
         /* ... กำหนดตัวแปร stage_loa_0 ให้เป็น โดย stage 0 คือให้ไปหาค่าใน TIMEA : stage 1 ให้ใช้ค่าจาก table X_SUBJECT_LOA_LIST ... */
         let is_loa: boolean;
         if (loa && !loa.LOA_ID) {
@@ -109,12 +147,12 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             const loa_record = retrieveloaquery.rows[0] as Iretrieveloaquery
             const loa_username = loa_record.USER_ID
 
-            /* ... ตรวจสอบ loa_username ถ้ามีให้ตั้งค่า request_userid เป็นค่านี้ ถ้าไม่ให้ return error ... */
+            /* ... ตรวจสอบ loa_username ถ้ามีให้ตั้งค่า loa_id เป็นค่านี้ ถ้าไม่ให้ return error ... */
             if (!loa_username) {
                 return returnError(500, 'ไม่พบข้อมูล LOA', 500)
             }
 
-            request_userid = loa_username
+            loa_id = loa_username
             is_loa = true
 
         } else {
@@ -132,11 +170,11 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 return returnError(500, 'ไม่พบข้อมูล LOA หรือไม่มีการกำหนด REQUEST STAGE: 1', 500)
             }
 
-            request_userid = loa_stage1.LOA_ID
+            loa_id = loa_stage1.LOA_ID
             is_loa = false
         }
 
-        /* ... ขั้นตอนต่อไป ให้ทำการตรวจสอบ email ของ request_userid และส่ง email ไปยัง request_userid ... */
+        /* ... ขั้นตอนต่อไป ให้ทำการตรวจสอบ email ของ loa_id และส่ง email ไปยัง loa_id ... */
         /* ... ค้นหา email ใน oracle database โดยใช้ username ... */
         interface IEmailqueryoracle {
             EMAIL: string
@@ -152,7 +190,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 A.USERID = B.EMP_ID
                 AND A.USERNAME = :username
             `, {
-            username: request_userid
+            username: loa_id
         }, { outFormat: 4002 })
 
         if (!emailquery || !emailquery.rows || emailquery.rows.length === 0) {
@@ -167,18 +205,18 @@ export const POST = async (request: Request): Promise<NextResponse> => {
 
         const requestEmailValue = requestEmail.EMAIL
 
-        /* ... ส่ง email ไปยัง request_userid และ update stage_flow ใน X_REQUEST_OTHER_HEADER ... */
+        /* ... ส่ง email ไปยัง loa_id และ update stage_flow ใน X_REQUEST_OTHER_HEADER ... */
 
         let updaterequestheadertransaction;
         try {
             updaterequestheadertransaction = await sqldb.$transaction(async (transaction) => {
                 const updateRecordRequestHeader = await transaction.x_REQUEST_OTHER_HEADER.update({
                     where: { DOC_ID: doc_id },
-                    data: { 
+                    data: {
                         STAGE_FLOW: 1,
-                        LOA_ID: request_userid,
+                        LOA_ID: loa_id,
                         IS_LOA: is_loa
-                     }
+                    }
                 });
 
                 // send email
