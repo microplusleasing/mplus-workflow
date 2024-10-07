@@ -56,7 +56,10 @@ export const EditRequestDetailSchema = z.object({
     files_field: z.array(
         z.object({
             fileName: z.string().min(1, { message: "File name is required" }),
-            fileType: z.string().min(1, { message: "File type is required" }),
+            fileType: z.string().refine((type) => {
+                const allowedTypes = ["doc", "excel", "jpeg", "jpg", "png", "bmp", "tiff", "pdf"];
+                return allowedTypes.some((allowedType) => type.includes(allowedType));
+            }, { message: "ไม่รองรับประเภทไฟล์" }),
             fileSize: z.number().positive({ message: "File size must be a positive number" })
                 .max(5 * 1024 * 1024, { message: "ขนาดไฟล์ใหญ่เกิน 5MB" }),
             fileContent: z.instanceof(Blob, { message: "File content must be a Blob" })

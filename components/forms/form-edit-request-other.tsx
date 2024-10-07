@@ -96,6 +96,7 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
         form.setValue("is_file_edit", true, { shouldDirty: true });
         if (files) {
             form.setValue("files_field", files, { shouldDirty: true });
+            form.trigger("files_field");
         } else {
             form.setValue("files_field", [], { shouldDirty: true }); // Set to empty if needed
         }
@@ -163,11 +164,48 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                     />
                     {/* Multiple File Upload */}
                     {(props.data?.X_REQUEST_OTHER_DETAIL?.[0]?.FILE_COUNT_ATTACHED ?? 0) > 0 && (
-                        <EditGallaryOtherHeaderRequestAttach
-                            fileDataProp={props.fileAttach}
-                            editLoading={loadingEditRequestHeader}
-                            onFileEditChange={handleFilesChange}
-                        />
+                        <FormItem>
+                            <FormLabel />
+                            {form.formState.errors.files_field && (
+                                <FormMessage>
+                                    {/* Check if there's a validation error for the entire files_field array */}
+                                    {form.formState.errors.files_field.message}
+
+                                    {/* If there are errors for individual files within the array */}
+                                    {Array.isArray(form.formState.errors.files_field) && form.formState.errors.files_field.map((fileError, index) => (
+                                        <div key={index}>
+                                            {form.getValues(`files_field.${index}.fileName`)}
+                                            {/* Error message for fileName */}
+                                            {fileError?.fileName && (
+                                                <div> - {fileError.fileName.message}</div>
+                                            )}
+
+                                            {/* Error message for fileType */}
+                                            {fileError?.fileType && (
+                                                <div> - {fileError.fileType.message}</div>
+                                            )}
+
+                                            {/* Error message for fileSize */}
+                                            {fileError?.fileSize && (
+                                                <div> - {fileError.fileSize.message}</div>
+                                            )}
+
+                                            {/* Error message for fileContent */}
+                                            {fileError?.fileContent && (
+                                                <div> - {fileError.fileContent.message}</div>
+                                            )}
+                                        </div>
+                                    ))}
+                                </FormMessage>
+                            )}
+
+                            {/* Multiple File Upload */}
+                            <EditGallaryOtherHeaderRequestAttach
+                                fileDataProp={props.fileAttach}
+                                editLoading={loadingEditRequestHeader}
+                                onFileEditChange={handleFilesChange}
+                            />
+                        </FormItem>
                     )}
                     {/* Edit loader */}
                     {loadingEditRequestHeader && (
