@@ -222,9 +222,9 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 // send email
                 const mailOptions: IEmailcontext = {
                     to: requestEmailValue,
-                    subject: 'Request ...',
+                    subject: `Workflow คุณมีรายการคำขอ ${header.DOC_NO}`,
                     text: `You have a new request for approval. Please check the system.`,
-                    html: `<b> Test workflow request send <br> อีเมลนี้ส่งด้วยระบบอัตโนมัติกรุณาอย่าตอบกลับ (no reply)</b>`
+                    html: `<b> คุณมีคำขอรอการพิจารณา ${header.DOC_NO} <br><br> อีเมลนี้ส่งด้วยระบบอัตโนมัติกรุณาอย่าตอบกลับ (no reply)</b>`
                 }
 
                 const emailsend = await sendemail(mailOptions)

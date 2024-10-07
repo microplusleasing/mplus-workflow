@@ -159,6 +159,11 @@ const WorkflowPage = () => {
         }
     }
 
+    /* ... cancle request header ... */
+    const handleApiCancleReqeustHader = async (doc_id: string) => {
+        console.log(`trigger on page.tsx with doc_id : ${doc_id}`)
+    }
+
     /* ... confirm approve request header ... */
     const handleApiConfirmApproveReqeustHader = async (doc_id: string) => {
         setLoadingDialog(true);
@@ -275,6 +280,7 @@ const WorkflowPage = () => {
                                 ownedHeaderList={ownedHeaderList}
                                 loading={loading}
                                 onConfirmRequestHeader={handleApiConfirmReqeustHader}
+                                onCancleRequestHeader={handleApiCancleReqeustHader}
                             />
                         </TabsContent>
                         <TabsContent value="approve">

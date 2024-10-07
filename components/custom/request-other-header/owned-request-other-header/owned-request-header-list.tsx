@@ -25,6 +25,7 @@ interface OwnedRequestHeaderListProps {
     ownedHeaderList: IResFetchownedrequestheaderlist;
     loading: boolean;
     onConfirmRequestHeader?: (doc_id: string) => void;
+    onCancleRequestHeader?: (doc_id: string) => void;
 }
 
 /* ... PARENT COMPONENT : [page.tsx (workflow)] ... */
@@ -33,6 +34,7 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
         ownedHeaderList,
         loading,
         onConfirmRequestHeader,
+        onCancleRequestHeader
     }
 ) => {
 
@@ -69,17 +71,31 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
 
     /* ... send request confirm dialog ... */
     const [openDialogConfirmRequest, setOpenDialogConfirmRequest] = useState(false);
+    const [openDialogCancleRequest, setOpenDialogCancleRequest] = useState(false);
     const [docId, setDocId] = useState<string>('');
+    const [docNo, setDocNo] = useState<string>('');
 
-
-    const openConfirmDialog = async (doc_id: string) => {
+    const openConfirmDialog = async (doc_id: string, doc_no: string) => {
         setDocId(doc_id);
+        setDocNo(doc_no);
         setOpenDialogConfirmRequest(true);
+    }
+
+    const onClickCancleRequest = async (doc_id: string, doc_no: string) => {
+        setDocId(doc_id);
+        setDocNo(doc_no);
+        setOpenDialogCancleRequest(true)
     }
 
     const confirmRequestHeader = async (doc_id: string): Promise<void> => {
         if (onConfirmRequestHeader) {
             onConfirmRequestHeader(doc_id)
+        }
+    }
+
+    const confirmCancleRequestHeader = async (doc_id: string): Promise<void> => {
+        if (onCancleRequestHeader) {
+            onCancleRequestHeader(doc_id)
         }
     }
 
@@ -106,13 +122,14 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                     <CardTitle>
                                         <div className="flex flex-row-reverse space-x-reverse space-x-4">
                                             <Button
+                                                onClick={() => onClickCancleRequest(ol.DOC_ID, ol.DOC_NO ?? '')}
                                                 className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             >
                                                 <TrashIcon className="h-4 w-4" />
                                                 &nbsp;ยกเลิก
                                             </Button>
                                             <Button
-                                                onClick={() => openConfirmDialog(ol.DOC_ID)}
+                                                onClick={() => openConfirmDialog(ol.DOC_ID, ol.DOC_NO ?? '')}
                                                 disabled={!(allowRequest[index] || ol.CAN_REQUEST)}
                                                 className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             >
@@ -187,6 +204,16 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                 }}
                 dialogTitle="ยืนยันการส่งรายการคำขอ ?"
                 dialogDescription={[`ยืนยันการส่งรายการคำขอ ?`, findloanamebydocid(docId) || 'Unknown']}
+            />
+            {/* ยกเลิกคำขอ  */}
+            < ConfirmDialog
+                isOpen={openDialogCancleRequest}
+                setIsOpen={setOpenDialogCancleRequest}
+                onConfirm={async () => {
+                    await confirmCancleRequestHeader(docId)
+                }}
+                dialogTitle="ยืนยันการยกเลิกคำขอ ?"
+                dialogDescription={[`ยืนยันการยกเลิกคำขอ DOC_ID : ${docNo} ?`]}
             />
         </div>
     );
