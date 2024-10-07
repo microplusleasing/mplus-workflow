@@ -160,7 +160,7 @@ const CommentHistory = ({
     }
 
     const handleEditSuccess = (values: z.infer<typeof EditRequestDetailSchema>) => {
-        console.log(`trigger values update in timeline clone`, JSON.stringify(values))
+        /* ... waiting for implement ... */
     }
 
     /* .... create comment request header ... */

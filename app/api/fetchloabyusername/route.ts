@@ -33,8 +33,6 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             return NextResponse.json(responseData, { status: 200 })
         }
         const account_id = `A01-${username}`
-        console.log(`account_id : ${account_id}`)
-
         const queryresult = await connection.execute(
             `
             SELECT 

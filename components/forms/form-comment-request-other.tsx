@@ -64,7 +64,6 @@ const CommentRequestOther = forwardRef((props: CommentRequestOtherProps, ref) =>
             }
             createcommentapproverrequestother({ comment: values.comment, doc_id: props.doc_id, doc_no: props.doc_no })
                 .then((data) => {
-                    console.log(`data: ${JSON.stringify(data)}`)
                     if (data.isError) {
                         setError(data.responseData.message);
                     }

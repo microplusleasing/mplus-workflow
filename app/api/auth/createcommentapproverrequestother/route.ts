@@ -137,8 +137,6 @@ export async function POST(req: Request): Promise<NextResponse> {
             ]
         })
 
-        console.log(`recent deatilcomment : ${JSON.stringify(detailCommentHistory)}`)
-
         /* ... เช็คว่าต้องมีรายการ Request (x_REQUEST_OTHER_DETAIL) อยู่ก่อนถึงจะสามารถทำ comment ได้ ... */
         if (!detailCommentHistory) {
             const resposneData = {

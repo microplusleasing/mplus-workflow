@@ -108,10 +108,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             ]
         })
 
-        console.log(`lastCommentRequester : ${JSON.stringify(lastCommentRequester)}`)
-
         /* ... เช็คว่าเป็นคำขอสร้างใหม่หรือไม่ โดยดูจาก x_REQUEST_OTHER_HEADER.REWORK_ID == null และ STAGE_FLOW == null ... */
-
 
         let canAddRequest: boolean = false
         let canEditRequest: boolean = false

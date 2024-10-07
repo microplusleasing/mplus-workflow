@@ -46,8 +46,6 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             }
         })
 
-        console.log(`comment detail : ${JSON.stringify(header)}`)
-
         if (!header) {
             return returnResponseData(400, 'ไม่พบข้อมูล x_REQUEST_OTHER_HEADER จาก DOC_ID', 400, [])
         }

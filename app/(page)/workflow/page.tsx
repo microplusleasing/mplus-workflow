@@ -161,7 +161,6 @@ const WorkflowPage = () => {
 
     /* ... confirm approve request header ... */
     const handleApiConfirmApproveReqeustHader = async (doc_id: string) => {
-        console.log(`trigger doc_id from apporve submit button : ${doc_id}`)
         setLoadingDialog(true);
         if (doc_id) {
             const response = await sendapproverequestheader({ doc_id: doc_id })
@@ -196,7 +195,6 @@ const WorkflowPage = () => {
 
     /* ... confirm rework request header ... */
     const handleApiConfirmReworkReqeustHader = async (doc_id: string) => {
-        console.log(`trigger doc_id from apporve submit button : ${doc_id}`)
         setLoadingDialog(true);
         if (doc_id) {
             const response = await sendreworkrequestheaderlist({ doc_id: doc_id })

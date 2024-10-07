@@ -42,7 +42,6 @@ export async function POST(req: Request): Promise<NextResponse> {
             request_detail_field
         });
 
-        console.log(validatedFields.error)
         if (!validatedFields.success) {
             return NextResponse.json({ error: 'ข้อมูลไม่ถูกต้องสำหรับทำรายการ' }, { status: 400 });
         }

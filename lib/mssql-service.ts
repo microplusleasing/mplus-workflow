@@ -42,7 +42,6 @@ export const createrequestheader = async (values: z.infer<typeof RequestHeaderSc
                         file.fileName,
                         { type: file.fileType }
                     );
-                    console.log("File to upload:", fileToUpload);
                     formData.append(`files_${index + 1}`, fileToUpload);
                 } else {
                     console.error('File content is not a Blob', file.fileContent);
@@ -92,7 +91,6 @@ export const recreatecommentrequestother = async (values: z.infer<typeof Recreat
                         file.fileName,
                         { type: file.fileType }
                     );
-                    console.log("File to upload:", fileToUpload);
                     formData.append(`files_${index + 1}`, fileToUpload);
                 } else {
                     console.error('File content is not a Blob', file.fileContent);
@@ -142,7 +140,6 @@ export const editrequestotherdetail = async (values: z.infer<typeof EditRequestD
                         file.fileName,
                         { type: file.fileType }
                     );
-                    console.log("File to upload:", fileToUpload);
                     formData.append(`files_${index + 1}`, fileToUpload);
                 } else {
                     console.error('File content is not a Blob', file.fileContent);
