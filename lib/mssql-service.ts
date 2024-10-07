@@ -58,7 +58,11 @@ export const createrequestheader = async (values: z.infer<typeof RequestHeaderSc
         const data = await response.json();
 
         if (!response.ok) {
-            return { error: data.error || 'Failed to create request' };
+            if (response.status === 403) {
+                return { error: data.error || 'unauthorized' };
+            } else {
+                return { error: data.error || 'Failed to create request' };
+            }
         }
 
         return { success: data.success };
@@ -107,7 +111,11 @@ export const recreatecommentrequestother = async (values: z.infer<typeof Recreat
         const data = await response.json();
 
         if (!response.ok) {
-            return { error: data.error || 'Failed to create request' };
+            if (response.status === 403) {
+                return { error: data.error || 'unauthorized' };
+            } else {
+                return { error: data.error || 'Failed to create request' };
+            }
         }
 
         return { success: data.success };
@@ -172,7 +180,7 @@ export const editrequestotherdetail = async (values: z.infer<typeof EditRequestD
 };
 
 /* ... for now handle with only 'POST' and 'GET' method (you can addmore method type if you need)... */
-async function fetchapi<FetchResponseType, ApiResponseType extends { status: number; message: string; data: FetchResponseType }>(
+export async function fetchapi<FetchResponseType, ApiResponseType extends { status: number; message: string; data: FetchResponseType }>(
     url: string,
     method: 'GET' | 'POST' = 'GET',
     body?: any

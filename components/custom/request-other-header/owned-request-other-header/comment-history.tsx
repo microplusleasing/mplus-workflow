@@ -165,9 +165,9 @@ const CommentHistory = ({
 
     /* .... create comment request header ... */
     const handleCreateRequestButtonClick = () => {
-        if (formRef.current) {
+        if (!loadingCreateRequest && formRef.current) {
+            setLoadingCreateRequest(true);
             formRef.current.handleSubmitForm();
-            setLoading(true)
         }
     };
 
@@ -204,7 +204,6 @@ const CommentHistory = ({
                     <Button
                         type="button"
                         size={"sm"}
-                        disabled={!isFileInit}
                         onClick={() => {
                             setOpenDialogCreateRequestHeader(true)
                         }}
@@ -280,7 +279,7 @@ const CommentHistory = ({
                                     <div className="mt-3 mb-3">
                                         <Button
                                             size={"sm"}
-                                            disabled={!isFileInit}
+                                            disabled={!isFileInit[index]}
                                             className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             onClick={() => {
                                                 handleEditClick(item, index)

@@ -100,7 +100,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                     }
                 },
                 {
-                    REWORK_FLOW: {
+                    STAGE_FLOW: {
                         sort: 'desc',
                         nulls: 'last'
                     }

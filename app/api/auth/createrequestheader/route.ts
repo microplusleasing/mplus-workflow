@@ -101,8 +101,7 @@ export async function POST(req: any): Promise<NextResponse> {
                     DOC_NO: doc_no,
                     DOC_ID: doc_id,
                     STAGE_COMMENT: request_detail,
-                    UPD_USER: requester,
-                    REWORK_FLOW: 0
+                    UPD_USER: requester
                 },
             });
 

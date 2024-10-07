@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useState, useTransition } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, useTransition } from "react";
 import * as z from "zod";
 import { CommentRequestOtherCommentSchema } from "@/schemas";
 import { createcommentapproverrequestother } from "@/lib/mssql-service";
@@ -24,6 +24,7 @@ const CommentRequestOther = forwardRef((props: CommentRequestOtherProps, ref) =>
     const [error, setError] = useState<string | undefined>(undefined);
     const [success, setSuccess] = useState<string | undefined>(undefined);
     const [isPending, startTransition] = useTransition();
+    const isSubmitting = useRef(false); // Track submission status
 
     const [loadingSubmitComment, setLoadingSubmitComment] = useState<boolean>(false);
 
@@ -52,6 +53,9 @@ const CommentRequestOther = forwardRef((props: CommentRequestOtherProps, ref) =>
     }));
 
     const onSubmit = (values: z.infer<typeof CommentRequestOtherCommentSchema>) => {
+        if (isSubmitting.current) return; // Prevent duplicate submissions
+
+        isSubmitting.current = true;
         setLoadingSubmitComment(true);
         setError("");
         setSuccess("");
@@ -62,28 +66,31 @@ const CommentRequestOther = forwardRef((props: CommentRequestOtherProps, ref) =>
                 setLoadingSubmitComment(false)
                 return;
             }
-            createcommentapproverrequestother({ comment: values.comment, doc_id: props.doc_id, doc_no: props.doc_no })
-                .then((data) => {
-                    if (data.isError) {
-                        setError(data.responseData.message);
-                    }
 
-                    if (data.responseData.status === 403) {
-                        setOpenAuthDialog(true)
-                    }
-
-                    if (data.responseData.status === 200) {
-
-                        setSuccess(data.responseData.data.message);
-                    }
-
-
-                    setLoadingSubmitComment(false)
+            try {
+                const response = await createcommentapproverrequestother({
+                    comment: values.comment,
+                    doc_id: props.doc_id,
+                    doc_no: props.doc_no
                 })
-                .catch(() => {
-                    setError("Something went wrong")
-                    setLoadingSubmitComment(false)
-                });
+
+                if (response.isError) {
+                    setError(response.responseData.message);
+                }
+
+                if (response.responseData.status === 403) {
+                    setOpenAuthDialog(true)
+                }
+
+                if (response.responseData.status === 200) {
+                    setSuccess(response.responseData.data.message);
+                }
+            } catch (error) {
+                setError("Something went wrong")
+            } finally {
+                isSubmitting.current = false;
+                setLoadingSubmitComment(false);
+            }
         });
     };
 

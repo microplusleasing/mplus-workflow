@@ -129,7 +129,7 @@ export async function POST(req: Request): Promise<NextResponse> {
                     }
                 },
                 {
-                    REWORK_FLOW: {
+                    STAGE_FLOW: {
                         sort: 'desc',
                         nulls: 'last'
                     },
@@ -147,8 +147,11 @@ export async function POST(req: Request): Promise<NextResponse> {
             return NextResponse.json(resposneData, { status: 400 });
         }
 
+        /* ... เช็คว่า comment ค่า stage_flow ตรงกับ header stage_flow หรือไม่ ... */
+        const isRequestiscommentMatchtoStage = header.STAGE_FLOW === detailCommentHistory.STAGE_FLOW
+
         /* ... ถ้าเกิดรายการล่าสุดของ x_REQUEST_OTHER_DETAIL_COMMENT.UPD_USER ตรงกับ session.userdata.username แสดงว่าไม่สามารถทำ comment ได้ ... */
-        if (detailCommentHistory && detailCommentHistory.UPD_USER === session.userdata.username) {
+        if ((detailCommentHistory && detailCommentHistory.UPD_USER === session.userdata.username) && isRequestiscommentMatchtoStage) {
             const responseData = {
                 status: 400,
                 message: 'ไม่สามารถเพิ่ม comment ได้เนื่องจาก comment ล่าสุดเป็นของคุณแล้ว',
@@ -168,7 +171,6 @@ export async function POST(req: Request): Promise<NextResponse> {
                 DOC_ID: doc_id,
                 STAGE_COMMENT: comment,
                 UPD_USER: upd_user,
-                REWORK_FLOW: detailCommentHistory.REWORK_FLOW,
                 REWORK_ID: detailCommentHistory.REWORK_ID,
                 STAGE_FLOW: header.STAGE_FLOW
             },

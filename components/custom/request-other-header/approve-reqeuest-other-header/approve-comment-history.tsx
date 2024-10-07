@@ -167,7 +167,8 @@ const ApproveCommentHistory = ({
 
     /* .... create comment request header ... */
     const handleCreateCommentButtonClick = () => {
-        if (formRef.current) {
+        if (!loadingCreateComment && formRef.current) {
+            setLoadingCreateComment(true);
             formRef.current.handleSubmitForm();
         }
     };
@@ -206,7 +207,6 @@ const ApproveCommentHistory = ({
                     <Button
                         type="button"
                         size={"sm"}
-                        disabled={!isFileInit}
                         onClick={() => {
                             setOpenDialogCreateCommentHeader(true)
                         }}
@@ -283,7 +283,6 @@ const ApproveCommentHistory = ({
                                         <Button
                                             type="button"
                                             size={"sm"}
-                                            disabled={!isFileInit}
                                             className="text-sm bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             onClick={() => {
                                                 handleEditClick(item, index)

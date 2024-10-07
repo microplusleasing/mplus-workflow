@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useImperativeHandle, useState, useTransition } from "react";
+import { forwardRef, useEffect, useImperativeHandle, useRef, useState, useTransition } from "react";
 import * as z from "zod";
 import { RecreateRequestOtherSchema } from "@/schemas";
 import { recreatecommentrequestother } from "@/lib/mssql-service";
@@ -25,6 +25,7 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
     const [error, setError] = useState<string | undefined>(undefined);
     const [success, setSuccess] = useState<string | undefined>(undefined);
     const [isPending, startTransition] = useTransition();
+    const isSubmitting = useRef(false); // Track submission status
 
     const [loadingSubmitComment, setLoadingSubmitComment] = useState<boolean>(false);
 
@@ -59,6 +60,9 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
     }));
 
     const onSubmit = (values: z.infer<typeof RecreateRequestOtherSchema>) => {
+        if (isSubmitting.current) return; // Prevent duplicate submissions
+
+        isSubmitting.current = true;
         setLoadingSubmitComment(true);
         setError("");
         setSuccess("");
@@ -69,22 +73,33 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
                 setLoadingSubmitComment(false)
                 return;
             }
-            recreatecommentrequestother(values)
-                .then((data) => {
-                    if (data.error) {
-                        setError(data.error);
-                    }
 
-                    if (data?.success) {
-                        setSuccess(data.success);
-                    }
+            try {
+                const response = await recreatecommentrequestother(values);
 
-                    setLoadingSubmitComment(false)
-                })
-                .catch(() => {
-                    setError("Something went wrong")
-                    setLoadingSubmitComment(false)
-                });
+                if (response.error) {
+                    setError(response.error);
+                }
+
+                if (response.error) {
+                    if (response.error === "unauthorized") {
+                        setOpenAuthDialog(true);
+                    }
+    
+                    setError(response.error);
+                    return; // Early return on error
+                }
+
+                if (response.success) {
+                    setSuccess(response.success);
+                }
+
+            } catch (error) {
+                setError("Something went wrong")
+            } finally {
+                isSubmitting.current = false;
+                setLoadingSubmitComment(false);
+            }
         });
     };
 

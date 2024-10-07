@@ -57,9 +57,19 @@ export const GET = async (req: Request): Promise<NextResponse> => {
                 }
             },
             orderBy: [
-                { REWORK_FLOW: 'desc' },
-                { CREATED_TIME: 'desc' }
-            ]
+                {
+                    REWORK_ID: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    }
+                },
+                {
+                    STAGE_FLOW: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    }
+                }
+            ],
         })
 
         /* ... map use oracle ... */
@@ -123,8 +133,19 @@ export const GET = async (req: Request): Promise<NextResponse> => {
         });
 
         // ตรวจสอบว่า LOA_ID ทั้งหมดไม่ตรงกับ `lastUpdUser` หรือถ้า LOA_ID หนึ่งตรงกับชื่อผู้ใช้ใน session และ stage_flow ตรงกัน
-        let canAddComment = loaList.every((loa) => loa.LOA_ID !== lastUpdUser) || loaList.some((loa) => loa.LOA_ID === session.userdata.username && xRequestOtherHeader?.STAGE_FLOW === loa.LOA_STAGE && lastUpdUser !== session.userdata.username);
-        let canEditComment = lastUpdUser === session.userdata.username;
+        const isUserNotLastUpdater = loaList.every((loa) => loa.LOA_ID !== lastUpdUser);
+
+        const isUserAuthorizedToComment = loaList.some(
+            (loa) =>
+                loa.LOA_ID === session.userdata.username &&
+                xRequestOtherHeader?.STAGE_FLOW === loa.LOA_STAGE &&
+                lastUpdUser !== session.userdata.username
+        );
+
+        const isRequestisCommentMatchtoStage = xRequestOtherHeader?.STAGE_FLOW === detailCommentHistory[0].STAGE_FLOW
+
+        const canAddComment = (isUserNotLastUpdater || isUserAuthorizedToComment) || !isRequestisCommentMatchtoStage;
+        const canEditComment = (lastUpdUser === session.userdata.username) && isRequestisCommentMatchtoStage;
 
         // Add the `can_add_comment` field to each item in detailCommentHistory
         let returndata = { data: detailCommentHistory_map, can_add_comment: canAddComment, can_edit_comment: canEditComment }

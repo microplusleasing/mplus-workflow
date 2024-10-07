@@ -29,14 +29,18 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 X_REQUEST_OTHER_DETAIL_COMMENT: {
                     orderBy:
                         [
-                            { REWORK_ID: {
-                                sort: 'desc',
-                                nulls: 'last'
-                            } },
-                            { STAGE_FLOW: {
-                                sort: 'desc',
-                                nulls: 'last'
-                            } }
+                            {
+                                REWORK_ID: {
+                                    sort: 'desc',
+                                    nulls: 'last'
+                                }
+                            },
+                            {
+                                STAGE_FLOW: {
+                                    sort: 'desc',
+                                    nulls: 'last'
+                                }
+                            }
                         ],
                     take: 1, // get only recent comment
                     include: {
@@ -104,7 +108,10 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         const updateresult = await sqldb.$transaction(async (transaction) => {
             const updateheader = await transaction.x_REQUEST_OTHER_HEADER.update({
                 where: { DOC_ID: doc_id },
-                data: { STAGE_FLOW: current_stage + 1, IS_APPROVED: is_last_loa ? true : null }
+                data: {
+                    STAGE_FLOW: is_last_loa ? current_stage : current_stage + 1,
+                    IS_APPROVED: is_last_loa ? true : null
+                }
             })
 
             /* ... waiting send email flow ... */

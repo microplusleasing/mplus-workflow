@@ -83,7 +83,6 @@ export async function POST(req: Request): Promise<NextResponse> {
                     DOC_ID: doc_id_field,
                     STAGE_COMMENT: request_detail,
                     UPD_USER: requester,
-                    REWORK_FLOW: 0,
                     REWORK_ID: rework_id,
                 },
             });

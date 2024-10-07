@@ -77,18 +77,37 @@ export async function POST(req: any): Promise<NextResponse> {
         if (comment.UPD_USER !== session.userdata.username) {
             return NextResponse.json({ error: 'ไม่สามารถแก้ไขข้อมูลของผู้ใช้งานอื่นได้' }, { status: 500 });
         }
-        /* 4. ตรวจสอบว่ารายการ COMMENT_ID ต้องเป็นตัวที่ล่าสุดเท่านั้น (REWORK_FLOW ของ รายการอื่นๆภายใต้ DOC_ID ต้องไม่มากว่าปัจจุบัน) */
-        const rework_flow = comment.REWORK_FLOW || 0
-        const comment_history = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findFirst({
+        /* 4. ตรวจสอบว่ารายการ COMMENT_ID ต้องเป็นตัวที่ล่าสุดเท่านั้น (STAGE_FLOW ของ รายการอื่นๆภายใต้ DOC_ID ต้องไม่มากว่าปัจจุบัน) */
+        const stage_flow = comment.STAGE_FLOW || 0
+        const recent_comment = await sqldb.x_REQUEST_OTHER_DETAIL_COMMENT.findFirst({
             where: {
                 DOC_ID: comment.DOC_ID,
-                REWORK_FLOW: { gt: rework_flow }
+                UPD_USER: session.userdata.username
             },
-            orderBy: {
-                REWORK_FLOW: 'desc'
-            }
+            orderBy: [
+                {
+                    REWORK_ID: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    }
+                },
+                {
+                    STAGE_FLOW: {
+                        sort: 'desc',
+                        nulls: 'last'
+                    },
+                }
+            ]
         })
-        if (comment_history) {
+
+        console.log(`recent_comment: ${JSON.stringify(recent_comment)}`)
+        console.log(`comment_id_field: ${comment_id_field}`)
+        
+
+        if (!recent_comment) {
+            return NextResponse.json({ error: 'ไม่พบข้อมูล comment ล่าสุดภายใต้ username' }, { status: 404 });
+        }
+        if (recent_comment.COMMENT_ID !== comment_id_field) {
             return NextResponse.json({ error: 'ไม่สามารถแก้ไขข้อมูลรายการที่ไม่ใช่รายการล่าสุดได้' }, { status: 500 });
         }
         /* .... เช็คเงื่อนไขว่าเป็นการแก้ไข request comment หรือเปล่า .... */
