@@ -92,6 +92,7 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
     // เพื่อรับค่าไฟล์แนบจาก component multiple-file-upload
     const handleFilesChange = (files: z.infer<typeof RequestHeaderSchema.shape.files_field>) => {
         form.setValue("files_field", files); // Set the files_field in the form
+        form.trigger("files_field");
     };
 
     // ใช้สำหรับการแสดงผล enable/disable ปุ่ม submit ในหน้า workflow/page.tsx ด้วยค่า valid จากหน้านี้
@@ -235,8 +236,45 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
                             </FormItem>
                         )}
                     />
-                    {/* Multiple File Upload */}
-                    <MultipleFileUpload onFilesChange={handleFilesChange} />
+                    {/* Display FormMessage for file validation error */}
+                    <FormItem>
+                        <FormLabel />
+                        {form.formState.errors.files_field && (
+                            <FormMessage>
+                                {/* Check if there's a validation error for the entire files_field array */}
+                                {form.formState.errors.files_field.message}
+
+                                {/* If there are errors for individual files within the array */}
+                                {Array.isArray(form.formState.errors.files_field) && form.formState.errors.files_field.map((fileError, index) => (
+                                    <div key={index}>
+                                        {form.getValues(`files_field.${index}.fileName`)}
+                                        {/* Error message for fileName */}
+                                        {fileError?.fileName && (
+                                            <div> - {fileError.fileName.message}</div>
+                                        )}
+
+                                        {/* Error message for fileType */}
+                                        {fileError?.fileType && (
+                                            <div> - {fileError.fileType.message}</div>
+                                        )}
+
+                                        {/* Error message for fileSize */}
+                                        {fileError?.fileSize && (
+                                            <div> - {fileError.fileSize.message}</div>
+                                        )}
+
+                                        {/* Error message for fileContent */}
+                                        {fileError?.fileContent && (
+                                            <div> - {fileError.fileContent.message}</div>
+                                        )}
+                                    </div>
+                                ))}
+                            </FormMessage>
+                        )}
+
+                        {/* Multiple File Upload */}
+                        <MultipleFileUpload onFilesChange={handleFilesChange} />
+                    </FormItem>
                     {/* Form Error or success */}
                     <FormError message={error} />
                     <FormSuccess message={success} />

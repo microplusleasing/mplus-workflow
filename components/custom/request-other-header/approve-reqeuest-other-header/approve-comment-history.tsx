@@ -363,6 +363,8 @@ const ApproveCommentHistory = ({
             </BaseDialog>
             {/* Loading Dialog */}
             <BaseDialog
+                disableClickOutside={true}
+                disableCloseButton={true}
                 dialogTitle="กรุณารอสักครู่"
                 dialogDescription=""
                 isOpen={loadingDialog}

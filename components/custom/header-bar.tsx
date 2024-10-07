@@ -175,6 +175,8 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
             )}
             {/* Loading Dialog */}
             <BaseDialog
+                disableClickOutside={true}
+                disableCloseButton={true}
                 dialogTitle="กรุณารอสักครู่"
                 dialogDescription=""
                 isOpen={loadingDialog}

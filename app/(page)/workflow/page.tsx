@@ -342,6 +342,7 @@ const WorkflowPage = () => {
             <BaseDialog
                 iswide={true}
                 isOpen={openDialogHistoryRequestHeader}
+                disableCloseButton={true}
                 setIsOpen={setOpenDialogHistoryRequestHeader}
                 dialogTitle="ประวัติรายการคำขอ"
                 dialogDescription="">
@@ -349,6 +350,8 @@ const WorkflowPage = () => {
             </BaseDialog>
             {/* Loading Dialog */}
             <BaseDialog
+                disableClickOutside={true}
+                disableCloseButton={true}
                 dialogTitle="กรุณารอสักครู่"
                 dialogDescription=""
                 isOpen={loadingDialog}

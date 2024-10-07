@@ -167,6 +167,7 @@ const CommentHistory = ({
     const handleCreateRequestButtonClick = () => {
         if (formRef.current) {
             formRef.current.handleSubmitForm();
+            setLoading(true)
         }
     };
 
@@ -359,6 +360,8 @@ const CommentHistory = ({
             </BaseDialog>
             {/* Loading Dialog */}
             <BaseDialog
+                disableClickOutside={true}
+                disableCloseButton={true}
                 dialogTitle="กรุณารอสักครู่"
                 dialogDescription=""
                 isOpen={loadingDialog}
