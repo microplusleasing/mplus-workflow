@@ -9,7 +9,7 @@ import {
     MenubarRadioItem,
     MenubarShortcut,
 } from "@/components/ui/menubar";
-import { ExitIcon, HomeIcon, HamburgerMenuIcon } from "@radix-ui/react-icons";
+import { ExitIcon, HomeIcon, HamburgerMenuIcon, PersonIcon } from "@radix-ui/react-icons";
 import { useState, useEffect } from "react";
 // import { ConfirmDialog } from "@/components/dialog/confirm-dialog";
 import { ConfirmDialog } from "@/components/dialog/confirm-dialog";
@@ -17,6 +17,8 @@ import { BaseDialog } from "@/components/dialog/base-dialog";
 import { DEFAULT_LOGIN_REDIRECT } from "@/routes";
 import { logout } from "@/lib/authentication";
 import { BeatLoader } from "react-spinners";
+import { fetchuserinfo } from "@/lib/user-service";
+import { Userdata } from "@/lib/session";
 
 interface HeaderBarProps {
     pagename: string;
@@ -26,6 +28,9 @@ interface HeaderBarProps {
 export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
     const router = useRouter()
 
+    const [userData, setUserData] = useState<Userdata | undefined>(undefined)
+
+    const [isOpenUserinfoDialog, setIsOpenUserinfoDialog] = useState(false)
     const [isOpenDialog, setIsOpenDialog] = useState(false)
     const [dialogType, setDialogType] = useState<"logout" | "gohome" | null>(null)
 
@@ -38,6 +43,7 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
     const [isScrolled, setIsScrolled] = useState(false)
 
     useEffect(() => {
+        setSession()
         setIsClient(true); // Ensure that this code only runs on the client
         const handleScroll = () => {
             if (window.scrollY > 1) { // Change occurs after scrolling 200px
@@ -51,7 +57,21 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
         return () => {
             window.removeEventListener("scroll", handleScroll);
         };
+
     }, []);
+
+    const setSession = async () => {
+        /* ... get session via api ... */
+        const data = await fetchuserinfo()
+
+        if (data.isError) {
+            return;
+        }
+
+        if (data.data && data.data.data) {
+            setUserData(data.data.data)
+        }
+    }
 
     const handleOpenDialog = (type: "logout" | "gohome") => {
         setDialogType(type);
@@ -72,6 +92,10 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
         setTimeout(() => {
             SetLoadingDialog(true)
         }, 500)
+    }
+
+    const onClickUserinfo = async () => {
+        setIsOpenUserinfoDialog(true)
     }
 
     const dialogConfig = {
@@ -113,15 +137,26 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
                             <ExitIcon className="h-4 w-4 text-gray-500" />
                         </Button>
                         {(isWeb && !isHomePage) && (
-                            <Button
-                                variant="outline"
-                                size="icon"
-                                onClick={() => {
-                                    handleOpenDialog("gohome")
-                                }}
-                            >
-                                <HomeIcon className="h-4 w-4 text-gray-500" />
-                            </Button>
+                            <>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    onClick={() => {
+                                        handleOpenDialog("gohome")
+                                    }}
+                                >
+                                    <HomeIcon className="h-4 w-4 text-gray-500" />
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="icon"
+                                    onClick={() => {
+                                        onClickUserinfo()
+                                    }}
+                                >
+                                    <PersonIcon className="h-4 w-4 text-gray-500" />
+                                </Button>
+                            </>
                         )}
                     </>
                 )}
@@ -133,17 +168,30 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
                             </MenubarTrigger>
                             <MenubarContent>
                                 {!isHomePage && (
-                                    <MenubarRadioItem
-                                        value="home"
-                                        onClick={() => {
-                                            handleOpenDialog("gohome")
-                                        }}
-                                    >
-                                        กลับไปหน้า Home
-                                        <MenubarShortcut>
-                                            <HomeIcon />
-                                        </MenubarShortcut>
-                                    </MenubarRadioItem>
+                                    <>
+                                        <MenubarRadioItem
+                                            value="home"
+                                            onClick={() => {
+                                                onClickUserinfo()
+                                            }}
+                                        >
+                                            ข้อมูลผู้ใช้งาน
+                                            <MenubarShortcut>
+                                                <PersonIcon />
+                                            </MenubarShortcut>
+                                        </MenubarRadioItem>
+                                        <MenubarRadioItem
+                                            value="home"
+                                            onClick={() => {
+                                                handleOpenDialog("gohome")
+                                            }}
+                                        >
+                                            กลับไปหน้า Home
+                                            <MenubarShortcut>
+                                                <HomeIcon />
+                                            </MenubarShortcut>
+                                        </MenubarRadioItem>
+                                    </>
                                 )}
                                 {isMobile && (
                                     <MenubarRadioItem
@@ -173,6 +221,21 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
                     onConfirm={dialogConfig[dialogType].onConfirm}
                 />
             )}
+            {/* User info dialog */}
+            <BaseDialog
+                disableClickOutside={true}
+                dialogTitle="ข้อมูลผู้ใช้งาน"
+                dialogDescription="รายละเอียดข้อมูลผู้ใช้งาน"
+                isOpen={isOpenUserinfoDialog}
+                setIsOpen={setIsOpenUserinfoDialog}
+            >
+                <div className="flex flex-col items-center justify-center">
+                    <div className="flex flex-col items-center justify-center">
+                        <div className="text-lg font-bold">ชื่อ: {userData?.full_name}</div>
+                        <div className="text-lg font-bold">อีเมล: {userData?.email}</div>
+                    </div>
+                </div>
+            </BaseDialog>
             {/* Loading Dialog */}
             <BaseDialog
                 disableClickOutside={true}
