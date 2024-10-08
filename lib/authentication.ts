@@ -7,7 +7,7 @@ import { cookies } from "next/headers"
 import { LoginSchema } from "@/schemas";
 import { getDbConnection } from "./db";
 import { obj_key_tolowercase } from "@/util/apiutility";
-import { IUserdataquery, IDayexpirequery } from "@/interfaces/apis/loginuser/i-res-loginuser";
+import { IUserdataquery, IDayexpirequery } from "@/interfaces/apis/workflow/loginuser/i-res-loginuser";
 import { IQueryuserfromtoken } from "@/interfaces/authentication/i-authentication";
 
 const key = new TextEncoder().encode(process.env.JWT_SECRET)

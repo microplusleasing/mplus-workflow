@@ -3,7 +3,7 @@ import { sqldb } from '@/lib/sqldb';
 import { getSession } from '@/lib/session';
 import { v4 as uuidv4 } from 'uuid';
 import { NextResponse } from 'next/server'
-import { IReqCreatecommentapproverrequestother } from '@/interfaces/apis/createcommentapproverrequestother/i-req-createcommentapproverrequestother';
+import { IReqCreatecommentapproverrequestother } from '@/interfaces/apis/workflow/createcommentapproverrequestother/i-req-createcommentapproverrequestother';
 
 
 // API route handler
@@ -13,11 +13,11 @@ export async function POST(req: Request): Promise<NextResponse> {
         const session = await getSession();
         if (!session) {
             const responseData = {
-                status: 401,
+                status: 403,
                 message: 'Unauthorized',
                 data: []
             }
-            return NextResponse.json(responseData, { status: 401 });
+            return NextResponse.json(responseData, { status: 403 });
         }
 
         // Parse and validate the request body

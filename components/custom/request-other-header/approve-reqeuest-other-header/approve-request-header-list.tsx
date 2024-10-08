@@ -1,7 +1,7 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
-import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
+import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/workflow/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
 import { formatDate } from "@/lib/date";
 import { ResetIcon, ArrowDownIcon, ArrowUpIcon, PaperPlaneIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useState } from "react";

@@ -1,4 +1,4 @@
-import { useState, useTransition, forwardRef, useImperativeHandle } from "react";
+import { useState, useTransition, forwardRef, useImperativeHandle, useRef } from "react";
 import * as z from "zod";
 import { useForm } from "react-hook-form";
 import { useEffect } from "react";
@@ -10,12 +10,13 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { createrequestheader } from "@/lib/mssql-service";
+import { createrequestheader } from "@/lib/workflow-service";
 import { FormError } from "./form-error";
 import { FormSuccess } from "./form-success";
 import MultipleFileUpload from "../custom/multiple-file-upload";
 import { BeatLoader } from "react-spinners";
 import { AuthDialog } from "../dialog/auth-dialog";
+import { set } from "date-fns";
 
 type RequestHeaderFormProps = {
     subject: X_SUBJECT_LOA[];
@@ -30,6 +31,7 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
     const [success, setSuccess] = useState<string | undefined>("");
     const [subject, setSubject] = useState<RequestHeaderFormProps["subject"]>([]);
     const [isPending, startTransition] = useTransition();
+    const isSubmitting = useRef(false); // Track submission status
 
     /* ... loading subject data ... */
     const [loading, setLoading] = useState(true);
@@ -109,25 +111,39 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
     }));
 
     const onSubmit = (values: z.infer<typeof RequestHeaderSchema>) => {
+        if (isSubmitting.current) return; // Prevent duplicate submissions
+
+        isSubmitting.current = true
         setLoadingCreateRequestHeader(true);
         setError("");
         setSuccess("");
         startTransition(async () => {
-            createrequestheader(values)
-                .then((data) => {
-                    if (data?.error) {
-                        setError(data.error);
-                    }
-                    if (data?.success) {
-                        setSuccess(data.success);
+            try {
+                const response = await createrequestheader(values);
+
+                if (response.error) {
+                    if (response.error === 'unauthorized') {
+                        setOpenAuthDialog(true);
                     }
 
-                    setLoadingCreateRequestHeader(false)
-                })
-                .catch(() => {
-                    setError("Something went wrong")
-                    setLoadingCreateRequestHeader(false)
-                });
+                    setError(response.error);
+                    return;
+                }
+
+                if (response.success) {
+                    setSuccess(response.success);
+                }
+
+                setLoadingCreateRequestHeader(false);
+
+            } catch (error: any) {
+                setError(`Something went wrong ${error.message ? "(" + error.message + ")" : ""}`)
+            } finally {
+                isSubmitting.current = false;
+                setLoadingCreateRequestHeader(false);
+            }
+
+
         });
     };
 

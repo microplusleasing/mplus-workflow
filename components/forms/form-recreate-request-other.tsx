@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, useTransition } from "react";
 import * as z from "zod";
 import { RecreateRequestOtherSchema } from "@/schemas";
-import { recreatecommentrequestother } from "@/lib/mssql-service";
+import { recreatecommentrequestother } from "@/lib/workflow-service";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -78,10 +78,6 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
                 const response = await recreatecommentrequestother(values);
 
                 if (response.error) {
-                    setError(response.error);
-                }
-
-                if (response.error) {
                     if (response.error === "unauthorized") {
                         setOpenAuthDialog(true);
                     }
@@ -94,8 +90,8 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
                     setSuccess(response.success);
                 }
 
-            } catch (error) {
-                setError("Something went wrong")
+            } catch (error: any) {
+                setError(`Something went wrong ${error.message ? "(" + error.message + ")" : ""}`)
             } finally {
                 isSubmitting.current = false;
                 setLoadingSubmitComment(false);

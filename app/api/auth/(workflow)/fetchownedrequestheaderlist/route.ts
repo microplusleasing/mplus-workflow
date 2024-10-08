@@ -10,7 +10,7 @@ export const POST = async (req: Request): Promise<NextResponse> => {
     const username = session?.userdata.username
 
     if (!username) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 
     /* ดึงข้อมูลจากฐานข้อมูล X_REQUEST_OTHER_HEADER */

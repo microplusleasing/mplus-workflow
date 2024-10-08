@@ -9,7 +9,7 @@ export const POST = async (req: Request): Promise<NextResponse> => {
     const username = session?.userdata.username
 
     if (!username) {
-        return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+        return NextResponse.json({ error: 'Unauthorized' }, { status: 403 })
     }
 
     /* ... check req body ... */

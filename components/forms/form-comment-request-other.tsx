@@ -1,7 +1,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef, useState, useTransition } from "react";
 import * as z from "zod";
 import { CommentRequestOtherCommentSchema } from "@/schemas";
-import { createcommentapproverrequestother } from "@/lib/mssql-service";
+import { createcommentapproverrequestother } from "@/lib/workflow-service";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
@@ -85,8 +85,8 @@ const CommentRequestOther = forwardRef((props: CommentRequestOtherProps, ref) =>
                 if (response.responseData.status === 200) {
                     setSuccess(response.responseData.data.message);
                 }
-            } catch (error) {
-                setError("Something went wrong")
+            } catch (error: any) {
+                setError(`Something went wrong ${error.message ? "(" + error.message + ")" : ""}`)
             } finally {
                 isSubmitting.current = false;
                 setLoadingSubmitComment(false);

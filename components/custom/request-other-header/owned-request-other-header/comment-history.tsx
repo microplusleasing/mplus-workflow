@@ -1,11 +1,11 @@
 "use client"
 
 import * as z from "zod";
-import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
+import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/workflow/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
 import ReadMore from "../../read-more";
 import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
 import { useEffect, useRef, useState } from "react";
-import { fetchdetailcommenthistorybyid } from "@/lib/mssql-service";
+import { fetchdetailcommenthistorybyid } from "@/lib/workflow-service";
 import { Button } from "@/components/ui/button";
 import { formatHour } from "@/lib/date";
 import EditRequestHeaderForm from "@/components/forms/form-edit-request-other";

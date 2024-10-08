@@ -18,13 +18,13 @@ import { from } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import RequestHeaderForm from "@/components/forms/form-request-other";
-import { fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendapproverequestheader, sendrequestheader, sendreworkrequestheaderlist } from "@/lib/mssql-service";
-import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
+import { fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendapproverequestheader, sendrequestheader, sendreworkrequestheaderlist } from "@/lib/workflow-service";
+import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/workflow/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { BarLoader, BeatLoader } from "react-spinners";
 
 import HistoryRequestHeader from "@/components/custom/request-other-header/history-request-other-header/history-request-header";
 import OwnedRequestHeaderList from "@/components/custom/request-other-header/owned-request-other-header/owned-request-header-list";
-import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
+import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/workflow/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
 import ApproveRequestHeaderList from "@/components/custom/request-other-header/approve-reqeuest-other-header/approve-request-header-list";
 
 const WorkflowPage = () => {

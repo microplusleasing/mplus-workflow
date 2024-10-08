@@ -12,7 +12,7 @@ export async function POST(req: Request): Promise<NextResponse> {
         // Get session
         const session = await getSession();
         if (!session) {
-            return NextResponse.json({ error: 'ไม่พบ session' }, { status: 401 });
+            return NextResponse.json({ error: 'ไม่พบ session' }, { status: 403 });
         }
 
         const formData = await req.formData()

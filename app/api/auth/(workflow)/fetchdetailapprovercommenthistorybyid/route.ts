@@ -11,7 +11,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
 
         if (!session) {
             const responsedata = {
-                status: 401,
+                status: 403,
                 message: 'Unauthorized',
                 data: []
             }

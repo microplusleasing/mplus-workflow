@@ -12,7 +12,7 @@ export async function POST(req: any): Promise<NextResponse> {
         let session = await getSession()
 
         if (!session) {
-            return returnResponse(401, 'Unauthorized', 401)
+            return returnResponse(403, 'Unauthorized', 403)
         }
 
         /* ... api สำหรับการ update ข้อมูลในตาราง x_REQUEST_OTHER_DETAIL, X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_COMMENT ... */

@@ -8,7 +8,7 @@ import { EditRequestDetailSchema } from "@/schemas";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import { Textarea } from "@/components/ui/textarea";
 import { Button } from "@/components/ui/button";
-import { editrequestotherdetail } from "@/lib/mssql-service";
+import { editrequestotherdetail } from "@/lib/workflow-service";
 import { FormError } from "./form-error";
 import { FormSuccess } from "./form-success";
 import { BeatLoader } from "react-spinners";
@@ -68,21 +68,21 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
             setSuccess("");
 
             // API call
-            const data = await editrequestotherdetail(values);
+            const response = await editrequestotherdetail(values);
 
             // Handle error response
-            if (data?.error) {
-                if (data.error === "unauthorized") {
+            if (response.error) {
+                if (response.error === "unauthorized") {
                     setOpenAuthDialog(true);
                 }
 
-                setError(data.error);
+                setError(response.error);
                 return; // Early return on error
             }
 
             // Handle success response
-            if (data?.success) {
-                props.onFormClose(true, 'success', data.success, props.index); // Close dialog and notify parent
+            if (response.success) {
+                props.onFormClose(true, 'success', response.success, props.index); // Close dialog and notify parent
             }
         } catch (error) {
             setError("Something went wrong");

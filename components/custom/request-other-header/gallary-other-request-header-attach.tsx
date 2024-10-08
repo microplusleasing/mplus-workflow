@@ -1,4 +1,4 @@
-import { fetchattachfileotherrequestheader } from "@/lib/mssql-service";
+import { fetchattachfileotherrequestheader } from "@/lib/workflow-service";
 import { X_REQUEST_OTHER_DETAIL_ATTACH } from "@prisma/client";
 import { useEffect, useState } from "react";
 import { BeatLoader } from "react-spinners";

@@ -1,183 +1,4 @@
-import * as z from "zod"
-import { EditRequestDetailSchema, RecreateRequestOtherSchema, RequestHeaderSchema } from "@/schemas";
-import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
-import { IResponseError } from "@/interfaces/apis/i-response-error";
-import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
-import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
-import { IResFetchhistoryrequestheaderlist } from "@/interfaces/apis/fetchhistoryrequestheaderlist/i-res-fetchhistoryrequestheaderlist";
-import { IResSendrequestheader } from '@/interfaces/apis/sendrequestheader/i-res-sendrequestheader';
-import { IOracleUsermap } from "./oracle-mapping";
-import { IResFetchattachfileotherrequestheader } from "@/interfaces/apis/fetchattachfileotherrequestheader/i-res-fetchattachfileotherrequestheader";
-import { IResFetchattachfileotherrequestheaderfix } from "@/interfaces/apis/fetchattachfileotherrequestheader/i-res-fetchattachfileotherrequestheader_fix";
-import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
-import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/fetchdetailapprovercommenthistorybyid/i-res-fetchdetailapprovercommenthistorybyid";
 import { IResponseBasic } from "@/interfaces/apis/i-response-basic";
-import { IReqCreatecommentapproverrequestother } from "@/interfaces/apis/createcommentapproverrequestother/i-req-createcommentapproverrequestother";
-import { IReqSendApproveRequestHeader } from "@/interfaces/apis/sendapproverequestheader/i-req-sendapproverequestheader";
-import { IResSendApproveRequestHeader } from "@/interfaces/apis/sendapproverequestheader/i-res-sendapproverequestheader";
-import { IReqSendReworkRequestHeader } from "@/interfaces/apis/sendreworkrequestheaderlist/i-req-sendreworkrequestheader";
-import { IResSendReworkRequestHeader } from "@/interfaces/apis/sendreworkrequestheaderlist/i-res-sendreworkrequestheader";
-
-// Client-side function to call the API route
-export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
-    try {
-
-        // Create a new FormData object
-        const formData = new FormData();
-
-        // Append the form data to the FormData object
-        formData.append('title_name_field', values.title_name_field);
-        formData.append('subject_id_field', values.subject_id_field);
-        formData.append('request_detail_field', values.request_detail_field);
-
-        // Append the files to the FormData object
-        if (values.files_field) {
-            values.files_field.forEach((file, index) => {
-
-                if (file.fileContent instanceof Blob) {
-
-                    // create a File object form the Blob with the name and type
-                    const fileToUpload = new File(
-                        [file.fileContent],
-                        file.fileName,
-                        { type: file.fileType }
-                    );
-                    formData.append(`files_${index + 1}`, fileToUpload);
-                } else {
-                    console.error('File content is not a Blob', file.fileContent);
-                }
-
-            });
-        }
-
-        const response = await fetch('/api/auth/createrequestheader', {
-            method: 'POST',
-            body: formData,
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            if (response.status === 403) {
-                return { error: data.error || 'unauthorized' };
-            } else {
-                return { error: data.error || 'Failed to create request' };
-            }
-        }
-
-        return { success: data.success };
-    } catch (error) {
-        console.error('Error:', error);
-        return { error: 'Something went wrong' };
-    }
-};
-
-export const recreatecommentrequestother = async (values: z.infer<typeof RecreateRequestOtherSchema>) => {
-    try {
-
-        // Create a new FormData object
-        const formData = new FormData();
-
-        // Append the form data to the FormData object
-        formData.append('doc_id_field', values.doc_id_field);
-        formData.append('doc_no_field', values.doc_no_field);
-        formData.append('request_detail_field', values.request_detail_field);
-
-        // Append the files to the FormData object
-        if (values.files_field) {
-            values.files_field.forEach((file, index) => {
-
-                if (file.fileContent instanceof Blob) {
-
-                    // create a File object form the Blob with the name and type
-                    const fileToUpload = new File(
-                        [file.fileContent],
-                        file.fileName,
-                        { type: file.fileType }
-                    );
-                    formData.append(`files_${index + 1}`, fileToUpload);
-                } else {
-                    console.error('File content is not a Blob', file.fileContent);
-                }
-
-            });
-        }
-
-        const response = await fetch('/api/auth/recreatecommentrequestother', {
-            method: 'POST',
-            body: formData,
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            if (response.status === 403) {
-                return { error: data.error || 'unauthorized' };
-            } else {
-                return { error: data.error || 'Failed to create request' };
-            }
-        }
-
-        return { success: data.success };
-    } catch (error) {
-        console.error('Error:', error);
-        return { error: 'Something went wrong' };
-    }
-};
-
-export const editrequestotherdetail = async (values: z.infer<typeof EditRequestDetailSchema>) => {
-    try {
-
-        const formData = new FormData();
-
-        // Append the form data to the FormData object
-        formData.append('comment_id_field', values.comment_id_field);
-        formData.append('detail_id_field', values.detail_id_field ?? '');
-        formData.append('is_file_edit', values.is_file_edit.toString());
-        formData.append('request_detail_field', values.request_detail_field);
-
-        // Append the files to the FormData object
-        if (values.files_field) {
-            values.files_field.forEach((file, index) => {
-
-                if (file.fileContent instanceof Blob) {
-
-                    // create a File object form the Blob with the name and type
-                    const fileToUpload = new File(
-                        [file.fileContent],
-                        file.fileName,
-                        { type: file.fileType }
-                    );
-                    formData.append(`files_${index + 1}`, fileToUpload);
-                } else {
-                    console.error('File content is not a Blob', file.fileContent);
-                }
-
-            });
-        }
-
-        const response = await fetch('/api/auth/editrequestotherheader', {
-            method: 'POST',
-            body: formData,
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-            if (response.status === 403) {
-                return { error: data.error || 'unauthorized' };
-            } else {
-                return { error: data.error || 'Failed to create request' };
-            }
-        }
-
-
-        return { success: data.success };
-    } catch (error) {
-        console.error('Error:', error);
-        return { error: 'Something went wrong' };
-    }
-};
 
 /* ... for now handle with only 'POST' and 'GET' method (you can addmore method type if you need)... */
 export async function fetchapi<FetchResponseType, ApiResponseType extends { status: number; message: string; data: FetchResponseType }>(
@@ -228,68 +49,55 @@ export async function fetchapi<FetchResponseType, ApiResponseType extends { stat
     }
 }
 
-export const createcommentapproverrequestother = async (data: IReqCreatecommentapproverrequestother): Promise<{ responseData: IResponseBasic; isError: boolean }> => {
-    return fetchapi<{ status: number; message: string; data: any[]; }, IResponseBasic>('/api/auth/createcommentapproverrequestother', 'POST', data);
-};
+export async function fetchapi_basic<
+    FetchResponseType,
+    ApiResponseType extends { status: number; message: string; data: FetchResponseType }
+>(
+    url: string,
+    method: 'GET' | 'POST' = 'GET',
+    body?: any
+): Promise<{ responseData: ApiResponseType; isError: boolean }> {
+    try {
+        const options: RequestInit = {
+            method,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        };
 
-export const fetchownedrequestheaderlist = async (): Promise<{ responseData: IResFetchownedrequestheaderlist; isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string }; CAN_REQUEST: boolean; })[], IResFetchownedrequestheaderlist>('/api/auth/fetchownedrequestheaderlist', 'POST');
-};
+        if (body) {
+            options.body = JSON.stringify(body);
+        }
 
-export const fetchapproverequestheaderlist = async (): Promise<{ responseData: IResFetchapproverequestheaderlist; isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & {
-        X_SUBJECT_LOA: {
-            SUBJECT_NAME: string;
-        }; CAN_APPROVED: boolean;
-    })[], IResFetchapproverequestheaderlist>('/api/auth/fetchapproverequestheaderlist', 'POST');
-};
+        const response = await fetch(url, options);
 
-export const fetchdetailcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailcommenthistorybyid, isError: boolean }> => {
-    return fetchapi<({
-        data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
-            X_REQUEST_OTHER_DETAIL: {
-                FILE_COUNT_ATTACHED: number;
-                DETAIL_ID: string;
-            }[];
-        } & IOracleUsermap)[],
-        can_edit_request: boolean,
-        can_add_request: boolean
-    }), IResFetchdetailcommenthistorybyid>(`/api/auth/fetchdetailcommenthistorybyid?doc_id=${doc_id}`, 'GET');
-};
+        if (!response.ok) {
+            const error = await response.json();
+            const responseData: ApiResponseType = {
+                status: response.status,
+                message: error.message,
+                data: [] as FetchResponseType, // Adjust based on your requirements
+            } as ApiResponseType;
+            return { responseData, isError: true };
+        }
 
-export const fetchdetailapprovercommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailapprovercommenthistorybyid, isError: boolean }> => {
-    return fetchapi<({
-        data: (X_REQUEST_OTHER_DETAIL_COMMENT & {
-            X_REQUEST_OTHER_DETAIL: {
-                FILE_COUNT_ATTACHED: number;
-                DETAIL_ID: string;
-            }[];
-        } & IOracleUsermap)[],
-        can_edit_comment: boolean,
-        can_add_comment: boolean
-    }), IResFetchdetailapprovercommenthistorybyid>(`/api/auth/fetchdetailapprovercommenthistorybyid?doc_id=${doc_id}`, 'GET');
-};
+        // Here, we correctly destructure to get the relevant fields.
+        const { status, message, data } = await response.json() as ApiResponseType;
 
-export const fetchhistoryrequestheaderlist = async (requestData: { pageno: number, pagesize: number }): Promise<{ responseData: IResFetchhistoryrequestheaderlist, isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', requestData);
-};
+        const responseData: ApiResponseType = {
+            status,
+            message,
+            data, // We pass only the data part here, avoiding double nesting.
+        } as ApiResponseType;
 
-export const sendrequestheader = async (requestData: { doc_id: string }): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
-    return fetchapi<{ status: number; message: string; data: any[]; }, IResSendrequestheader>(`/api/auth/sendrequestheader`, 'POST', requestData);
-};
-
-export const fetchattachfileotherrequestheader = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheader, isError: boolean }> => {
-    return fetchapi<X_REQUEST_OTHER_DETAIL_ATTACH[], IResFetchattachfileotherrequestheader>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
-}
-
-export const fetchattachfileotherrequestheader_fix = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheaderfix, isError: boolean }> => {
-    return fetchapi<{ base64: string, filename: string, filetype: string }[], IResFetchattachfileotherrequestheaderfix>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
-}
-
-export const sendapproverequestheader = async (data: IReqSendApproveRequestHeader): Promise<{ responseData: IResSendApproveRequestHeader, isError: boolean }> => {
-    return fetchapi<{ status: number; message: string; data: any[]; }, IResSendApproveRequestHeader>(`/api/auth/sendapproverequestheader`, 'POST', data);
-}
-
-export const sendreworkrequestheaderlist = async (data: IReqSendReworkRequestHeader): Promise<{ responseData: IResSendReworkRequestHeader, isError: boolean }> => {
-    return fetchapi<{ status: number; message: string; data: any[]; }, IResSendReworkRequestHeader>(`/api/auth/sendreworkrequestheaderlist`, 'POST', data);
+        return { responseData, isError: false };
+    } catch (e) {
+        console.error(`Error (fetchData):`, e);
+        const responseData: ApiResponseType = {
+            status: 500,
+            message: `Error (fetchData): ${e}`,
+            data: [] as FetchResponseType, // Adjust based on your requirements
+        } as ApiResponseType;
+        return { responseData, isError: true };
+    }
 }

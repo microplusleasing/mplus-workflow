@@ -1,7 +1,7 @@
 "use client"
 
-import { IResFetchhistoryrequestheaderlist } from "@/interfaces/apis/fetchhistoryrequestheaderlist/i-res-fetchhistoryrequestheaderlist";
-import { fetchhistoryrequestheaderlist } from "@/lib/mssql-service";
+import { IResFetchhistoryrequestheaderlist } from "@/interfaces/apis/workflow/fetchhistoryrequestheaderlist/i-res-fetchhistoryrequestheaderlist";
+import { fetchhistoryrequestheaderlist } from "@/lib/workflow-service";
 import { useEffect, useState } from "react";
 import { BarLoader } from "react-spinners";
 import EmptyCard from "@/components/custom/empty-card";

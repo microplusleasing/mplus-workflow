@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
+import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/workflow/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { TrashIcon, PaperPlaneIcon, ArrowDownIcon, ArrowUpIcon } from "@radix-ui/react-icons";

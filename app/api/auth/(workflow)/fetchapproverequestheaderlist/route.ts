@@ -10,7 +10,7 @@ export const POST = async (req: Request): Promise<NextResponse> => {
   const username = session?.userdata.username
 
   if (!username) {
-    return NextResponse.json({ message: 'Unauthorized' }, { status: 401 })
+    return NextResponse.json({ message: 'Unauthorized' }, { status: 403 })
   }
 
   /* ดึงค่า approved จาก user เพื่อหาว่าเป็น approver ใน stage ไหนบ้าง */

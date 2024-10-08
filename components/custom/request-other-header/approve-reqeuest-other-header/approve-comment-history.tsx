@@ -1,11 +1,11 @@
 "use client"
 
 import * as z from "zod";
-import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
+import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/workflow/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
 import ReadMore from "../../read-more";
 import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
 import { useEffect, useRef, useState } from "react";
-import { fetchdetailapprovercommenthistorybyid } from "@/lib/mssql-service";
+import { fetchdetailapprovercommenthistorybyid } from "@/lib/workflow-service";
 import { Button } from "@/components/ui/button";
 import { formatHour } from "@/lib/date";
 import EditRequestHeaderForm from "@/components/forms/form-edit-request-other";
@@ -15,7 +15,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import GallaryOtherHeaderRequestAttach from "../gallary-other-request-header-attach";
 import { BeatLoader } from "react-spinners";
 import { EditRequestDetailSchema } from "@/schemas";
-import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/fetchdetailapprovercommenthistorybyid/i-res-fetchdetailapprovercommenthistorybyid";
+import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/workflow/fetchdetailapprovercommenthistorybyid/i-res-fetchdetailapprovercommenthistorybyid";
 import { BaseDialog } from "@/components/dialog/base-dialog";
 import CommentRequestOther from "@/components/forms/form-comment-request-other";
 import { ChatBubbleIcon, ResetIcon } from "@radix-ui/react-icons";
