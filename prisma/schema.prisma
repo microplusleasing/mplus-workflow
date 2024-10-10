@@ -8,8 +8,8 @@ datasource db {
 }
 
 model X_REQUEST_OTHER_HEADER {
-  DOC_ID                         String                           @id(map: "PK__X_REQUES__C41D45C26597B4E6") @db.NVarChar(50)
-  DOC_NO                         String?                          @unique(map: "UQ__X_REQUES__C41DBC91EDDA4EA0") @db.NVarChar(20)
+  DOC_ID                         String                           @id(map: "PK__X_REQUES__C41D45C28BD80C24") @db.NVarChar(50)
+  DOC_NO                         String?                          @unique(map: "UQ__X_REQUES__C41DBC910C6C97A8") @db.NVarChar(20)
   REQUESTER                      String?                          @db.NVarChar(9)
   TITLE_NAME                     String?                          @db.NVarChar(100)
   SUBJECT_ID                     String?                          @db.NVarChar(3)
@@ -26,12 +26,12 @@ model X_REQUEST_OTHER_HEADER {
 }
 
 model SEQUENCEMONTHTRACKER {
-  SEQUENCENAME String  @id(map: "PK__SEQUENCE__7F5BB40878918E0C") @db.NVarChar(50)
+  SEQUENCENAME String  @id(map: "PK__SEQUENCE__7F5BB408E7671B23") @db.NVarChar(50)
   CURRENTMONTH String? @db.NVarChar(6)
 }
 
 model X_REQUEST_OTHER_DETAIL_ATTACH {
-  FILE_ID                String                  @id(map: "PK__X_REQUES__49C04C7AEC3A7172") @db.VarChar(50)
+  FILE_ID                String                  @id(map: "PK__X_REQUES__49C04C7A0E16AF0D") @db.VarChar(50)
   FILE_NO                Int?
   DETAIL_ID              String?                 @db.NVarChar(50)
   REWORK_ID              Int?
@@ -44,9 +44,10 @@ model X_REQUEST_OTHER_DETAIL_ATTACH {
 }
 
 model X_SUBJECT_LOA {
-  SUBJECT_ID             String                   @id(map: "PK__X_SUBJEC__F892EEA77087CFF0") @db.NVarChar(3)
+  SUBJECT_ID             String                   @id(map: "PK__X_SUBJEC__F892EEA71810148A") @db.NVarChar(3)
   SUBJECT_NAME           String?                  @db.NVarChar(200)
   LOA_COUNT              Int
+  UPD_USER               String?                  @db.NVarChar(10)
   CREATED_TIME           DateTime?                @default(now(), map: "DF__X_SUBJECT__CREAT__24927208") @db.DateTime
   UPDATED_TIME           DateTime?                @db.DateTime
   X_REQUEST_OTHER_HEADER X_REQUEST_OTHER_HEADER[]
@@ -55,7 +56,7 @@ model X_SUBJECT_LOA {
 }
 
 model X_SUBJECT_LOA_TAIL {
-  SUBJECT_ID    String        @id(map: "PK__X_SUBJEC__F892EEA742C0794F") @db.NVarChar(3)
+  SUBJECT_ID    String        @id(map: "PK__X_SUBJEC__F892EEA7F511A71C") @db.NVarChar(3)
   USERID_LOA    String?       @db.NVarChar(10)
   EMAIL_LOA     String?       @db.NVarChar(100)
   X_SUBJECT_LOA X_SUBJECT_LOA @relation(fields: [SUBJECT_ID], references: [SUBJECT_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_STAGE_FLOW_TAIL")
@@ -65,6 +66,7 @@ model X_SUBJECT_LOA_LIST {
   SUBJECT_ID    String        @db.NVarChar(3)
   LOA_STAGE     Int
   LOA_ID        String?       @db.NVarChar(9)
+  UPD_USER      String?       @db.NVarChar(10)
   CREATED_TIME  DateTime?     @default(now(), map: "DF__X_SUBJECT__CREAT__33D4B598") @db.DateTime
   UPDATED_TIME  DateTime?     @db.DateTime
   X_SUBJECT_LOA X_SUBJECT_LOA @relation(fields: [SUBJECT_ID], references: [SUBJECT_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_SUBJECT_LOA_LIST")
@@ -73,7 +75,7 @@ model X_SUBJECT_LOA_LIST {
 }
 
 model X_REQUEST_OTHER_DETAIL {
-  DETAIL_ID                      String                          @id(map: "PK__X_REQUES__76047C44D477053C") @db.NVarChar(50)
+  DETAIL_ID                      String                          @id(map: "PK__X_REQUES__76047C447A56A6E5") @db.NVarChar(50)
   DOC_NO                         String?                         @db.NVarChar(20)
   DOC_ID                         String?                         @db.NVarChar(50)
   COMMENT_ID                     String?                         @db.NVarChar(50)
@@ -88,7 +90,7 @@ model X_REQUEST_OTHER_DETAIL {
 }
 
 model X_REQUEST_OTHER_DETAIL_COMMENT {
-  COMMENT_ID             String                   @id(map: "PK__X_REQUES__C55F98D0CE4F007E") @db.NVarChar(50)
+  COMMENT_ID             String                   @id(map: "PK__X_REQUES__C55F98D03333DEB3") @db.NVarChar(50)
   DETAIL_ID              String?                  @db.NVarChar(50)
   DOC_NO                 String?                  @db.NVarChar(20)
   DOC_ID                 String?                  @db.NVarChar(50)

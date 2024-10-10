@@ -3,7 +3,7 @@ import { getDbConnection } from "./db"
 export interface IOracleUsermap {
     oracle_user: IOracleUser
 }
-interface IOracleUser {
+export interface IOracleUser {
     full_name: string
     first_name: string
     last_name: string
