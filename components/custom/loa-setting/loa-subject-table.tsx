@@ -1,12 +1,14 @@
 "use client"
 
-import { CSSProperties } from "react"
+import { CSSProperties, useCallback, useRef } from "react"
 import * as React from "react"
+import * as z from "zod"
 import {
   CaretSortIcon,
   ChevronDownIcon,
   DotsHorizontalIcon,
-  MoveIcon
+  MoveIcon,
+  PersonIcon
 } from "@radix-ui/react-icons"
 import {
   ColumnDef,
@@ -65,9 +67,24 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 
+
 // needed for row & cell level scope DnD setup
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
+import { Switch } from "@/components/ui/switch"
+import { Label } from "@/components/ui/label"
+import { useForm } from "react-hook-form"
+import { InsertLoaSubjectSchema, UpdateLoaSubjectSchema } from "@/schemas"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { BeatLoader } from "react-spinners"
+import { checkinsertloalistbyusername } from "@/lib/setting-loa-service"
+import { IReqcheckinsertloabyusername } from "@/interfaces/apis/loa-setting/checkinsertloabyusername/i-req-checkinsertloabyusername"
+import { FormSuccess } from "@/components/forms/form-success"
+import { FormError } from "@/components/forms/form-error"
+import debounce from 'lodash.debounce'
+import { useToast } from "@/hooks/use-toast"
 
 // Cell Component
 const RowDragHandleCell = ({ rowId }: { rowId: string }) => {
@@ -76,7 +93,7 @@ const RowDragHandleCell = ({ rowId }: { rowId: string }) => {
   })
   return (
     // Alternatively, you could set these attributes on the rows themselves
-    <Button  {...attributes} {...listeners} variant="outline" size="icon">
+    <Button  {...attributes} {...listeners} variant="outline" size="icon" type="button">
       <MoveIcon className="h-4 w-4" />
     </Button>
   )
@@ -118,66 +135,45 @@ export const columnsLoa: ColumnDef<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleU
   },
   {
     accessorKey: "FULL_NAME",
-    header: "ชื่อนาม-นามสกุล",
+    header: () => <div>ชื่อ-นามสกุล</div>,
     cell: ({ row }) => (
-      <div className={`${!row.original.oracle_user.full_name && row.index == 0 ? 'text-emerald-400' : ''}`}>
+      <div className={`${!row.original.oracle_user.full_name && row.index == 0 ? 'text-emerald-400' : ''} min-w-[150px]`}>
         {!row.original.oracle_user.full_name && row.index == 0
           ? 'Line OA'
           : row.original.oracle_user.full_name}
       </div>
-    ),
+    )
   },
   {
     accessorKey: "USERNAME",
-    header: "Username",
+    header: () => <div>Username.</div>,
     cell: ({ row }) => <div >{row.original.LOA_ID}</div>,
+  },
+  {
+    accessorKey: "EMAIL",
+    header: () => <div>Email</div>,
+    cell: ({ row }) => <div>{row.original.oracle_user.email}</div>
   },
 ]
 
 export const columnsLoaEdit: ColumnDef<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })>[] = [
-  ...columnsLoa,
   {
     id: 'drag-handle',
     header: 'Move',
     cell: ({ row }) => <RowDragHandleCell rowId={row.id} />,
     size: 60,
   },
-  {
-    id: "actions",
-    enableHiding: true,
-    cell: ({ row }) => {
-      const payment = row.original
-
-      return (
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <Button variant="ghost" className="h-8 w-8 p-0">
-              <span className="sr-only">Open menu</span>
-              <DotsHorizontalIcon className="h-4 w-4" />
-            </Button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="end">
-            <DropdownMenuLabel>Actions</DropdownMenuLabel>
-            <DropdownMenuItem
-              onClick={() => navigator.clipboard.writeText(payment.LOA_ID ?? '-')}
-            >
-              Copy payment ID
-            </DropdownMenuItem>
-            <DropdownMenuSeparator />
-            <DropdownMenuItem>View customer</DropdownMenuItem>
-            <DropdownMenuItem>View payment details</DropdownMenuItem>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      )
-    },
-  }
+  ...columnsLoa.filter((item, i) => {
+    return item
+  })
 ]
 
 interface LoaSubjectTableProps {
   data: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[],
+  subject_id: string,
   index: number,
   isEdit: boolean,
-  onClose: (
+  cancleEdit: (
     close: boolean,
     status: 'success' | 'error' | 'close',
     message: string,
@@ -188,28 +184,73 @@ interface LoaSubjectTableProps {
 export function LoaSubjectTable(
   {
     data,
+    subject_id,
     index,
     isEdit,
-    onClose
+    cancleEdit
   }: LoaSubjectTableProps
 ) {
+  const { toast } = useToast();
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({})
   const [rowSelection, setRowSelection] = useState({})
+  const [isOpenInsertLoa, setIsOpenInsertLoa] = useState<boolean>(false)
 
   // Store the original data (this will not change)
   const [originalData] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>(data)
 
   const [tempDataTable, setTempDataTable] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>(data)
+  const tempDataTableRef = useRef(tempDataTable);
   const [isDataEdit, setIsDataEdit] = useState(false)
   const dataIds = React.useMemo<UniqueIdentifier[]>(
     () => tempDataTable?.map(({ LOA_ID }) => LOA_ID ?? ''),
     [tempDataTable]
   )
+  const isLineOaStatus = data.some((loalist, i) => i == 0 && !loalist.oracle_user.full_name)
+
+  /* ... update form ... */
+  const formUpdateLoa = useForm<z.infer<typeof UpdateLoaSubjectSchema>>({
+    resolver: zodResolver(UpdateLoaSubjectSchema),
+    defaultValues: {
+      is_line_oa: isLineOaStatus,
+      subject_loa_list_field: tempDataTable ?
+        tempDataTable.map(item => ({
+          subject_id: item.SUBJECT_ID ?? '',
+          loa_stage_field: item.LOA_STAGE ?? null,
+          loa_id_field: item.LOA_ID ?? ''
+        }))
+        : []
+    }
+  })
+
+  /* ... insert loa form ... */
+  const formInsertLoa = useForm<z.infer<typeof InsertLoaSubjectSchema>>({
+    resolver: zodResolver(InsertLoaSubjectSchema),
+    mode: 'onChange',
+    defaultValues: {
+      is_valid: false,
+      loa_id_field: '',
+      full_name_field: '',
+      first_name_field: '',
+      last_name_field: '',
+      email_field: ''
+    }
+  })
+
+  const {
+    formState: { isValid: isValidInsertLoaSubjcet },
+    trigger
+  } = formInsertLoa
+
+  /* ... Form insert loa message ... */
+  const [insertLoaFormSuccess, setInsertLoaFormSuccess] = useState<string>('')
+  const [insertLoaFormError, setInsertLoaFormError] = useState<string>('')
+  const [loadingCheckLoaValid, setLoadingCheckLoaValid] = useState<boolean>(false)
 
   useEffect(() => {
     setTempDataTable(data)
+    formUpdateLoa.setValue(`is_line_oa`, isLineOaStatus)
   }, [])
 
   // Detect changes to the tempDataTable to toggle the edit state
@@ -219,7 +260,21 @@ export function LoaSubjectTable(
     } else {
       setIsDataEdit(false)
     }
+
+    tempDataTableRef.current = tempDataTable; 
+
+    /* ... set data to from ... */
+    formUpdateLoa.setValue('subject_loa_list_field',
+      tempDataTable ?
+        tempDataTable.map(item => ({
+          subject_id: item.SUBJECT_ID ?? '',
+          loa_stage_field: item.LOA_STAGE ?? null,
+          loa_id_field: item.LOA_ID ?? ''
+        }))
+        : []
+    )
   }, [tempDataTable])
+
 
   const table = useReactTable({
     data: tempDataTable,
@@ -233,6 +288,11 @@ export function LoaSubjectTable(
     getFilteredRowModel: getFilteredRowModel(),
     onColumnVisibilityChange: setColumnVisibility,
     onRowSelectionChange: setRowSelection,
+    defaultColumn: {
+      size: 200,
+      minSize: 50,
+      maxSize: 200
+    },
     state: {
       sorting,
       columnFilters,
@@ -248,17 +308,241 @@ export function LoaSubjectTable(
       setTempDataTable(data => {
         const oldIndex = dataIds.indexOf(active.id)
         const newIndex = dataIds.indexOf(over.id)
-        return arrayMove(data, oldIndex, newIndex) //this is just a splice util
+
+        // Prevent dragging into the first row if the first item doesn't have a username
+        if (!(newIndex === 0 && !data[0].LOA_ID)) {
+
+          let dataarray = arrayMove(data, oldIndex, newIndex); // Reorder the items
+          let restatedata = dataarray.map((item, j) => {
+            item.LOA_STAGE = j + 1
+            return item
+          })
+          return restatedata
+        }
+
+        return data; // No changes if the condition is met
       })
     }
   }
 
+  const onSubmitUpdateLoaList = (
+    data: z.infer<typeof UpdateLoaSubjectSchema>
+  ) => {
+
+  }
+
+  const handleToggleInsertLoa = () => {
+    setIsOpenInsertLoa(true)
+  }
+
+  const onSubmitInsertLoa = (
+    data: z.infer<typeof InsertLoaSubjectSchema>
+  ) => {
+    /* ... add Loa id to tempDataTable ... */
+    const validatedFields = InsertLoaSubjectSchema.safeParse(data)
+
+    if (!validatedFields.success) {
+      return;
+    }
+
+    const {
+      loa_id_field,
+      full_name_field,
+      first_name_field,
+      last_name_field,
+      email_field
+    } = validatedFields.data
+
+    /* ... สร้างรายการ loa เพื่อเพิ่มใน list tempDataTable ... */
+
+    /* ... ถ้ารายการมี loa นี้อยู่แล้วให้ skip ไป ... */
+
+    const isDupLoa = tempDataTable.some((item) => item.LOA_ID == loa_id_field)
+
+    if (isDupLoa) {
+      toast({
+        variant: 'destructive',
+        title: 'เพิ่มรายการผู้อนุมัติไม่สำเร็จ !',
+        description: `มีรายการผู้อนุมัตินี้อยู่แล้ว`
+      })
+
+      return;
+    }
+
+    const addLoaid: X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser } = {
+      SUBJECT_ID: subject_id,
+      LOA_STAGE: tempDataTable.length + 1,
+      LOA_ID: loa_id_field,
+      CREATED_TIME: null,
+      UPD_USER: '',
+      UPDATED_TIME: null,
+      oracle_user: {
+        email: email_field ?? '',
+        first_name: first_name_field ?? '',
+        full_name: full_name_field ?? '',
+        last_name: last_name_field ?? ''
+      }
+    }
+
+    /* ... clear data in popup (formInsertLoa , any state) and close popup ... */
+    formInsertLoa.reset()
+    setInsertLoaFormError('')
+    setInsertLoaFormSuccess('')
+    trigger()
+    setTempDataTable((prev) => [...prev, addLoaid])
+    setIsOpenInsertLoa(false)
+
+  }
+
+  /* ... handle active loa ... */
+  /*... (option) ในกรณีนี้สามารถอัพเดทค่า tempData แล้วเช็คค่า loa จาก row index 0 ต้องไม่มีค่า loa ได้
+  เพราะมีการใช้ useEffect กับ tempData อยู่แล้ว  ... */
+  const handleActiveLoa = (isActive: boolean) => {
+    formUpdateLoa.setValue('is_line_oa', isActive)
+    /* .... set TempData ... */
+    const isLoa = tempDataTable.some((item, i) => !item.LOA_ID)
+    if (isActive) {
+      /* ... add loa ... */ {
+
+        if (isLoa) return;
+
+        /* ... สร้างรายการ loa เพื่อเพิ่มใน list tempDataTable ... */
+        const addLoa: X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser } = {
+          SUBJECT_ID: subject_id,
+          LOA_STAGE: 1,
+          LOA_ID: null,
+          CREATED_TIME: null,
+          UPD_USER: '',
+          UPDATED_TIME: null,
+          oracle_user: {
+            email: '',
+            first_name: '',
+            full_name: '',
+            last_name: ''
+          }
+        }
+
+        const newloalist = [addLoa, ...tempDataTable]
+        newloalist.map((item, i) => {
+          item.LOA_STAGE = i + 1
+          return item
+        })
+        setTempDataTable(newloalist)
+      }
+    } else {
+
+      /* ... remove loa ... */
+      if (!isLoa) return;
+
+      const newloalist = tempDataTable.filter((item) => item.LOA_ID)
+      newloalist.map((item, i) => {
+        item.LOA_STAGE = i + 1
+        return item
+      })
+      setTempDataTable(newloalist)
+    }
+  }
+
+  // Handle update Loa EDIT 
+  const handleUpdateLoaEdit = () => {
+    console.log(`is_line_oa`, formUpdateLoa.getValues('is_line_oa'))
+    console.log(`subject_loa_list_field`, formUpdateLoa.getValues('subject_loa_list_field'))
+  }
+
   // Handle reset when clicking "ยกเลิก"
-  function handleCancel() {
+  const handleCancelEdit = () => {
     // Reset to the original data
-    setTempDataTable(originalData)
+    const reState = originalData.map((item, i) => { item.LOA_STAGE = i + 1; return item })
+    setTempDataTable(reState)
     setIsDataEdit(false)
-    onClose(true, 'close', 'close', index)
+    const isLineOaStatus = data.some((loalist, i) => i == 0 && !loalist.oracle_user.full_name)
+    formUpdateLoa.setValue('is_line_oa', isLineOaStatus)
+    cancleEdit(true, 'close', 'close', index)
+  }
+
+  /* ... handle insert new loa to list ... */
+
+
+  /* ... checkinput is call api to check valid of insert status of subject_id and loa_id with handle wait for 1 sec for call request ... */
+  const checkInputLoaValid = async (insertLoaInputSearch: string, tempData: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]) => {
+
+    console.log(`waiting 1 sec`)
+    /* ... ตรวจสอบ input loa ว่ายังไม่มีการ add เข้าไปใน list ผ่านทาง client มาก่อน ... */
+    const isContainLoa = tempData.some((item) => item.LOA_ID == insertLoaInputSearch)
+
+    if (isContainLoa) {
+      setInsertLoaFormSuccess(``)
+      setInsertLoaFormError(`มีการเพิ่ม Username : ${insertLoaInputSearch} นี้ไปยังรายการหัวข้อคำขอแล้ว`)
+      formInsertLoa.setValue('full_name_field', '')
+      formInsertLoa.setValue('first_name_field', '')
+      formInsertLoa.setValue('last_name_field', '')
+      formInsertLoa.setValue('email_field', '')
+      formInsertLoa.setValue('is_valid', false)
+      trigger();
+      return;
+    }
+
+    if (!insertLoaInputSearch) {
+      setInsertLoaFormError('')
+      setInsertLoaFormSuccess('')
+      return;
+    }
+
+    const reqData: IReqcheckinsertloabyusername = {
+      loa_id: insertLoaInputSearch,
+      subject_id: subject_id
+    }
+
+    setLoadingCheckLoaValid(true)
+    const results = await checkinsertloalistbyusername(reqData)
+
+    /* ... waiting implement ... */
+
+    if (results.isError) {
+      setLoadingCheckLoaValid(false)
+      setInsertLoaFormSuccess('')
+      setInsertLoaFormError(results.responseData.message ?? 'Error call api')
+      formInsertLoa.setValue('full_name_field', '')
+      formInsertLoa.setValue('first_name_field', '')
+      formInsertLoa.setValue('last_name_field', '')
+      formInsertLoa.setValue('email_field', '')
+      formInsertLoa.setValue('is_valid', false)
+      trigger();
+    }
+
+    if (results.isError == false) {
+      /* ... success check valid insert loa id ... */
+      setLoadingCheckLoaValid(false)
+      setInsertLoaFormError('')
+      setInsertLoaFormSuccess(results.responseData.message ?? `ตรวจสอบแล้วสามารถเพิ่ม LOA ได้`)
+      formInsertLoa.setValue('full_name_field', results.responseData.data.full_name)
+      formInsertLoa.setValue('first_name_field', results.responseData.data.first_name)
+      formInsertLoa.setValue('last_name_field', results.responseData.data.last_name)
+      formInsertLoa.setValue('email_field', results.responseData.data.email)
+      formInsertLoa.setValue('is_valid', true)
+      trigger();
+    }
+
+  }
+
+  // const debounceInsertLoaInput = useCallback(
+  //   (insertLoaInputSearch: string) => checkInputLoaValid(insertLoaInputSearch), []
+  // )
+
+  const debounceInsertLoaInput = useCallback(
+    debounce((insertLoaInputSearch: string) => {
+      checkInputLoaValid(insertLoaInputSearch, tempDataTableRef.current)
+    }, 1000), []
+  )
+
+  const handleInsertLoaChange = (value: string) => {
+    // console.log(`loa to insert : ${value}`)
+    formInsertLoa.setValue('loa_id_field', value)
+    formInsertLoa.setValue('is_valid', false)
+    trigger();
+    setInsertLoaFormError('')
+    setInsertLoaFormSuccess('')
+    debounceInsertLoaInput(value)
   }
 
   const sensors = useSensors(
@@ -276,37 +560,113 @@ export function LoaSubjectTable(
     >
       <div className="w-full mt-5">
         {isEdit && (
-          <div className="flex space-x-4 py-4 mt-4">
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" className="ml-auto">
-                  Columns <ChevronDownIcon className="ml-2 h-4 w-4" />
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end">
-                {table
-                  .getAllColumns()
-                  .filter((column) => column.getCanHide())
-                  .map((column) => {
-                    return (
-                      <DropdownMenuCheckboxItem
-                        key={column.id}
-                        className="capitalize"
-                        checked={column.getIsVisible()}
-                        onCheckedChange={(value) =>
-                          column.toggleVisibility(!!value)
-                        }
-                      >
-                        {column.id}
-                      </DropdownMenuCheckboxItem>
-                    )
-                  })}
-              </DropdownMenuContent>
-            </DropdownMenu>
-            <Button>
-              Test
-            </Button>
-          </div>
+          <Form {...formUpdateLoa}>
+            <form onSubmit={formUpdateLoa.handleSubmit(onSubmitUpdateLoaList)} className="w-full space-y-6">
+              <div className="flex flex-col sm:flex-row justify-between space-x-4 py-4 mt-4">
+                <div className="space-y-4 w-full">
+                  <FormField
+                    control={formUpdateLoa.control}
+                    name="is_line_oa"
+                    render={({ field }) => (
+                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                        <div className="space-y-0.5">
+                          <FormLabel>Line OA</FormLabel>
+                          <FormDescription className={field.value ? `text-emerald-500` : `text-rose-500`}>
+                            {field.value ? 'ACTIVE' : 'INACTIVE'}
+                          </FormDescription>
+                        </div>
+                        <FormControl>
+                          <Switch
+                            checked={field.value}
+                            onCheckedChange={handleActiveLoa}
+                          />
+                        </FormControl>
+                      </FormItem>
+                    )}
+                  />
+                  {/* ปุ่มเพิ่มรายชื่อผู้อนุมัติ */}
+
+                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                    <div className="space-y-0.5">
+                      <Label>ผู้อนุมัติ</Label>
+                      <FormDescription >
+                        จำนวนผู้อนุมัติทั้งหมด {tempDataTable.length} คน
+                      </FormDescription>
+                    </div>
+                    <FormControl>
+                      <Popover open={isOpenInsertLoa} onOpenChange={setIsOpenInsertLoa}>
+                        <PopoverTrigger asChild>
+                          <Button
+                            onClick={handleToggleInsertLoa}
+                          >
+                            <PersonIcon className="w-4 h-4 mr-3" />
+                            เพื่มรายชื่อผู้อนุมัติ
+                          </Button>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-80">
+                          <Form {...formInsertLoa}>
+                            <form onSubmit={formInsertLoa.handleSubmit(onSubmitInsertLoa)}>
+                              <div className="grid gap-4">
+                                <div className="space-y-2">
+                                  <h4 className="font-medium leading-none">
+                                    กรอก Username พนักงานผู้อนุมัติ
+                                  </h4>
+                                  <p className="text-sm text-muted-foreground">
+                                    ตัวอย่าง 10654xxx
+                                  </p>
+                                </div>
+                                <FormField
+                                  control={formInsertLoa.control}
+                                  name="loa_id_field"
+                                  render={({ field }) => (
+                                    <FormItem>
+                                      <div className="grid gap-2">
+                                        <div className="grid grid-cols-3 items-center gap-4">
+                                          <FormLabel>Username</FormLabel>
+                                          <FormControl>
+                                            <Input
+                                              {...field}
+                                              onChange={(e) => {
+                                                const value = e.target.value
+                                                field.onChange(value)
+                                                handleInsertLoaChange(value)
+                                              }}
+                                              className="col-span-2 h-8"
+                                            />
+                                          </FormControl>
+                                        </div>
+                                      </div>
+                                      <FormMessage />
+                                      {/* processing loading */}
+                                      {loadingCheckLoaValid && (
+                                        <div className="flex justify-center">
+                                          <BeatLoader className="mt-2" />
+                                        </div>
+                                      )}
+                                      {/* card Form Mesasge */}
+                                      <FormError message={insertLoaFormError} />
+                                      <FormSuccess message={insertLoaFormSuccess} />
+                                    </FormItem>
+                                  )}
+                                />
+                                {/* ปุ่มเพิ่ม LOA */}
+                                <Button
+                                  type="submit"
+                                  disabled={!isValidInsertLoaSubjcet}
+                                >
+                                  เพื่มผู้อนุมัติ
+                                </Button>
+                              </div>
+                            </form>
+                          </Form>
+                        </PopoverContent>
+                      </Popover>
+                    </FormControl>
+                  </FormItem>
+                </div>
+              </div>
+            </form>
+          </Form>
         )}
         <div className="rounded-md border">
           <Table>
@@ -377,17 +737,19 @@ export function LoaSubjectTable(
             <div className="space-x-2">
               {isDataEdit && (
                 <Button
+                  type="submit"
                   variant="outline"
                   size="lg"
-                  onClick={() => { }}
+                  onClick={handleUpdateLoaEdit}
                 >
                   ยืนยัน
                 </Button>
               )}
               <Button
+                type="button"
                 variant="outline"
                 size="lg"
-                onClick={handleCancel}
+                onClick={handleCancelEdit}
               >
                 ยกเลิก
               </Button>

@@ -8,7 +8,7 @@ import { UploadIcon } from "@radix-ui/react-icons";
 interface EditGallaryOtherHeaderRequestAttachProps {
     fileDataProp: X_REQUEST_OTHER_DETAIL_ATTACH[]
     editLoading: boolean
-    onFileEditChange: (fiels: z.infer<typeof EditRequestDetailSchema.shape.files_field>) => void
+    onFileEditChange: (field: z.infer<typeof EditRequestDetailSchema.shape.files_field>) => void
 }
 
 const EditGallaryOtherHeaderRequestAttach = ({

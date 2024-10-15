@@ -104,3 +104,71 @@ export const RecreateRequestOtherSchema = z.object({
         })
     ).optional()
 })
+
+/* .... Loa .... */
+export const CreateLoaSubjectSchema = z.object({
+    subject_id_field: z.string().trim().min(1, {
+        message: `กรุณากรอกไอดีของหัวข้อคำขอ`
+    }).max(3, {
+        message: `ไอดีหัวข้อคำขอยาวเกินไป`
+    }),
+    subject_name_field: z.string().trim().min(1, {
+        message: `กรุณากรอกชื่อของหัวข้อคำขอ`
+    }).max(200, {
+        message: `ชื่อหัวข้อคำขอยาวเกินไป`
+    }),
+    subject_loa_list_field: z.array(
+        z.object({
+            subject_id: z.string().trim().min(1, {
+                message: `กรุณาระบุ subject_id ภายใต้ STAGE_LOA_LIST`
+            }).max(3, {
+                message: `ไอดีของ subject_id ยาวเกินกำหนด (3 characters)`
+            }),
+            loa_stage_field: z.number().min(1, {
+                message: `กรุณาระบุ STAGE_FLOW ภายใต้ STAGE_LOA_LIST`
+            }),
+            loa_id_field: z.string().trim().min(1, {
+                message: `กรุณาระบุ username ภายใต้ STAGE_LOA_LIST`
+            }).max(10, {
+                message: `username ของผู้ทำรายการใน STAGE_LOA_LIST ยากเกินกำหนด  (max 10 length)`
+            })
+        })
+    ).min(1, { message: 'กรุณาระบุอย่างน้อย 1 รายการใน STAGE_LOA_LIST' })
+
+})
+
+export const UpdateLoaSubjectSchema = z.object({
+    is_line_oa: z.boolean(),
+    subject_loa_list_field: z.array(
+        z.object({
+            subject_id: z.string().trim().min(1, {
+                message: `กรุณาระบุ subject_id ภายใต้ STAGE_LOA_LIST`
+            }).max(3, {
+                message: `ไอดีของ subject_id ยาวเกินกำหนด (3 characters)`
+            }),
+            loa_stage_field: z.number().min(1, {
+                message: `กรุณาระบุ STAGE_FLOW ภายใต้ STAGE_LOA_LIST`
+            }),
+            loa_id_field: z.string().trim().min(1, {
+                message: `กรุณาระบุ username ภายใต้ STAGE_LOA_LIST`
+            }).max(10, {
+                message: `username ของผู้ทำรายการใน STAGE_LOA_LIST ยากเกินกำหนด  (max 10 length)`
+            })
+        })
+    ).min(1, { message: 'กรุณาระบุอย่างน้อย 1 รายการใน STAGE_LOA_LIST' })
+
+})
+
+export const InsertLoaSubjectSchema = z.object({
+    /* ... ไม่มีการแสดง message ในหน้า client ไว้เป็นแค่ condition ในการเช็ค form เฉยๆ .... */
+    is_valid: z.boolean().refine((val) => val === true, {
+        message: 'Username invalid',
+      }),
+    loa_id_field: z.string().trim().min(1, {
+        message: `กรุณาระบุ Username LOA`
+    }),
+    full_name_field: z.string().optional(),
+    first_name_field: z.string().optional(),
+    last_name_field: z.string().optional(),
+    email_field: z.string().optional()
+})

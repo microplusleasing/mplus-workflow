@@ -2,7 +2,58 @@ import { IResFetchLoaSubjectList } from "@/interfaces/apis/loa-setting/fetchloas
 import { fetchapi_basic } from "./mssql-service";
 import { X_SUBJECT_LOA, X_SUBJECT_LOA_LIST } from "@prisma/client";
 import { IOracleUser, IOracleUsermap } from "./oracle-mapping";
+import { IReqcheckinsertloabyusername } from "@/interfaces/apis/loa-setting/checkinsertloabyusername/i-req-checkinsertloabyusername";
+import { IRescheckinsertloabyusername } from "@/interfaces/apis/loa-setting/checkinsertloabyusername/i-res-checkinsertloabyusername";
+
+export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyusername) => {
+    try {
+
+        const response = await fetch(`/api/auth/checkinsertloalistbyusername`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                loa_id: data.loa_id,
+                subject_id: data.subject_id
+            })
+        })
+
+        const responseResult = await response.json() as IRescheckinsertloabyusername
+
+        if (!response.ok) {
+            const responseData = {
+                insert_valid: false,
+                message: responseResult.message ?? `ไม่สามารถตรวจสอบได้ (API Error)`
+            } as IRescheckinsertloabyusername
+            return { responseData, isError: true }
+        }
+
+
+        const responseData = {
+            insert_valid: responseResult.insert_valid,
+            message: responseResult.message,
+            data: responseResult.data
+        }
+
+        /* ... finish ... */
+        /* ... return status of check valid ... */
+        return { responseData, isError: false }
+
+    } catch (e: any) {
+        console.error(`Error : (checkinsertloalistbyusername)`)
+        const responseData = {
+            insert_valid: false,
+            message: `Error : (checkinsertloalistbyusername)`
+        } as IRescheckinsertloabyusername
+        return { responseData, isError: true }
+    }
+}
 
 export const fetchloasubjectlist = async (req: any): Promise<{ responseData: IResFetchLoaSubjectList, isError: boolean }> => {
-    return fetchapi_basic<(X_SUBJECT_LOA & { X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] })[], IResFetchLoaSubjectList>(`/api/auth/fetchloasubjectlist`, 'POST', req);
+    return fetchapi_basic<
+        (X_SUBJECT_LOA & { X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] })[],
+        IResFetchLoaSubjectList
+    >
+        (`/api/auth/fetchloasubjectlist`, 'POST', req);
 };

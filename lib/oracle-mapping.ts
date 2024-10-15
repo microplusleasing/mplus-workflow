@@ -7,6 +7,7 @@ export interface IOracleUser {
     full_name: string
     first_name: string
     last_name: string
+    email: string
 }
 
 /**
@@ -82,6 +83,7 @@ export async function maporacleuser<T>(
                         full_name: row.FULL_NAME,
                         first_name: row.EMP_NAME,
                         last_name: row.EMP_LNAME,
+                        email: row.EMAIL
                     };
                 });
             }
@@ -198,6 +200,7 @@ export async function maporacleuserArray<T>(
                         full_name: row.FULL_NAME,
                         first_name: row.EMP_NAME,
                         last_name: row.EMP_LNAME,
+                        email: row.EMAIL
                     };
                 });
             }
