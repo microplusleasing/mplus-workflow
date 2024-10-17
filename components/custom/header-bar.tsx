@@ -121,7 +121,7 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
             className={`sticky top-0 z-50 h-[5vh] w-full flex items-center justify-between p-4 
             ${isScrolled ? "shadow-md bg-gradient-to-b from-gray-100 to-gray-200" : "bg-none"} transition-all duration-300`}
         >
-            <div className="text-2xl ml-4 p-4">
+            <div className="text-base sm:text-lg md:text-2xl ml-4 p-4">
                 {pagename}
             </div>
             <div className="flex flex-row-reverse space-x-reverse space-x-4">

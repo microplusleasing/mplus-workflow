@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { Pencil2Icon, ListBulletIcon } from "@radix-ui/react-icons";
 import { BaseDialog } from "@/components/dialog/base-dialog";
-import { BeatLoader } from "react-spinners";
+import { BarLoader, BeatLoader } from "react-spinners";
 import CreateLoaSubject from "@/components/forms/form-create-loa-subject";
 
 const LoaSettingPage = () => {
@@ -20,18 +20,19 @@ const LoaSettingPage = () => {
     const [error, setError] = useState<string | undefined>(undefined);
     const [loasubjectlist, setLoasubjectlist] = useState<(X_SUBJECT_LOA & { X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] })[]>([]);
     const [editState, setEditState] = useState<boolean[]>([]);
+    const [loading, setLoading] = useState<boolean>(false)
 
     /* ... create Loa list ... */
     const [loadingCreateLoa, setLoadingCreateLoa] = useState(false);
     const formRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
 
-
     useEffect(() => {
         fetchData();
     }, [])
 
     const fetchData = async () => {
+        setLoading(true)
         try {
             const res = await fetchloasubjectlist({});
             if (res.isError) {
@@ -57,6 +58,8 @@ const LoaSettingPage = () => {
             setSuccess(true);
         } catch (e: any) {
             // handle error
+        } finally {
+            setLoading(false)
         }
     }
 
@@ -65,19 +68,35 @@ const LoaSettingPage = () => {
             prev.map((editState, i) => (i === index ? !editState : editState)))
     }
 
-    const handleCancleEdit = async (close: boolean, status: 'close' | 'error' | 'success', message: string, index: number) => {
+    const handleCancleEdit = async (
+        close: boolean,
+        status: 'close' | 'error' | 'success',
+        resultUpdate: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] | null,
+        message: string,
+        index: number
+    ) => {
+
+        console.log(`ja er`)
         if (close) {
             setEditState((prev) =>
                 prev.map((editState, i) => (i === index ? !editState : editState)))
         }
 
         if (close) {
+            if (status === 'error') {
+                toast({
+                    title: `ผิดพลาด ❌`,
+                    description: `${message ?? `แก้ไขข้อมูลไม่สำเร็จ !`}`,
+                    duration: 4000
+                })
+            }
+
             if (status === 'success') {
                 await fetchData();
                 toast({
                     title: 'แก้ไขข้อมูลสำเร็จ ✅',
                     description: `${message ?? 'อัพเดทข้อมูลสำเร็จ'}`,
-                    duration: 5000
+                    duration: 4000
                 })
             }
         }
@@ -99,18 +118,30 @@ const LoaSettingPage = () => {
             />
             <div className="mt-5" />
 
-            {/* ปุ่มเพื่มรายการคำขอ */}
-            <div className="flex flex-col space-x-4 mt-4 mb-4">
-                <Button
-                    size="lg"
-                    onClick={() => {
-                        setLoadingCreateLoa(true)
-                    }}
-                >
-                    <ListBulletIcon className="h-4 w-4 mr-3" />
-                    เพื่มรายการคำขอ
-                </Button>
-            </div>
+            {/* loading */}
+            {loading && (
+                <>
+                    <div className="flex flex-col items-center justify-center w-full">
+                        <p className="mb-5">loading...</p>
+                        <BarLoader width={'50%'} />
+                    </div>
+                </>
+            )}
+
+            {/* ปุ่มเพิ่มรายการคำขอ */}
+            {success && (
+                <div className="flex flex-col space-x-4 mt-4 mb-4">
+                    <Button
+                        size="lg"
+                        onClick={() => {
+                            setLoadingCreateLoa(true)
+                        }}
+                    >
+                        <ListBulletIcon className="h-4 w-4 mr-3" />
+                        เพิ่มรายการคำขอ
+                    </Button>
+                </div>
+            )}
 
 
             {success && loasubjectlist.map((item, i) => (
@@ -140,7 +171,7 @@ const LoaSettingPage = () => {
                             subject_id={item.SUBJECT_ID}
                             index={i}
                             isEdit={editState[i]}
-                            cancleEdit={handleCancleEdit}
+                            closeEdit={handleCancleEdit}
                         />
                     </div>
                 </div>
@@ -158,15 +189,6 @@ const LoaSettingPage = () => {
                 footer={(
                     <>
                         <div className="flex flex-col w-full">
-                            {/* loading */}
-                            {loadingCreateLoa && (
-                                <div className="flex flex-col justify-center items-center space-y-3 mb-5">
-                                    <p>
-                                        กรุณารอซักครู่ ...
-                                    </p>
-                                    <BeatLoader />
-                                </div>
-                            )}
                             <Button
                                 className="w-full"
                                 onClick={handleCreateLoaButtonClick}
@@ -178,7 +200,7 @@ const LoaSettingPage = () => {
                     </>
                 )}
             >
-                    <CreateLoaSubject/>
+                <CreateLoaSubject />
             </BaseDialog>
         </div>
     );

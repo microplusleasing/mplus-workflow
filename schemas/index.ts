@@ -125,20 +125,30 @@ export const CreateLoaSubjectSchema = z.object({
                 message: `ไอดีของ subject_id ยาวเกินกำหนด (3 characters)`
             }),
             loa_stage_field: z.number().min(1, {
-                message: `กรุณาระบุ STAGE_FLOW ภายใต้ STAGE_LOA_LIST`
+                message: `กรุณาระบุ STAGE_LOA ภายใต้ STAGE_LOA_LIST`
             }),
-            loa_id_field: z.string().trim().min(1, {
-                message: `กรุณาระบุ username ภายใต้ STAGE_LOA_LIST`
-            }).max(10, {
+            loa_id_field: z.string().trim().max(10, {
                 message: `username ของผู้ทำรายการใน STAGE_LOA_LIST ยากเกินกำหนด  (max 10 length)`
             })
         })
-    ).min(1, { message: 'กรุณาระบุอย่างน้อย 1 รายการใน STAGE_LOA_LIST' })
+    ).min(1, { message: 'ต้องการผู้อนุมัติขั้นต่ำ 1 คน' })
+        .refine((list) => {
+            // Count how many items have loa_id_field as empty string
+            const emptyLoaIdCount = list.filter(item => item.loa_id_field === '').length;
+            // Ensure only one item can have empty loa_id_field
+            return emptyLoaIdCount <= 1;
+        }, {
+            message: 'ไม่สามารถมีรายการที่ loa_id_field เป็นค่าว่างมากกว่า 1 รายการ',
+            path: ['subject_loa_list_field'], // Optional, to target the specific field for error reporting
+        })
 
 })
 
 export const UpdateLoaSubjectSchema = z.object({
     is_line_oa: z.boolean(),
+    subject_id_field: z.string().trim().min(1, {
+        message: `กรูณาระบุ SUBJECT_ID`
+    }),
     subject_loa_list_field: z.array(
         z.object({
             subject_id: z.string().trim().min(1, {
@@ -147,15 +157,22 @@ export const UpdateLoaSubjectSchema = z.object({
                 message: `ไอดีของ subject_id ยาวเกินกำหนด (3 characters)`
             }),
             loa_stage_field: z.number().min(1, {
-                message: `กรุณาระบุ STAGE_FLOW ภายใต้ STAGE_LOA_LIST`
+                message: `กรุณาระบุ STAGE_LOA ภายใต้ STAGE_LOA_LIST`
             }),
-            loa_id_field: z.string().trim().min(1, {
-                message: `กรุณาระบุ username ภายใต้ STAGE_LOA_LIST`
-            }).max(10, {
-                message: `username ของผู้ทำรายการใน STAGE_LOA_LIST ยากเกินกำหนด  (max 10 length)`
-            })
+            loa_id_field: z.string().trim().max(10, {
+                message: `username ของผู้ทำรายการใน STAGE_LOA_LIST ยาวเกินกำหนด  (max 10 length)`,
+            }),
         })
-    ).min(1, { message: 'กรุณาระบุอย่างน้อย 1 รายการใน STAGE_LOA_LIST' })
+    ).min(1, { message: 'ต้องการผู้อนุมัติขั้นต่ำ 1 คน' })
+        .refine((list) => {
+            // Count how many items have loa_id_field as empty string
+            const emptyLoaIdCount = list.filter(item => item.loa_id_field === '').length;
+            // Ensure only one item can have empty loa_id_field
+            return emptyLoaIdCount <= 1;
+        }, {
+            message: 'ไม่สามารถมีรายการที่ loa_id_field เป็นค่าว่างมากกว่า 1 รายการ',
+            path: ['subject_loa_list_field'], // Optional, to target the specific field for error reporting
+        })
 
 })
 
@@ -163,7 +180,7 @@ export const InsertLoaSubjectSchema = z.object({
     /* ... ไม่มีการแสดง message ในหน้า client ไว้เป็นแค่ condition ในการเช็ค form เฉยๆ .... */
     is_valid: z.boolean().refine((val) => val === true, {
         message: 'Username invalid',
-      }),
+    }),
     loa_id_field: z.string().trim().min(1, {
         message: `กรุณาระบุ Username LOA`
     }),

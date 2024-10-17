@@ -1,4 +1,9 @@
 import { IResponseBasic } from "@/interfaces/apis/i-response-basic";
+interface BaseFetchResponse<T> {
+    data: T;
+    isError: boolean;
+    message: string;
+}
 
 /* ... for now handle with only 'POST' and 'GET' method (you can addmore method type if you need)... */
 export async function fetchapi<FetchResponseType, ApiResponseType extends { status: number; message: string; data: FetchResponseType }>(
@@ -101,3 +106,38 @@ export async function fetchapi_basic<
         return { responseData, isError: true };
     }
 }
+
+export const commonFetch = async <T extends {message: string}>(url: string, method: 'POST' | 'GET', body?: any): Promise<BaseFetchResponse<T>> => {
+    try {
+        const response = await fetch(url, {
+            method,
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: body ? JSON.stringify(body) : undefined,
+        });
+
+        const responseData = await response.json() as T;
+
+        if (!response.ok) {
+            return {
+                data: responseData,
+                isError: true,
+                message: responseData?.message || 'API Error',
+            };
+        }
+
+        return {
+            data: responseData,
+            isError: false,
+            message: 'Success',
+        };
+    } catch (error: any) {
+        console.error(`Error in baseFetch:`, error);
+        return {
+            data: {} as T,
+            isError: true,
+            message: error.message || 'Fetch error',
+        };
+    }
+};

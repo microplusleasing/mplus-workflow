@@ -1,9 +1,12 @@
+import * as z from "zod"
 import { IResFetchLoaSubjectList } from "@/interfaces/apis/loa-setting/fetchloasubjectlist/i-res-fetchloasubjectlist";
 import { fetchapi_basic } from "./mssql-service";
 import { X_SUBJECT_LOA, X_SUBJECT_LOA_LIST } from "@prisma/client";
 import { IOracleUser, IOracleUsermap } from "./oracle-mapping";
 import { IReqcheckinsertloabyusername } from "@/interfaces/apis/loa-setting/checkinsertloabyusername/i-req-checkinsertloabyusername";
 import { IRescheckinsertloabyusername } from "@/interfaces/apis/loa-setting/checkinsertloabyusername/i-res-checkinsertloabyusername";
+import { UpdateLoaSubjectSchema } from "@/schemas";
+import { IResUpdateloalist } from "@/interfaces/apis/loa-setting/updateloalist/i-res-updateloalist";
 
 export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyusername) => {
     try {
@@ -49,6 +52,50 @@ export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyuse
         return { responseData, isError: true }
     }
 }
+
+
+export const updateloalist = async (values: z.infer<typeof UpdateLoaSubjectSchema>) => {
+    try {
+        const response = await fetch(`/api/auth/updateloalist`, {
+            method: `POST`,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(values) // Ensure the `values` object matches the schema
+        });
+
+        const responseResult = await response.json() as IResUpdateloalist;
+
+        if (!response.ok) {
+            return {
+                responseData: {
+                    update_status: false,
+                    message: responseResult.message ?? `API Error`
+                },
+                isError: true
+            };
+        }
+
+        return {
+            responseData: {
+                update_status: responseResult.update_status,
+                message: responseResult.message,
+                data: responseResult.data
+            },
+            isError: false
+        };
+
+    } catch (e: any) {
+        return {
+            responseData: {
+                update_status: false,
+                message: `Error: ${e.message}`
+            },
+            isError: true
+        };
+    }
+};
+
 
 export const fetchloasubjectlist = async (req: any): Promise<{ responseData: IResFetchLoaSubjectList, isError: boolean }> => {
     return fetchapi_basic<
