@@ -4,9 +4,6 @@ import { CSSProperties, useCallback, useRef } from "react"
 import * as React from "react"
 import * as z from "zod"
 import {
-  CaretSortIcon,
-  ChevronDownIcon,
-  DotsHorizontalIcon,
   MoveIcon,
   PersonIcon,
   TrashIcon
@@ -26,16 +23,6 @@ import {
 } from "@tanstack/react-table"
 
 import { Button } from "@/components/ui/button"
-import { Checkbox } from "@/components/ui/checkbox"
-import {
-  DropdownMenu,
-  DropdownMenuCheckboxItem,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
 import { Input } from "@/components/ui/input"
 import {
   Table,
@@ -630,10 +617,6 @@ export function LoaSubjectTable(
 
   }
 
-  // const debounceInsertLoaInput = useCallback(
-  //   (insertLoaInputSearch: string) => checkInputLoaValid(insertLoaInputSearch), []
-  // )
-
   const debounceInsertLoaInput = useCallback(
     debounce((insertLoaInputSearch: string) => {
       checkInputLoaValid(insertLoaInputSearch, tempDataTableRef.current, (tempRemoveLoaRef ? tempRemoveLoaRef.current : null))
@@ -712,7 +695,10 @@ export function LoaSubjectTable(
     >
       <div className="w-full mt-5">
         <Form {...formUpdateLoa}>
-          <form onSubmit={formUpdateLoa.handleSubmit(onSubmitUpdateLoaList)} className="w-full space-y-6">
+          <form
+            className="w-full space-y-6"
+            onSubmit={formUpdateLoa.handleSubmit(onSubmitUpdateLoaList)}
+          >
             {isEdit && (
               <div className="flex flex-col sm:flex-row justify-between space-x-4 py-4 mt-4">
                 <div className="space-y-4 w-full">
@@ -777,11 +763,13 @@ export function LoaSubjectTable(
                         </PopoverTrigger>
                         <PopoverContent className="w-80">
                           <Form {...formInsertLoa}>
-                            <form onSubmit={(e) => {
-                              e.preventDefault();   // Prevent default submission
-                              e.stopPropagation();  // Stop the event from bubbling up
-                              formInsertLoa.handleSubmit(onSubmitInsertLoa)(e); // Continue with form submission
-                            }}>
+                            <form
+                              onSubmit={(e) => {
+                                e.preventDefault();   // Prevent default submission
+                                e.stopPropagation();  // Stop the event from bubbling up
+                                formInsertLoa.handleSubmit(onSubmitInsertLoa)(e); // Continue with form submission
+                              }}
+                            >
                               <div className="grid gap-4">
                                 <div className="space-y-2">
                                   <h4 className="font-medium leading-none">
@@ -849,6 +837,7 @@ export function LoaSubjectTable(
                 </div>
               </div>
             )}
+            {/* Table */}
             <div className="rounded-md border">
               <Table>
                 <TableHeader>
@@ -913,6 +902,7 @@ export function LoaSubjectTable(
               </Table>
               {/* <pre>{JSON.stringify(tempDataTable, null, 2)}</pre> */}
             </div>
+            {/* Form Message */}
             <div className="flex justify-end">
               <FormMessage>
                 {UpdateLoaSubjectError.subject_loa_list_field?.message}

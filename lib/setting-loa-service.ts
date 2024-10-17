@@ -5,8 +5,11 @@ import { X_SUBJECT_LOA, X_SUBJECT_LOA_LIST } from "@prisma/client";
 import { IOracleUser, IOracleUsermap } from "./oracle-mapping";
 import { IReqcheckinsertloabyusername } from "@/interfaces/apis/loa-setting/checkinsertloabyusername/i-req-checkinsertloabyusername";
 import { IRescheckinsertloabyusername } from "@/interfaces/apis/loa-setting/checkinsertloabyusername/i-res-checkinsertloabyusername";
-import { UpdateLoaSubjectSchema } from "@/schemas";
+import { CreateLoaSubjectSchema, UpdateLoaSubjectSchema } from "@/schemas";
 import { IResUpdateloalist } from "@/interfaces/apis/loa-setting/updateloalist/i-res-updateloalist";
+import { IReqmaporacleuserbyusername } from "@/interfaces/apis/loa-setting/maporacleuserbyusername/i-req-maporacleuserbyusername";
+import { IResmaporacleuserbyusername } from "@/interfaces/apis/loa-setting/maporacleuserbyusername/i-res-maporacleuserbyusername";
+import { IReqcreatesubjectloalist } from "@/interfaces/apis/loa-setting/createsubjectloalist/i-res-createsubjectloalist";
 
 export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyusername) => {
     try {
@@ -53,6 +56,49 @@ export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyuse
     }
 }
 
+export const maporacleuserbyusername = async (data: IReqmaporacleuserbyusername) => {
+    try {
+
+        const response = await fetch(`/api/auth/maporacleuserbyusername`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+                loa_id: data.loa_id
+            })
+        })
+
+        const responseResult = await response.json() as IResmaporacleuserbyusername
+
+        if (!response.ok) {
+            const responseData = {
+                insert_valid: false,
+                message: responseResult.message ?? `ไม่สามารถตรวจสอบได้ (API Error)`
+            } as IResmaporacleuserbyusername
+            return { responseData, isError: true }
+        }
+
+
+        const responseData = {
+            insert_valid: responseResult.insert_valid,
+            message: responseResult.message,
+            data: responseResult.data
+        }
+
+        /* ... finish ... */
+        /* ... return status of check valid ... */
+        return { responseData, isError: false }
+
+    } catch (e: any) {
+        console.error(`Error : (maporacleuserbyusername)`)
+        const responseData = {
+            insert_valid: false,
+            message: `Error : (maporacleuserbyusername)`
+        } as IResmaporacleuserbyusername
+        return { responseData, isError: true }
+    }
+}
 
 export const updateloalist = async (values: z.infer<typeof UpdateLoaSubjectSchema>) => {
     try {
@@ -89,13 +135,55 @@ export const updateloalist = async (values: z.infer<typeof UpdateLoaSubjectSchem
         return {
             responseData: {
                 update_status: false,
-                message: `Error: ${e.message}`
+                message: `Error (updateloalist) : ${e.message}`
             },
             isError: true
         };
     }
 };
 
+export const createsubjectloalist = async (values: z.infer<typeof CreateLoaSubjectSchema>) => {
+    try {
+        const response = await fetch(`/api/auth/createsubjectloalist`, {
+            method: `POST`,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(values) // Ensure the `values` object matches the schema
+        });
+
+        const responseResult = await response.json() as IReqcreatesubjectloalist;
+
+        if (!response.ok) {
+            return {
+                responseData: {
+                    update_status: false,
+                    message: responseResult.message ?? `API Error`,
+                    status: response.status
+                },
+                isError: true
+            };
+        }
+
+        return {
+            responseData: {
+                create_status: responseResult.create_status,
+                message: responseResult.message,
+                status: response.status
+            },
+            isError: false
+        };
+
+    } catch (e: any) {
+        return {
+            responseData: {
+                update_status: false,
+                message: `Error (createsubjectloalist) : ${e.message}`
+            },
+            isError: true
+        };
+    }
+};
 
 export const fetchloasubjectlist = async (req: any): Promise<{ responseData: IResFetchLoaSubjectList, isError: boolean }> => {
     return fetchapi_basic<

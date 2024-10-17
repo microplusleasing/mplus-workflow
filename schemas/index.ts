@@ -107,11 +107,7 @@ export const RecreateRequestOtherSchema = z.object({
 
 /* .... Loa .... */
 export const CreateLoaSubjectSchema = z.object({
-    subject_id_field: z.string().trim().min(1, {
-        message: `กรุณากรอกไอดีของหัวข้อคำขอ`
-    }).max(3, {
-        message: `ไอดีหัวข้อคำขอยาวเกินไป`
-    }),
+    is_line_oa_field: z.boolean(),
     subject_name_field: z.string().trim().min(1, {
         message: `กรุณากรอกชื่อของหัวข้อคำขอ`
     }).max(200, {
@@ -119,11 +115,6 @@ export const CreateLoaSubjectSchema = z.object({
     }),
     subject_loa_list_field: z.array(
         z.object({
-            subject_id: z.string().trim().min(1, {
-                message: `กรุณาระบุ subject_id ภายใต้ STAGE_LOA_LIST`
-            }).max(3, {
-                message: `ไอดีของ subject_id ยาวเกินกำหนด (3 characters)`
-            }),
             loa_stage_field: z.number().min(1, {
                 message: `กรุณาระบุ STAGE_LOA ภายใต้ STAGE_LOA_LIST`
             }),

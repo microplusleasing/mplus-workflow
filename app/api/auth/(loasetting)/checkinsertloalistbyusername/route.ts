@@ -1,5 +1,3 @@
-import { X_SUBJECT_LOA_LIST } from '@prisma/client';
-import { X_SUBJECT_LOA } from '@prisma/client';
 import { NextResponse } from "next/server"
 import { getSession } from "@/lib/session"
 import { sqldb } from "@/lib/sqldb"

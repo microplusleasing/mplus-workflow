@@ -12,6 +12,7 @@ import { Pencil2Icon, ListBulletIcon } from "@radix-ui/react-icons";
 import { BaseDialog } from "@/components/dialog/base-dialog";
 import { BarLoader, BeatLoader } from "react-spinners";
 import CreateLoaSubject from "@/components/forms/form-create-loa-subject";
+import CreateLoaSubjectForm from "@/components/forms/form-create-loa-subject";
 
 const LoaSettingPage = () => {
 
@@ -24,10 +25,16 @@ const LoaSettingPage = () => {
 
     /* ... create Loa list ... */
     const [loadingCreateLoa, setLoadingCreateLoa] = useState(false);
+    const [openDialogCreateSubjectLoa, setOpenDialogCreateSubjectLoa] = useState(false);
     const formRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
 
     useEffect(() => {
+        setLoading(true);
+        if (formRef.current) {
+            setIsFormValid(formRef.current.isValid);
+        }
+
         fetchData();
     }, [])
 
@@ -110,6 +117,26 @@ const LoaSettingPage = () => {
     }
 
 
+    /* ... create subject loa list ... */
+    const handleFormValidityChange = (isValid: boolean) => {
+        setIsFormValid(isValid);
+    };
+
+    const handleFormCreateSubjectLoaSuccess = (success: boolean, successMessage: string) => {
+        setOpenDialogCreateSubjectLoa(false)
+        toast({
+            title: 'สร้างรายการหัวข้อคำขอสำเร็จ ! ✅',
+            description: successMessage,
+            duration: 7000
+        });
+
+        fetchData();
+    }
+
+    const handleLoadingCreateSubjectLoaList = (loading: boolean) => {
+        setLoadingCreateLoa(loading)
+    }
+
     return (
         <div className="flex flex-col items-center justify-center w-full">
             <HeaderBar
@@ -134,7 +161,7 @@ const LoaSettingPage = () => {
                     <Button
                         size="lg"
                         onClick={() => {
-                            setLoadingCreateLoa(true)
+                            setOpenDialogCreateSubjectLoa(true)
                         }}
                     >
                         <ListBulletIcon className="h-4 w-4 mr-3" />
@@ -181,26 +208,40 @@ const LoaSettingPage = () => {
             <BaseDialog
                 iswide={true}
                 disableClickOutside={true}
-                disableCloseButton={false}
-                isOpen={loadingCreateLoa}
-                setIsOpen={setLoadingCreateLoa}
+                disableCloseButton={loadingCreateLoa}
+                isOpen={openDialogCreateSubjectLoa}
+                setIsOpen={setOpenDialogCreateSubjectLoa}
                 dialogTitle="สร้างหัวข้อคำขอ"
                 dialogDescription=""
                 footer={(
                     <>
                         <div className="flex flex-col w-full">
+                            {/* loading */}
+                            {loadingCreateLoa && (
+                                <div className="flex flex-col justify-center items-center space-y-3 mb-5">
+                                    <p>
+                                        กรุณารอซักครู่ ...
+                                    </p>
+                                    <BeatLoader />
+                                </div>
+                            )}
                             <Button
                                 className="w-full"
                                 onClick={handleCreateLoaButtonClick}
                                 disabled={!isFormValid || loadingCreateLoa}
                             >
-                                สร้างคำขอ
+                                สร้างรายการคำขอ
                             </Button>
                         </div>
                     </>
                 )}
             >
-                <CreateLoaSubject />
+                <CreateLoaSubjectForm
+                    ref={formRef}
+                    onFormvalidityChange={handleFormValidityChange}
+                    onFormCreateSuccess={handleFormCreateSubjectLoaSuccess}
+                    onLoading={handleLoadingCreateSubjectLoaList}
+                />
             </BaseDialog>
         </div>
     );
