@@ -18,6 +18,7 @@ import { EditRequestDetailSchema } from "@/schemas";
 import { BaseDialog } from "@/components/dialog/base-dialog";
 import RecreateRequestOther from "@/components/forms/form-recreate-request-other";
 import { ChatBubbleIcon, ResetIcon } from "@radix-ui/react-icons";
+import { AuthDialog } from "@/components/dialog/auth-dialog";
 
 interface CommentHistoryProps {
     data: (X_REQUEST_OTHER_HEADER & {
@@ -34,6 +35,9 @@ const CommentHistory = ({
     index,
     onAllowSendRequest
 }: CommentHistoryProps) => {
+
+    /* Auth Dialog */
+    const [openAuthDialog, setOpenAuthDialog] = useState(false);
 
     /* Timeline data */
     const { toast } = useToast()
@@ -98,6 +102,10 @@ const CommentHistory = ({
     const fetchData = async () => {
         setLoading(true)
         const response = await fetchdetailcommenthistorybyid(data.DOC_ID)
+
+        if (response.responseData.status === 403) {
+            setOpenAuthDialog(true)
+        }
 
         if (response.isError) {
             setCommentData({} as IResFetchdetailcommenthistorybyid)
@@ -370,6 +378,8 @@ const CommentHistory = ({
                     <BeatLoader />
                 </div>
             </BaseDialog>
+            {/* Auth Dialog */}
+            <AuthDialog isOpen={openAuthDialog}/>
         </div>
 
     )

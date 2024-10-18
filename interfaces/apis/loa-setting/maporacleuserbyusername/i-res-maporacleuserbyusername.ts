@@ -1,4 +1,5 @@
 export interface IResmaporacleuserbyusername {
+    status: number;
     insert_valid: boolean;
     message: string;
     data: {

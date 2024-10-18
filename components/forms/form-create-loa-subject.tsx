@@ -195,6 +195,10 @@ const CreateLoaSubjectForm = forwardRef((props: CreateLoaSubjectProps, ref) => {
         // ไม่ต้องเรียก api เช็ค จาก loaList และ removeloaList แทน
         const results = await maporacleuserbyusername(reqData)
 
+        if (results.responseData.status === 403) {
+            setOpenAuthDialog(true)
+        }
+
         /* ... waiting implement ... */
 
         if (results.isError) {
@@ -765,7 +769,7 @@ const CreateLoaSubjectForm = forwardRef((props: CreateLoaSubjectProps, ref) => {
                                     formInsertLoa.handleSubmit(onSubmitInsertLoa)(e); // Continue with form submission
                                 }}
                             >
-                                <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                                <div className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm mt-4">
                                     <div className="space-y-0.5">
                                         <div className="grid gap-4">
                                             <div className="space-y-2">
@@ -835,7 +839,7 @@ const CreateLoaSubjectForm = forwardRef((props: CreateLoaSubjectProps, ref) => {
                         </Form>
                     </FormProvider>
                     {/* Table */}
-                    <div className="rounded-md border">
+                    <div className="rounded-md border mt-4">
                         <Table>
                             <TableHeader>
                                 {table.getHeaderGroups().map((headerGroup) => (

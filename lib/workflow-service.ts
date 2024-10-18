@@ -234,10 +234,6 @@ export const fetchattachfileotherrequestheader = async (request: { detail_id: st
     return fetchapi<X_REQUEST_OTHER_DETAIL_ATTACH[], IResFetchattachfileotherrequestheader>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
 }
 
-export const fetchattachfileotherrequestheader_fix = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheaderfix, isError: boolean }> => {
-    return fetchapi<{ base64: string, filename: string, filetype: string }[], IResFetchattachfileotherrequestheaderfix>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
-}
-
 export const sendapproverequestheader = async (data: IReqSendApproveRequestHeader): Promise<{ responseData: IResSendApproveRequestHeader, isError: boolean }> => {
     return fetchapi<{ status: number; message: string; data: any[]; }, IResSendApproveRequestHeader>(`/api/auth/sendapproverequestheader`, 'POST', data);
 }
@@ -245,3 +241,7 @@ export const sendapproverequestheader = async (data: IReqSendApproveRequestHeade
 export const sendreworkrequestheaderlist = async (data: IReqSendReworkRequestHeader): Promise<{ responseData: IResSendReworkRequestHeader, isError: boolean }> => {
     return fetchapi<{ status: number; message: string; data: any[]; }, IResSendReworkRequestHeader>(`/api/auth/sendreworkrequestheaderlist`, 'POST', data);
 }
+
+// export const fetchattachfileotherrequestheader_fix = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheaderfix, isError: boolean }> => {
+//     return fetchapi<{ base64: string, filename: string, filetype: string }[], IResFetchattachfileotherrequestheaderfix>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
+// }

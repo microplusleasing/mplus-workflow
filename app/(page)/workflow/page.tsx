@@ -26,10 +26,13 @@ import HistoryRequestHeader from "@/components/custom/request-other-header/histo
 import OwnedRequestHeaderList from "@/components/custom/request-other-header/owned-request-other-header/owned-request-header-list";
 import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/workflow/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
 import ApproveRequestHeaderList from "@/components/custom/request-other-header/approve-reqeuest-other-header/approve-request-header-list";
+import { AuthDialog } from "@/components/dialog/auth-dialog";
 
 const WorkflowPage = () => {
-    const { toast } = useToast();
+    /* ... auth Dialog ... */
+    const [openAuthDialog, setOpenAuthDialog] = useState(false);
 
+    const { toast } = useToast();
     /* ... for x_REQUEST_OTHER_HEADER ... */
     const [ownedHeaderList, setOwnedHeaderList] = useState<IResFetchownedrequestheaderlist>({
         status: 0,
@@ -78,6 +81,10 @@ const WorkflowPage = () => {
             next: (response) => {
 
                 const [owned, approve] = response;
+
+                if (owned.responseData.status === 403 || approve.responseData.status === 403) {
+                    setOpenAuthDialog(true)
+                }
 
                 if (owned.isError) {
                     setOwnedHeaderList({} as IResFetchownedrequestheaderlist)
@@ -130,6 +137,10 @@ const WorkflowPage = () => {
         if (doc_id) {
             const response = await sendrequestheader({ doc_id: doc_id })
 
+            if (response.responseData.status === 403) {
+                setOpenAuthDialog(true)
+            }
+
             if (response.isError) {
                 setLoadingDialog(false);
                 toast({
@@ -148,7 +159,7 @@ const WorkflowPage = () => {
             })
 
             fetchData()
-            
+
         } else {
             setLoadingDialog(false);
             toast({
@@ -170,6 +181,10 @@ const WorkflowPage = () => {
         if (doc_id) {
             const response = await sendapproverequestheader({ doc_id: doc_id })
 
+            if (response.responseData.status === 403) {
+                setOpenAuthDialog(true)
+            }
+
             if (response.isError) {
                 setLoadingDialog(false);
                 toast({
@@ -181,7 +196,7 @@ const WorkflowPage = () => {
             }
 
             await fetchData()
-            
+
             setLoadingDialog(false);
             toast({
                 title: 'อนุมัติคำขอสำเร็จ ✅',
@@ -204,6 +219,10 @@ const WorkflowPage = () => {
         if (doc_id) {
             const response = await sendreworkrequestheaderlist({ doc_id: doc_id })
 
+            if (response.responseData.status === 403) {
+                setOpenAuthDialog(true)
+            }
+
             if (response.isError) {
                 setLoadingDialog(false);
                 toast({
@@ -215,7 +234,7 @@ const WorkflowPage = () => {
             }
 
             await fetchData()
-            
+
             setLoadingDialog(false);
             toast({
                 title: 'Rework คำขอสำเร็จ ✅',
@@ -233,141 +252,145 @@ const WorkflowPage = () => {
     }
 
     return (
-        <div>
-            <HeaderBar
-                pagename="รายการคำขอทั่วไป"
-                isHomePage={false}
-            />
-            {!loading && (
-                <div className="flex items-start justify-start flex-row-reverse space-x-reverse space-x-4 mr-4 mt-4">
-                    <Button
-                        type="button"
-                        className="bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white"
-                        variant={"outline"}
-                        disabled={loading}
-                        onClick={() => {
-                            setOpenDialogHistoryRequestHeader(true)
-                        }}
-                    >
-                        <FileTextIcon className="mr-2 h-4 w-4" />
-                        ประวัติรายการคำขอ
-                    </Button>
-                    <Button
-                        type="button"
-                        className="bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white"
-                        variant={"outline"}
-                        disabled={loading}
-                        onClick={() => {
-                            setOpenDialogCreateHeader(true);
-                        }}>
-                        <Pencil2Icon className="mr-2 h-4 w-4" />
-                        สร้างคำขอ
-                    </Button>
-                </div>
-            )}
-            {/* Owned HeaderList & Approve HeaderList*/}
-            <div className="mt-7">
-                {/* Add Tab material */}
-                {!loading ? (
-                    <Tabs defaultValue="owned" className="w-full">
-                        <TabsList className="grid w-[400px] grid-cols-2 mx-auto">
-                            <TabsTrigger value="owned">รายการคำขอ</TabsTrigger>
-                            <TabsTrigger value="approve">รายการคำขอรออนุมัติ</TabsTrigger>
-                        </TabsList>
-                        <TabsContent value="owned">
-                            {/* รายการคำขอของคุณ */}
-                            <OwnedRequestHeaderList
-                                ownedHeaderList={ownedHeaderList}
-                                loading={loading}
-                                onConfirmRequestHeader={handleApiConfirmReqeustHader}
-                                onCancleRequestHeader={handleApiCancleReqeustHader}
-                            />
-                        </TabsContent>
-                        <TabsContent value="approve">
-                            {/* รายการคำขอรออนุมัติ */}
-                            <ApproveRequestHeaderList
-                                approveHeaderList={approvedHeaderList}
-                                loading={loading}
-                                onConfirmApproveRequestHeader={handleApiConfirmApproveReqeustHader}
-                                onConfirmReworkRequestHeader={handleApiConfirmReworkReqeustHader}
-                            />
-                        </TabsContent>
-                    </Tabs>
-                ) : (
-                    <>
-                        <div className="flex flex-col items-center justify-center w-full">
-                            <p className="mb-5">loading...</p>
-                            <BarLoader width={'50%'} />
-                        </div>
-                    </>
-                )}
-
-            </div>
-
-            {/* Dialog */}
-            {/* Create Request Header */}
-            <BaseDialog
-                iswide={true}
-                disableClickOutside={true}
-                disableCloseButton={loadingCreateHader}
-                isOpen={openDialogCreateHeader}
-                setIsOpen={setOpenDialogCreateHeader}
-                dialogTitle="สร้างคำขอ"
-                dialogDescription=""
-                footer={(
-                    <>
-                        <div className="flex flex-col w-full">
-                            {/* loading */}
-                            {loadingCreateHader && (
-                                <div className="flex flex-col justify-center items-center space-y-3 mb-5">
-                                    <p>
-                                        กรุณารอซักครู่ ...
-                                    </p>
-                                    <BeatLoader />
-                                </div>
-                            )}
-                            <Button
-                                className="w-full"
-                                onClick={handleButtonClick}
-                                disabled={!isFormValid || loadingCreateHader}
-                            >
-                                สร้างคำขอ
-                            </Button>
-                        </div>
-                    </>
-                )}
-            >
-                <RequestHeaderForm
-                    ref={formRef} subject={[]}
-                    onFormvalidityChange={handleFormValidityChange}
-                    onFormCreateSuccess={handleFormCreateSuccess}
-                    onLoading={handleLoadingCreateHeader}
+        <>
+            <div>
+                <HeaderBar
+                    pagename="รายการคำขอทั่วไป"
+                    isHomePage={false}
                 />
-            </BaseDialog>
-            {/* history request header */}
-            <BaseDialog
-                iswide={true}
-                isOpen={openDialogHistoryRequestHeader}
-                disableCloseButton={true}
-                setIsOpen={setOpenDialogHistoryRequestHeader}
-                dialogTitle="ประวัติรายการคำขอ"
-                dialogDescription="">
-                <HistoryRequestHeader pagesize={10} />
-            </BaseDialog>
-            {/* Loading Dialog */}
-            <BaseDialog
-                disableClickOutside={true}
-                disableCloseButton={true}
-                dialogTitle="กรุณารอสักครู่"
-                dialogDescription=""
-                isOpen={loadingDialog}
-                setIsOpen={() => false}
-            >
-                <div className="flex items-center justify-center h-[120px]">
-                    <BeatLoader />
+                {!loading && (
+                    <div className="flex items-start justify-start flex-row-reverse space-x-reverse space-x-4 mr-4 mt-4">
+                        <Button
+                            type="button"
+                            className="bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white"
+                            variant={"outline"}
+                            disabled={loading}
+                            onClick={() => {
+                                setOpenDialogHistoryRequestHeader(true)
+                            }}
+                        >
+                            <FileTextIcon className="mr-2 h-4 w-4" />
+                            ประวัติรายการคำขอ
+                        </Button>
+                        <Button
+                            type="button"
+                            className="bg-emerald-600 text-white hover:bg-emerald-500 hover:text-white"
+                            variant={"outline"}
+                            disabled={loading}
+                            onClick={() => {
+                                setOpenDialogCreateHeader(true);
+                            }}>
+                            <Pencil2Icon className="mr-2 h-4 w-4" />
+                            สร้างคำขอ
+                        </Button>
+                    </div>
+                )}
+                {/* Owned HeaderList & Approve HeaderList*/}
+                <div className="mt-7">
+                    {/* Add Tab material */}
+                    {!loading ? (
+                        <Tabs defaultValue="owned" className="w-full">
+                            <TabsList className="grid w-[400px] grid-cols-2 mx-auto">
+                                <TabsTrigger value="owned">รายการคำขอ</TabsTrigger>
+                                <TabsTrigger value="approve">รายการคำขอรออนุมัติ</TabsTrigger>
+                            </TabsList>
+                            <TabsContent value="owned">
+                                {/* รายการคำขอของคุณ */}
+                                <OwnedRequestHeaderList
+                                    ownedHeaderList={ownedHeaderList}
+                                    loading={loading}
+                                    onConfirmRequestHeader={handleApiConfirmReqeustHader}
+                                    onCancleRequestHeader={handleApiCancleReqeustHader}
+                                />
+                            </TabsContent>
+                            <TabsContent value="approve">
+                                {/* รายการคำขอรออนุมัติ */}
+                                <ApproveRequestHeaderList
+                                    approveHeaderList={approvedHeaderList}
+                                    loading={loading}
+                                    onConfirmApproveRequestHeader={handleApiConfirmApproveReqeustHader}
+                                    onConfirmReworkRequestHeader={handleApiConfirmReworkReqeustHader}
+                                />
+                            </TabsContent>
+                        </Tabs>
+                    ) : (
+                        <>
+                            <div className="flex flex-col items-center justify-center w-full">
+                                <p className="mb-5">loading...</p>
+                                <BarLoader width={'50%'} />
+                            </div>
+                        </>
+                    )}
+
                 </div>
-            </BaseDialog>
-        </div >
+
+                {/* Dialog */}
+                {/* Create Request Header */}
+                <BaseDialog
+                    iswide={true}
+                    disableClickOutside={true}
+                    disableCloseButton={loadingCreateHader}
+                    isOpen={openDialogCreateHeader}
+                    setIsOpen={setOpenDialogCreateHeader}
+                    dialogTitle="สร้างคำขอ"
+                    dialogDescription=""
+                    footer={(
+                        <>
+                            <div className="flex flex-col w-full">
+                                {/* loading */}
+                                {loadingCreateHader && (
+                                    <div className="flex flex-col justify-center items-center space-y-3 mb-5">
+                                        <p>
+                                            กรุณารอซักครู่ ...
+                                        </p>
+                                        <BeatLoader />
+                                    </div>
+                                )}
+                                <Button
+                                    className="w-full"
+                                    onClick={handleButtonClick}
+                                    disabled={!isFormValid || loadingCreateHader}
+                                >
+                                    สร้างคำขอ
+                                </Button>
+                            </div>
+                        </>
+                    )}
+                >
+                    <RequestHeaderForm
+                        ref={formRef} subject={[]}
+                        onFormvalidityChange={handleFormValidityChange}
+                        onFormCreateSuccess={handleFormCreateSuccess}
+                        onLoading={handleLoadingCreateHeader}
+                    />
+                </BaseDialog>
+                {/* history request header */}
+                <BaseDialog
+                    iswide={true}
+                    isOpen={openDialogHistoryRequestHeader}
+                    disableCloseButton={true}
+                    setIsOpen={setOpenDialogHistoryRequestHeader}
+                    dialogTitle="ประวัติรายการคำขอ"
+                    dialogDescription="">
+                    <HistoryRequestHeader pagesize={10} />
+                </BaseDialog>
+                {/* Loading Dialog */}
+                <BaseDialog
+                    disableClickOutside={true}
+                    disableCloseButton={true}
+                    dialogTitle="กรุณารอสักครู่"
+                    dialogDescription=""
+                    isOpen={loadingDialog}
+                    setIsOpen={() => false}
+                >
+                    <div className="flex items-center justify-center h-[120px]">
+                        <BeatLoader />
+                    </div>
+                </BaseDialog>
+            </div >
+            {/* Auth Dialog */}
+            <AuthDialog isOpen={openAuthDialog}></AuthDialog>
+        </>
     );
 }
 

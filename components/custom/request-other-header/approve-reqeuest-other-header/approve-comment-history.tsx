@@ -19,6 +19,7 @@ import { IResFetchdetailapprovercommenthistorybyid } from "@/interfaces/apis/wor
 import { BaseDialog } from "@/components/dialog/base-dialog";
 import CommentRequestOther from "@/components/forms/form-comment-request-other";
 import { ChatBubbleIcon, ResetIcon } from "@radix-ui/react-icons";
+import { AuthDialog } from "@/components/dialog/auth-dialog";
 
 interface ApproveApproveCommentHistoryProps {
     data: (X_REQUEST_OTHER_HEADER & {
@@ -35,6 +36,9 @@ const ApproveCommentHistory = ({
     index,
     onAllowApproveOrReject,
 }: ApproveApproveCommentHistoryProps) => {
+
+    /* Auth Dialog */
+    const [openAuthDialog, setOpenAuthDialog] = useState(false);
 
     /* Timeline data */
     const { toast } = useToast()
@@ -105,6 +109,10 @@ const ApproveCommentHistory = ({
     const fetchData = async () => {
         setLoading(true)
         const response = await fetchdetailapprovercommenthistorybyid(data.DOC_ID)
+
+        if (response.responseData.status === 403) {
+            setOpenAuthDialog(true)
+        }
 
         if (response.isError) {
             setCommentData({} as IResFetchdetailapprovercommenthistorybyid)
@@ -224,7 +232,7 @@ const ApproveCommentHistory = ({
                             {/* Purple or Green circle, size 1.5 rem */}
                             <div className={`w-6 h-6 flex items-center justify-center rounded-full -ml-3.5 ${item.IS_REWORK ? 'bg-rose-600' : 'bg-green-600'}`}>
                                 {item.IS_REWORK ? (
-                                    <ResetIcon className="w-3 h-3 text-white"/>
+                                    <ResetIcon className="w-3 h-3 text-white" />
                                 ) : (
                                     <ChatBubbleIcon className="w-3 h-3 text-white" />
                                 )}
@@ -373,6 +381,8 @@ const ApproveCommentHistory = ({
                     <BeatLoader />
                 </div>
             </BaseDialog>
+            {/* Auth Dialog */}
+            <AuthDialog isOpen={openAuthDialog} />
         </div>
 
     )

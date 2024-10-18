@@ -1,3 +1,4 @@
+import { AuthDialog } from "@/components/dialog/auth-dialog";
 import { fetchattachfileotherrequestheader } from "@/lib/workflow-service";
 import { X_REQUEST_OTHER_DETAIL_ATTACH } from "@prisma/client";
 import { useEffect, useState } from "react";
@@ -13,6 +14,8 @@ const GallaryOtherHeaderRequestAttach = ({
     onFileInit,
     onFileEditSuccess
 }: GallaryOtherHeaderRequestAttachProps) => {
+    /* Auth Dialog */
+    const [openAuthDialog, setOpenAuthDialog] = useState(false);
     const [error, setError] = useState<string | null>(null);
     const [attachFiles, setAttachFiles] = useState<X_REQUEST_OTHER_DETAIL_ATTACH[]>([]);
     const [fileList, setFileList] = useState<File[]>([]);
@@ -23,13 +26,17 @@ const GallaryOtherHeaderRequestAttach = ({
     }, [])
 
     useEffect(() => {
-            setLoading(true)
-            fetchData();
+        setLoading(true)
+        fetchData();
     }, [onFileEditSuccess])
 
     const fetchData = async () => {
 
         const response = await fetchattachfileotherrequestheader({ detail_id: detail_id })
+
+        if (response.responseData.status === 403) {
+            setOpenAuthDialog(true)
+        }
 
         if (response.isError) {
             setError(response.responseData.message);
@@ -196,7 +203,8 @@ const GallaryOtherHeaderRequestAttach = ({
                     <></>
                 )}
             </>)}
-
+            {/* Auth dialog`` */}
+            <AuthDialog isOpen={openAuthDialog} />
         </>
     )
 }

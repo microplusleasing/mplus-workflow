@@ -74,6 +74,7 @@ import { FormError } from "@/components/forms/form-error"
 import debounce from 'lodash.debounce'
 import { useToast } from "@/hooks/use-toast"
 import { Badge } from "@/components/ui/badge"
+import { AuthDialog } from "@/components/dialog/auth-dialog"
 
 
 interface LoaSubjectTableProps {
@@ -99,6 +100,10 @@ export function LoaSubjectTable(
     closeEdit
   }: LoaSubjectTableProps
 ) {
+
+  /* ... auth Dialog ... */
+  const [openAuthDialog, setOpenAuthDialog] = useState(false);
+
   const { toast } = useToast();
   const [sorting, setSorting] = useState<SortingState>([])
   const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([])
@@ -364,6 +369,10 @@ export function LoaSubjectTable(
     setLoadingUpdateLoa(true)
     const result = await updateloalist(data)
 
+    if (result.responseData.status === 403) {
+      setOpenAuthDialog(true)
+    }
+
     if (result.isError) {
       setLoadingUpdateLoa(false)
       closeEdit(true, 'error', null, result.responseData.message ?? `อัพเดทรายการคำขอไม่สำเร็จ !`, index)
@@ -586,6 +595,10 @@ export function LoaSubjectTable(
     setLoadingCheckLoaValid(true)
     const results = await checkinsertloalistbyusername(reqData)
 
+    if (results.responseData.status === 403) {
+      setOpenAuthDialog(true)
+    }
+
     /* ... waiting implement ... */
 
     if (results.isError) {
@@ -687,275 +700,279 @@ export function LoaSubjectTable(
   };
 
   return (
-    <DndContext
-      collisionDetection={closestCenter}
-      modifiers={[restrictToVerticalAxis]}
-      onDragEnd={handleDragEnd}
-      sensors={sensors}
-    >
-      <div className="w-full mt-5">
-        <Form {...formUpdateLoa}>
-          <form
-            className="w-full space-y-6"
-            onSubmit={formUpdateLoa.handleSubmit(onSubmitUpdateLoaList)}
-          >
-            {isEdit && (
-              <div className="flex flex-col sm:flex-row justify-between space-x-4 py-4 mt-4">
-                <div className="space-y-4 w-full">
-                  <FormField
-                    control={formUpdateLoa.control}
-                    name="is_line_oa"
-                    render={({ field }) => (
-                      <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                        <div className="space-y-0.5">
-                          <FormLabel>Line OA</FormLabel>
-                          <FormDescription className={field.value ? `text-emerald-500` : `text-rose-500`}>
-                            {field.value ? 'ACTIVE' : 'INACTIVE'}
-                          </FormDescription>
-                        </div>
-                        <FormControl>
-                          <Switch
-                            checked={field.value}
-                            onCheckedChange={async (e) => {
-                              await handleToggleSwitchLineOA(e)
-                              field.onChange(e);  // Update the form's is_line_oa field
-                            }}
-                          />
-                        </FormControl>
-                      </FormItem>
-                    )}
-                  />
-                  {/* ปุ่มเพิ่มรายชื่อผู้อนุมัติ */}
-
-                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
-                    <div className="space-y-0.5">
-                      <Label>ผู้อนุมัติ</Label>
-                      <FormDescription >
-                        จำนวนผู้อนุมัติทั้งหมด {tempDataTable.length} คน
-                      </FormDescription>
-                    </div>
-                    <FormControl>
-                      <Popover
-                        open={isOpenInsertLoa}
-                        onOpenChange={(open) => {
-                          setIsOpenInsertLoa(open);
-                          if (!open) {
-                            // Reset the form to initial state, ensuring it is not marked as dirty
-                            setLoaSelectName('')
-                            setInsertLoaFormError('')
-                            setInsertLoaFormSuccess('')
-                            formInsertLoa.reset({
-                              loa_id_field: ''  // Reset loa_id_field or the entire form
-                            }, {
-                              keepDirty: false  // Ensure the form is not marked as dirty after reset
-                            });
-                          }
-                        }}
-                      >
-                        <PopoverTrigger asChild>
-                          <Button
-                            type="button"
-                            onClick={handleToggleInsertLoa}
-                          >
-                            <PersonIcon className="w-4 h-4 mr-3" />
-                            เพื่มรายชื่อผู้อนุมัติ
-                          </Button>
-                        </PopoverTrigger>
-                        <PopoverContent className="w-80">
-                          <Form {...formInsertLoa}>
-                            <form
-                              onSubmit={(e) => {
-                                e.preventDefault();   // Prevent default submission
-                                e.stopPropagation();  // Stop the event from bubbling up
-                                formInsertLoa.handleSubmit(onSubmitInsertLoa)(e); // Continue with form submission
-                              }}
-                            >
-                              <div className="grid gap-4">
-                                <div className="space-y-2">
-                                  <h4 className="font-medium leading-none">
-                                    กรอก Username พนักงานผู้อนุมัติ
-                                  </h4>
-                                  <p className="text-sm text-muted-foreground">
-                                    ตัวอย่าง 10654xxx
-                                  </p>
-                                </div>
-                                <FormField
-                                  control={formInsertLoa.control}
-                                  name="loa_id_field"
-                                  render={({ field }) => (
-                                    <FormItem>
-                                      <div className="grid gap-2">
-                                        <div className="grid grid-cols-3 items-center gap-4">
-                                          <FormLabel>Username</FormLabel>
-                                          <FormControl>
-                                            <Input
-                                              {...field}
-                                              onChange={(e) => {
-                                                const value = e.target.value
-                                                field.onChange(value)
-                                                handleInsertLoaChange(value)
-                                              }}
-                                              className="col-span-2 h-8"
-                                            />
-                                          </FormControl>
-                                        </div>
-                                      </div>
-                                      <FormMessage />
-                                      {/* processing loading */}
-                                      {loadingCheckLoaValid && (
-                                        <div className="flex justify-center">
-                                          <BeatLoader className="mt-2" />
-                                        </div>
-                                      )}
-                                      {/* ชื่อ loa */}
-                                      {loaSelectName && (
-                                        <p className="text-emerald-700 text-base">
-                                          {loaSelectName}
-                                        </p>
-                                      )}
-                                      {/* card Form Mesasge */}
-                                      <FormError message={insertLoaFormError} />
-                                      <FormSuccess message={insertLoaFormSuccess} />
-
-                                    </FormItem>
-                                  )}
-                                />
-                                {/* ปุ่มเพิ่ม LOA */}
-                                <Button
-                                  type="submit"
-                                  disabled={!isValidInsertLoaSubjcet}
-                                >
-                                  เพื่มผู้อนุมัติ
-                                </Button>
-                              </div>
-                            </form>
-                          </Form>
-                        </PopoverContent>
-                      </Popover>
-                    </FormControl>
-                  </FormItem>
-                </div>
-              </div>
-            )}
-            {/* Table */}
-            <div className="rounded-md border">
-              <Table>
-                <TableHeader>
-                  {table.getHeaderGroups().map((headerGroup) => (
-                    <TableRow key={headerGroup.id}>
-                      {headerGroup.headers.map((header) => {
-                        return (
-                          <TableHead key={header.id}>
-                            {header.isPlaceholder
-                              ? null
-                              : flexRender(
-                                header.column.columnDef.header,
-                                header.getContext()
-                              )}
-                          </TableHead>
-                        )
-                      })}
-                    </TableRow>
-                  ))}
-                </TableHeader>
-                <TableBody>
-                  {table.getRowModel().rows?.length ? (
-                    isEdit ? (
-                      // Use DnD Context and Sortable Context when isEdit is true
-                      <SortableContext
-                        items={dataIds}
-                        strategy={verticalListSortingStrategy}
-                      >
-                        {table.getRowModel().rows.map((row) => (
-                          <DraggableRow key={row.id} row={row} />
-                        ))}
-                      </SortableContext>
-                    ) : (
-                      // Regular rendering when not in edit mode
-                      table.getRowModel().rows.map((row) => (
-                        <TableRow
-                          key={row.id}
-                          data-state={row.getIsSelected() && "selected"}
-                        >
-                          {row.getVisibleCells().map((cell) => (
-                            <TableCell key={cell.id}>
-                              {flexRender(
-                                cell.column.columnDef.cell,
-                                cell.getContext()
-                              )}
-                            </TableCell>
-                          ))}
-                        </TableRow>
-                      ))
-                    )
-                  ) : (
-                    <TableRow>
-                      <TableCell
-                        colSpan={isEdit ? columnsLoaEdit.length : columnsLoa.length}
-                        className="h-24 text-center"
-                      >
-                        ไม่มีรายการผู้อนุมัติ
-                      </TableCell>
-                    </TableRow>
-                  )}
-                </TableBody>
-              </Table>
-              {/* <pre>{JSON.stringify(tempDataTable, null, 2)}</pre> */}
-            </div>
-            {/* Form Message */}
-            <div className="flex justify-end">
-              <FormMessage>
-                {UpdateLoaSubjectError.subject_loa_list_field?.message}
-              </FormMessage>
-            </div>
-            <div className="flex items-center justify-end space-x-2 py-4">
+    <>
+      <DndContext
+        collisionDetection={closestCenter}
+        modifiers={[restrictToVerticalAxis]}
+        onDragEnd={handleDragEnd}
+        sensors={sensors}
+      >
+        <div className="w-full mt-5">
+          <Form {...formUpdateLoa}>
+            <form
+              className="w-full space-y-6"
+              onSubmit={formUpdateLoa.handleSubmit(onSubmitUpdateLoaList)}
+            >
               {isEdit && (
-                <div className="space-y-2">
-                  {/* Loading */}
-                  {loadingUpdateLoa && (
-                    <>
-                      <div className="flex flex-col items-center justify-center">
-                        <div>
-                          <BeatLoader />
-                        </div>
-                        <div className="text-sm">
-                          Loading ...
-                        </div>
+                <div className="flex flex-col sm:flex-row justify-between space-x-4 py-4 mt-4">
+                  <div className="space-y-4 w-full">
+                    <FormField
+                      control={formUpdateLoa.control}
+                      name="is_line_oa"
+                      render={({ field }) => (
+                        <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                          <div className="space-y-0.5">
+                            <FormLabel>Line OA</FormLabel>
+                            <FormDescription className={field.value ? `text-emerald-500` : `text-rose-500`}>
+                              {field.value ? 'ACTIVE' : 'INACTIVE'}
+                            </FormDescription>
+                          </div>
+                          <FormControl>
+                            <Switch
+                              checked={field.value}
+                              onCheckedChange={async (e) => {
+                                await handleToggleSwitchLineOA(e)
+                                field.onChange(e);  // Update the form's is_line_oa field
+                              }}
+                            />
+                          </FormControl>
+                        </FormItem>
+                      )}
+                    />
+                    {/* ปุ่มเพิ่มรายชื่อผู้อนุมัติ */}
+
+                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-3 shadow-sm">
+                      <div className="space-y-0.5">
+                        <Label>ผู้อนุมัติ</Label>
+                        <FormDescription >
+                          จำนวนผู้อนุมัติทั้งหมด {tempDataTable.length} คน
+                        </FormDescription>
                       </div>
-                    </>
-                  )}
-                  {/* Button */}
-                  <div className="space-x-2">
-                    {isDataEdit && (
-                      <Button
-                        type="submit"
-                        variant="outline"
-                        size="lg"
-                        disabled={loadingUpdateLoa || !isValidUpdateLoaSubject}
-                      >
-                        ยืนยัน
-                      </Button>
-                    )}
-                    <Button
-                      type="button"
-                      variant="outline"
-                      size="lg"
-                      onClick={handleCancelEdit}
-                      disabled={loadingUpdateLoa}
-                    >
-                      ยกเลิก
-                    </Button>
+                      <FormControl>
+                        <Popover
+                          open={isOpenInsertLoa}
+                          onOpenChange={(open) => {
+                            setIsOpenInsertLoa(open);
+                            if (!open) {
+                              // Reset the form to initial state, ensuring it is not marked as dirty
+                              setLoaSelectName('')
+                              setInsertLoaFormError('')
+                              setInsertLoaFormSuccess('')
+                              formInsertLoa.reset({
+                                loa_id_field: ''  // Reset loa_id_field or the entire form
+                              }, {
+                                keepDirty: false  // Ensure the form is not marked as dirty after reset
+                              });
+                            }
+                          }}
+                        >
+                          <PopoverTrigger asChild>
+                            <Button
+                              type="button"
+                              onClick={handleToggleInsertLoa}
+                            >
+                              <PersonIcon className="w-4 h-4 mr-3" />
+                              เพื่มรายชื่อผู้อนุมัติ
+                            </Button>
+                          </PopoverTrigger>
+                          <PopoverContent className="w-80">
+                            <Form {...formInsertLoa}>
+                              <form
+                                onSubmit={(e) => {
+                                  e.preventDefault();   // Prevent default submission
+                                  e.stopPropagation();  // Stop the event from bubbling up
+                                  formInsertLoa.handleSubmit(onSubmitInsertLoa)(e); // Continue with form submission
+                                }}
+                              >
+                                <div className="grid gap-4">
+                                  <div className="space-y-2">
+                                    <h4 className="font-medium leading-none">
+                                      กรอก Username พนักงานผู้อนุมัติ
+                                    </h4>
+                                    <p className="text-sm text-muted-foreground">
+                                      ตัวอย่าง 10654xxx
+                                    </p>
+                                  </div>
+                                  <FormField
+                                    control={formInsertLoa.control}
+                                    name="loa_id_field"
+                                    render={({ field }) => (
+                                      <FormItem>
+                                        <div className="grid gap-2">
+                                          <div className="grid grid-cols-3 items-center gap-4">
+                                            <FormLabel>Username</FormLabel>
+                                            <FormControl>
+                                              <Input
+                                                {...field}
+                                                onChange={(e) => {
+                                                  const value = e.target.value
+                                                  field.onChange(value)
+                                                  handleInsertLoaChange(value)
+                                                }}
+                                                className="col-span-2 h-8"
+                                              />
+                                            </FormControl>
+                                          </div>
+                                        </div>
+                                        <FormMessage />
+                                        {/* processing loading */}
+                                        {loadingCheckLoaValid && (
+                                          <div className="flex justify-center">
+                                            <BeatLoader className="mt-2" />
+                                          </div>
+                                        )}
+                                        {/* ชื่อ loa */}
+                                        {loaSelectName && (
+                                          <p className="text-emerald-700 text-base">
+                                            {loaSelectName}
+                                          </p>
+                                        )}
+                                        {/* card Form Mesasge */}
+                                        <FormError message={insertLoaFormError} />
+                                        <FormSuccess message={insertLoaFormSuccess} />
+
+                                      </FormItem>
+                                    )}
+                                  />
+                                  {/* ปุ่มเพิ่ม LOA */}
+                                  <Button
+                                    type="submit"
+                                    disabled={!isValidInsertLoaSubjcet}
+                                  >
+                                    เพื่มผู้อนุมัติ
+                                  </Button>
+                                </div>
+                              </form>
+                            </Form>
+                          </PopoverContent>
+                        </Popover>
+                      </FormControl>
+                    </FormItem>
                   </div>
                 </div>
               )}
-            </div>
-            {/* line end */}
-            <Skeleton className="w-full h-[2px]" />
-            <div className="m-3" />
-          </form>
-        </Form>
-      </div>
-    </DndContext>
+              {/* Table */}
+              <div className="rounded-md border">
+                <Table>
+                  <TableHeader>
+                    {table.getHeaderGroups().map((headerGroup) => (
+                      <TableRow key={headerGroup.id}>
+                        {headerGroup.headers.map((header) => {
+                          return (
+                            <TableHead key={header.id}>
+                              {header.isPlaceholder
+                                ? null
+                                : flexRender(
+                                  header.column.columnDef.header,
+                                  header.getContext()
+                                )}
+                            </TableHead>
+                          )
+                        })}
+                      </TableRow>
+                    ))}
+                  </TableHeader>
+                  <TableBody>
+                    {table.getRowModel().rows?.length ? (
+                      isEdit ? (
+                        // Use DnD Context and Sortable Context when isEdit is true
+                        <SortableContext
+                          items={dataIds}
+                          strategy={verticalListSortingStrategy}
+                        >
+                          {table.getRowModel().rows.map((row) => (
+                            <DraggableRow key={row.id} row={row} />
+                          ))}
+                        </SortableContext>
+                      ) : (
+                        // Regular rendering when not in edit mode
+                        table.getRowModel().rows.map((row) => (
+                          <TableRow
+                            key={row.id}
+                            data-state={row.getIsSelected() && "selected"}
+                          >
+                            {row.getVisibleCells().map((cell) => (
+                              <TableCell key={cell.id}>
+                                {flexRender(
+                                  cell.column.columnDef.cell,
+                                  cell.getContext()
+                                )}
+                              </TableCell>
+                            ))}
+                          </TableRow>
+                        ))
+                      )
+                    ) : (
+                      <TableRow>
+                        <TableCell
+                          colSpan={isEdit ? columnsLoaEdit.length : columnsLoa.length}
+                          className="h-24 text-center"
+                        >
+                          ไม่มีรายการผู้อนุมัติ
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </TableBody>
+                </Table>
+                {/* <pre>{JSON.stringify(tempDataTable, null, 2)}</pre> */}
+              </div>
+              {/* Form Message */}
+              <div className="flex justify-end">
+                <FormMessage>
+                  {UpdateLoaSubjectError.subject_loa_list_field?.message}
+                </FormMessage>
+              </div>
+              <div className="flex items-center justify-end space-x-2 py-4">
+                {isEdit && (
+                  <div className="space-y-2">
+                    {/* Loading */}
+                    {loadingUpdateLoa && (
+                      <>
+                        <div className="flex flex-col items-center justify-center">
+                          <div>
+                            <BeatLoader />
+                          </div>
+                          <div className="text-sm">
+                            Loading ...
+                          </div>
+                        </div>
+                      </>
+                    )}
+                    {/* Button */}
+                    <div className="space-x-2">
+                      {isDataEdit && (
+                        <Button
+                          type="submit"
+                          variant="outline"
+                          size="lg"
+                          disabled={loadingUpdateLoa || !isValidUpdateLoaSubject}
+                        >
+                          ยืนยัน
+                        </Button>
+                      )}
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="lg"
+                        onClick={handleCancelEdit}
+                        disabled={loadingUpdateLoa}
+                      >
+                        ยกเลิก
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </div>
+              {/* line end */}
+              <Skeleton className="w-full h-[2px]" />
+              <div className="m-3" />
+            </form>
+          </Form>
+        </div>
+      </DndContext>
+      {/* Auth Dialog */}
+      <AuthDialog isOpen={openAuthDialog} />
+    </>
   )
 }
 

@@ -29,6 +29,7 @@ export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyuse
 
         if (!response.ok) {
             const responseData = {
+                status: response.status,
                 insert_valid: false,
                 message: responseResult.message ?? `ไม่สามารถตรวจสอบได้ (API Error)`
             } as IRescheckinsertloabyusername
@@ -37,6 +38,7 @@ export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyuse
 
 
         const responseData = {
+            status: responseResult.status,
             insert_valid: responseResult.insert_valid,
             message: responseResult.message,
             data: responseResult.data
@@ -73,6 +75,7 @@ export const maporacleuserbyusername = async (data: IReqmaporacleuserbyusername)
 
         if (!response.ok) {
             const responseData = {
+                status: response.status,
                 insert_valid: false,
                 message: responseResult.message ?? `ไม่สามารถตรวจสอบได้ (API Error)`
             } as IResmaporacleuserbyusername
@@ -81,6 +84,7 @@ export const maporacleuserbyusername = async (data: IReqmaporacleuserbyusername)
 
 
         const responseData = {
+            status: responseResult.status,
             insert_valid: responseResult.insert_valid,
             message: responseResult.message,
             data: responseResult.data
@@ -115,6 +119,7 @@ export const updateloalist = async (values: z.infer<typeof UpdateLoaSubjectSchem
         if (!response.ok) {
             return {
                 responseData: {
+                    status: response.status,
                     update_status: false,
                     message: responseResult.message ?? `API Error`
                 },
@@ -124,6 +129,7 @@ export const updateloalist = async (values: z.infer<typeof UpdateLoaSubjectSchem
 
         return {
             responseData: {
+                status: responseResult.status,
                 update_status: responseResult.update_status,
                 message: responseResult.message,
                 data: responseResult.data

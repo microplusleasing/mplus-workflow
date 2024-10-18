@@ -14,6 +14,7 @@ import {
     TableRow,
 } from "@/components/ui/table"
 import { formatDate } from "@/lib/date"
+import { AuthDialog } from "@/components/dialog/auth-dialog";
 
 interface HistoryRequestHeaderProps {
     pagesize: 10
@@ -22,12 +23,19 @@ interface HistoryRequestHeaderProps {
 const HistoryRequestHeader = ({
     pagesize
 }: HistoryRequestHeaderProps) => {
+    /* Auth Dialog */
+    const [openAuthDialog, setOpenAuthDialog] = useState(false);
+
     const [historyRequestHeaderListData, setHistoryRequestHeaderData] = useState<IResFetchhistoryrequestheaderlist | undefined>(undefined);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchdata = async () => {
             const response = await fetchhistoryrequestheaderlist({ pageno: 1, pagesize });
+
+            if (response.responseData.status === 403) {
+                setOpenAuthDialog(true)
+            }
 
             if (response.isError) {
                 setHistoryRequestHeaderData({} as IResFetchhistoryrequestheaderlist)
@@ -87,6 +95,8 @@ const HistoryRequestHeader = ({
                         </> : <EmptyCard title="ไม่มีประวัติรายการคำขอ" />}
                 </>
             )}
+            {/* Auth Dialog */}
+            <AuthDialog isOpen={openAuthDialog}/>
         </div>
     )
 }
