@@ -10,6 +10,7 @@ import { IResUpdateloalist } from "@/interfaces/apis/loa-setting/updateloalist/i
 import { IReqmaporacleuserbyusername } from "@/interfaces/apis/loa-setting/maporacleuserbyusername/i-req-maporacleuserbyusername";
 import { IResmaporacleuserbyusername } from "@/interfaces/apis/loa-setting/maporacleuserbyusername/i-res-maporacleuserbyusername";
 import { IReqcreatesubjectloalist } from "@/interfaces/apis/loa-setting/createsubjectloalist/i-res-createsubjectloalist";
+import { IReqfetchloasubjectlist } from "@/interfaces/apis/loa-setting/fetchloasubjectlist/i-req-fetchloasubjectlist";
 
 export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyusername) => {
     try {
@@ -191,9 +192,17 @@ export const createsubjectloalist = async (values: z.infer<typeof CreateLoaSubje
     }
 };
 
-export const fetchloasubjectlist = async (req: any): Promise<{ responseData: IResFetchLoaSubjectList, isError: boolean }> => {
+export const fetchloasubjectlist = async (req: IReqfetchloasubjectlist): Promise<{ responseData: IResFetchLoaSubjectList, isError: boolean }> => {
     return fetchapi_basic<
-        (X_SUBJECT_LOA & { X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] })[],
+    {
+        data: (X_SUBJECT_LOA & {
+            X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[];
+        })[],
+        pagesize: number,
+        currentpage: number,
+        rowcount: number,
+        pagecount: number,
+    },
         IResFetchLoaSubjectList
     >
         (`/api/auth/fetchloasubjectlist`, 'POST', req);

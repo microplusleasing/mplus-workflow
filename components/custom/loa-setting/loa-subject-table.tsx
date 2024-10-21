@@ -80,11 +80,13 @@ import { AuthDialog } from "@/components/dialog/auth-dialog"
 interface LoaSubjectTableProps {
   data: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[],
   subject_id: string,
+  currentpage: number,
   index: number,
   isEdit: boolean,
   closeEdit: (
     close: boolean,
     status: 'success' | 'error' | 'close',
+    currentpage: number,
     resultUpdate: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] | null,
     message: string,
     index: number
@@ -95,6 +97,7 @@ export function LoaSubjectTable(
   {
     data,
     subject_id,
+    currentpage,
     index,
     isEdit,
     closeEdit
@@ -314,7 +317,7 @@ export function LoaSubjectTable(
 
   const table = useReactTable({
     data: tempDataTable,
-    columns: isEdit ? columnsLoaEdit : columnsLoa,
+    columns: isEdit && !loadingUpdateLoa ? columnsLoaEdit : columnsLoa,
     getRowId: row => row.LOA_ID ?? '',
     onSortingChange: setSorting,
     onColumnFiltersChange: setColumnFilters,
@@ -375,14 +378,14 @@ export function LoaSubjectTable(
 
     if (result.isError) {
       setLoadingUpdateLoa(false)
-      closeEdit(true, 'error', null, result.responseData.message ?? `อัพเดทรายการคำขอไม่สำเร็จ !`, index)
+      closeEdit(true, 'error', currentpage, null, result.responseData.message ?? `อัพเดทรายการคำขอไม่สำเร็จ !`, index)
     }
 
     /* ... success update loa list ... */
 
     if (!result.isError) {
       setLoadingUpdateLoa(false)
-      closeEdit(true, 'success', result.responseData.data ?? null, result.responseData.message ?? `อัพเดทรายการคำขอสำเร็จ !`, index)
+      closeEdit(true, 'success', currentpage, result.responseData.data ?? null, result.responseData.message ?? `อัพเดทรายการคำขอสำเร็จ !`, index)
     }
 
 
@@ -524,7 +527,7 @@ export function LoaSubjectTable(
     setIsDataEdit(false)
     const isLineOaStatus = data.some((loalist, i) => i == 0 && !loalist.oracle_user.full_name)
     formUpdateLoa.setValue('is_line_oa', isLineOaStatus)
-    closeEdit(true, 'close', null, 'close', index)
+    closeEdit(true, 'close' , currentpage , null, 'close', index)
   }
 
   /* ... handle insert new loa to list ... */
@@ -898,7 +901,8 @@ export function LoaSubjectTable(
                                   cell.getContext()
                                 )}
                               </TableCell>
-                            ))}
+                            )
+                            )}
                           </TableRow>
                         ))
                       )

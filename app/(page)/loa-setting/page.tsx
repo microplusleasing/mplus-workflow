@@ -13,16 +13,31 @@ import { BaseDialog } from "@/components/dialog/base-dialog";
 import { BarLoader, BeatLoader } from "react-spinners";
 import CreateLoaSubjectForm from "@/components/forms/form-create-loa-subject";
 import { AuthDialog } from "@/components/dialog/auth-dialog";
+import { CustomPagination } from "@/components/custom/custom-pagination";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 
 const LoaSettingPage = () => {
-
-    const { toast } = useToast();
     /* ... auth Dialog ... */
     const [openAuthDialog, setOpenAuthDialog] = useState(false);
 
+    const { toast } = useToast();
+
+    /* ... page_size ... */
+    const page_size = 5
+    const [loasubjectlist, setLoasubjectlist] = useState<{
+        data: (X_SUBJECT_LOA & {
+            X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[];
+        })[],
+        pagesize: number,
+        currentpage: number,
+        rowcount: number,
+        pagecount: number,
+    } | undefined>(undefined);
+    const [loasubjectlist_currentPage, setLoasubjectlist_currentPage] = useState(1)
+    const [loasubjectlist_pageArrayCount, setLoasubjectlist_pageArrayCount] = useState<[] | unknown[]>([])
+
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState<string | undefined>(undefined);
-    const [loasubjectlist, setLoasubjectlist] = useState<(X_SUBJECT_LOA & { X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] })[]>([]);
     const [editState, setEditState] = useState<boolean[]>([]);
     const [loading, setLoading] = useState<boolean>(false)
 
@@ -33,18 +48,23 @@ const LoaSettingPage = () => {
     const [isFormValid, setIsFormValid] = useState(false);
 
     useEffect(() => {
-        setLoading(true);
+
         if (formRef.current) {
             setIsFormValid(formRef.current.isValid);
         }
 
-        fetchData();
+        fetchData(1);
     }, [])
 
-    const fetchData = async () => {
+    const fetchData = async (page_no: number) => {
         setLoading(true)
+
+        const page_no_current = page_no ?? 1
         try {
-            const res = await fetchloasubjectlist({});
+            const res = await fetchloasubjectlist({
+                page_no: page_no_current,
+                page_size: page_size
+            });
 
             if (res.responseData.status === 403) {
                 setOpenAuthDialog(true)
@@ -60,16 +80,20 @@ const LoaSettingPage = () => {
                 return;
             }
 
-            if (res.responseData.data.length === 0) {
+            if (res.responseData.data.data.length === 0) {
+                setLoasubjectlist(undefined)
                 setError(res.responseData.message);
                 return;
             }
 
-            if (res.responseData.data.length > 0) {
+            if (res.responseData.data.data.length > 0) {
                 console.log(res.responseData.data);
                 setLoasubjectlist(res.responseData.data);
+                setLoasubjectlist_currentPage(res.responseData.data.currentpage)
+                const loasubjectlist_pagecountloop = Array.from({ length: res.responseData.data.pagecount })
+                setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
             }
-            setEditState(new Array(res.responseData.data.length).fill(false));
+            setEditState(new Array(res.responseData.data.data.length).fill(false));
             setSuccess(true);
         } catch (e: any) {
             // handle error
@@ -86,12 +110,12 @@ const LoaSettingPage = () => {
     const handleCancleEdit = async (
         close: boolean,
         status: 'close' | 'error' | 'success',
+        currentpage: number,
         resultUpdate: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] | null,
         message: string,
         index: number
     ) => {
 
-        console.log(`ja er`)
         if (close) {
             setEditState((prev) =>
                 prev.map((editState, i) => (i === index ? !editState : editState)))
@@ -107,7 +131,7 @@ const LoaSettingPage = () => {
             }
 
             if (status === 'success') {
-                await fetchData();
+                await fetchData(currentpage);
                 toast({
                     title: 'แก้ไขข้อมูลสำเร็จ ✅',
                     description: `${message ?? 'อัพเดทข้อมูลสำเร็จ'}`,
@@ -117,13 +141,151 @@ const LoaSettingPage = () => {
         }
     }
 
+    /* ... handle pagination ... */
+    const onClickPreviousPagination_loasubjectlist = async () => {
+        try {
+            setLoading(true)
+            const response = await fetchloasubjectlist({
+                page_no: loasubjectlist_currentPage - 1,
+                page_size: page_size
+            })
+
+            /* ... handle unauthorized ... */
+            if (response.responseData.status === 403) {
+                setOpenAuthDialog(true)
+            }
+
+            if (response.isError) {
+                setError(response.responseData.message)
+                return;
+            }
+
+            if (response.responseData.status !== 200) {
+                setError(response.responseData.message);
+                return;
+            }
+
+            if (response.responseData.data.data.length === 0) {
+                setLoasubjectlist(undefined)
+                setError(response.responseData.message);
+                return;
+            }
+
+            if (response.responseData.data.data.length > 0) {
+                console.log(response.responseData.data);
+                setLoasubjectlist(response.responseData.data);
+                setLoasubjectlist_currentPage(response.responseData.data.currentpage)
+                const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
+                setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+            }
+            setEditState(new Array(response.responseData.data.data.length).fill(false));
+            setSuccess(true);
+
+        } catch (error: any) {
+            setError(error.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const onClickNextPagination_loasubjectlist = async () => {
+        try {
+            setLoading(true)
+            const response = await fetchloasubjectlist({
+                page_no: loasubjectlist_currentPage + 1,
+                page_size: page_size
+            })
+
+            /* ... handle unauthorized ... */
+            if (response.responseData.status === 403) {
+                setOpenAuthDialog(true)
+            }
+
+            if (response.isError) {
+                setError(response.responseData.message)
+                return;
+            }
+
+            if (response.responseData.status !== 200) {
+                setError(response.responseData.message);
+                return;
+            }
+
+            if (response.responseData.data.data.length === 0) {
+                setLoasubjectlist(undefined)
+                setError(response.responseData.message);
+                return;
+            }
+
+            if (response.responseData.data.data.length > 0) {
+                console.log(response.responseData.data);
+                setLoasubjectlist(response.responseData.data);
+                setLoasubjectlist_currentPage(response.responseData.data.currentpage)
+                const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
+                setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+            }
+            setEditState(new Array(response.responseData.data.data.length).fill(false));
+            setSuccess(true);
+
+        } catch (error: any) {
+            setError(error.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    const onclickPagination = async (page_no: number) => {
+        try {
+            setLoading(true)
+            const response = await fetchloasubjectlist({
+                page_no: page_no,
+                page_size: page_size
+            })
+
+            /* ... handle unauthorized ... */
+            if (response.responseData.status === 403) {
+                setOpenAuthDialog(true)
+            }
+
+            if (response.isError) {
+                setError(response.responseData.message)
+                return;
+            }
+
+            if (response.responseData.status !== 200) {
+                setError(response.responseData.message);
+                return;
+            }
+
+            if (response.responseData.data.data.length === 0) {
+                setLoasubjectlist(undefined)
+                setError(response.responseData.message);
+                return;
+            }
+
+            if (response.responseData.data.data.length > 0) {
+                console.log(response.responseData.data);
+                setLoasubjectlist(response.responseData.data);
+                setLoasubjectlist_currentPage(response.responseData.data.currentpage)
+                const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
+                setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+            }
+            setEditState(new Array(response.responseData.data.data.length).fill(false));
+            setSuccess(true);
+
+        } catch (error: any) {
+            setError(error.message)
+        } finally {
+            setLoading(false)
+        }
+    }
+
     /* ... callback create LOA dialog ... */
     const handleCreateLoaButtonClick = () => {
         if (formRef.current) {
             formRef.current.handleSubmitForm();
         }
     }
-
 
     /* ... create subject loa list ... */
     const handleFormValidityChange = (isValid: boolean) => {
@@ -138,7 +300,7 @@ const LoaSettingPage = () => {
             duration: 7000
         });
 
-        fetchData();
+        fetchData(1);
     }
 
     const handleLoadingCreateSubjectLoaList = (loading: boolean) => {
@@ -165,7 +327,7 @@ const LoaSettingPage = () => {
                 )}
 
                 {/* ปุ่มเพิ่มรายการคำขอ */}
-                {success && (
+                {success && !loading && (
                     <div className="flex flex-col space-x-4 mt-4 mb-4">
                         <Button
                             size="lg"
@@ -179,39 +341,68 @@ const LoaSettingPage = () => {
                     </div>
                 )}
 
+                {success && loasubjectlist?.data.length !== 0 && !loading && (
+                    <>
+                        <Accordion type="single" collapsible className="w-full">
+                            {loasubjectlist?.data.map((item, i) => (
+                                <>
+                                    <div key={i} className="flex flex-col items-center justify-center w-full">
+                                        <AccordionItem className="w-[90%]" value={`item-${i + 1}`}>
+                                            <AccordionTrigger>
+                                                <div className="flex flex-row justify-between w-[90%]">
+                                                    <p className="text-lg w-[90%] text-left">
+                                                        {item.SUBJECT_NAME}
+                                                    </p>
+                                                </div>
+                                            </AccordionTrigger>
+                                            <AccordionContent>
+                                                <div className="flex flex-row justify-between w-full">
+                                                    <p className="text-lg w-[90%] text-left">
+                                                        {/* {item.SUBJECT_NAME} */}
+                                                    </p>
+                                                    {!editState[i] && (
+                                                        <Button
+                                                            size="lg"
+                                                            onClick={() => {
+                                                                handleOnCLickEditLoa(i)
+                                                            }}
+                                                        >
+                                                            <Pencil2Icon className="h-4 w-4 mr-2" />
+                                                            แก้ไข
+                                                        </Button>
+                                                    )}
+                                                </div>
+                                                <div className="flex flex-col items-center justify-center w-full">
 
-                {success && loasubjectlist.map((item, i) => (
-                    <div key={i} className="flex flex-col items-center justify-center w-full">
-                        <div className="flex flex-row justify-between w-[90%]">
-                            <p className="text-lg w-[90%] text-left">
-                                {item.SUBJECT_NAME}
-                            </p>
-                            {!editState[i] && (
-                                <Button
-                                    size="lg"
-                                    onClick={() => {
-                                        handleOnCLickEditLoa(i)
-                                    }}
-                                >
-                                    <Pencil2Icon className="h-4 w-4 mr-2" />
-                                    แก้ไข
-                                </Button>
-                            )}
+                                                    <LoaSubjectTable
+                                                        data={item.X_SUBJECT_LOA_LIST}
+                                                        subject_id={item.SUBJECT_ID}
+                                                        currentpage={loasubjectlist_currentPage}
+                                                        index={i}
+                                                        isEdit={editState[i]}
+                                                        closeEdit={handleCancleEdit}
+                                                    />
+                                                </div>
+                                            </AccordionContent>
+                                        </AccordionItem>
+                                    </div>
+                                </>
+                            ))}
+                        </Accordion>
+                        <div className="mt-4">
+                            <CustomPagination
+                                data={loasubjectlist}
+                                currentPage={loasubjectlist_currentPage}
+                                pageArraycount={loasubjectlist_pageArrayCount}
+                                presetEllipsis={3}
+                                onClickPrevious={onClickPreviousPagination_loasubjectlist}
+                                onClickNext={onClickNextPagination_loasubjectlist}
+                                onClickPage={onclickPagination}>
+
+                            </CustomPagination>
                         </div>
-
-                        {/* แสดงรายการ LOA ใน list ของ X_SUBJECT_LOA_LIST {item.SUBJECT_NAME} */}
-                        <div className="flex flex-col items-center justify-center w-[90%]">
-
-                            <LoaSubjectTable
-                                data={item.X_SUBJECT_LOA_LIST}
-                                subject_id={item.SUBJECT_ID}
-                                index={i}
-                                isEdit={editState[i]}
-                                closeEdit={handleCancleEdit}
-                            />
-                        </div>
-                    </div>
-                ))}
+                    </>
+                )}
                 {/* Dialog */}
                 {/* Dialog สร้างรายการหัวข้อคำขอ */}
                 <BaseDialog

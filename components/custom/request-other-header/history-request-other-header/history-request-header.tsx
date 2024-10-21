@@ -15,6 +15,7 @@ import {
 } from "@/components/ui/table"
 import { formatDate } from "@/lib/date"
 import { AuthDialog } from "@/components/dialog/auth-dialog";
+import { Button } from "@/components/ui/button";
 
 interface HistoryRequestHeaderProps {
     pagesize: 10
@@ -48,6 +49,10 @@ const HistoryRequestHeader = ({
 
     const historyRequestHeaderData = historyRequestHeaderListData?.data ?? [];
 
+    const onClickHistoryWorkFlow = (doc_id: string) => {
+        window.open(`workflow-history/${doc_id}`)
+    }
+
     return (
         <div className="flex flex-col items-center justify-center w-full">
             {!loading && historyRequestHeaderData.length > 0 ? (
@@ -62,6 +67,7 @@ const HistoryRequestHeader = ({
                                 <TableHead>Stage Flow</TableHead>
                                 <TableHead>Stage Description</TableHead>
                                 <TableHead>พิมพ์</TableHead>
+                                <TableHead>ประวัติการติดตาม</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -80,6 +86,13 @@ const HistoryRequestHeader = ({
                                     </TableCell>
                                     <TableCell className="text-right">{items.STAGE_FLOW}</TableCell>
                                     <TableCell>waiting</TableCell>
+                                    <TableCell>
+                                        <Button
+                                            onClick={() => { onClickHistoryWorkFlow(items.DOC_ID) }}
+                                        >
+                                            ประวัติ
+                                        </Button>
+                                    </TableCell>
                                 </TableRow>
                             ))}
                         </TableBody>
@@ -96,7 +109,7 @@ const HistoryRequestHeader = ({
                 </>
             )}
             {/* Auth Dialog */}
-            <AuthDialog isOpen={openAuthDialog}/>
+            <AuthDialog isOpen={openAuthDialog} />
         </div>
     )
 }

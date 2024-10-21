@@ -17,7 +17,10 @@ import { IReqSendApproveRequestHeader } from "@/interfaces/apis/workflow/sendapp
 import { IResSendApproveRequestHeader } from "@/interfaces/apis/workflow/sendapproverequestheader/i-res-sendapproverequestheader";
 import { IReqSendReworkRequestHeader } from "@/interfaces/apis/workflow/sendreworkrequestheaderlist/i-req-sendreworkrequestheader";
 import { IResSendReworkRequestHeader } from "@/interfaces/apis/workflow/sendreworkrequestheaderlist/i-res-sendreworkrequestheader";
-import { fetchapi } from "@/lib/mssql-service";
+import { fetchapi, fetchapi_basic } from "@/lib/mssql-service";
+import { IResFetchdetailownedcommenthistorybyid } from "@/interfaces/apis/workflow-history/fetchdetailownedcommenthistorybyid/i-res-fetchdetailownedcommenthistorybyid";
+import { IResFetchownedhistoryrequestheaderlist } from "@/interfaces/apis/workflow-history/fetchownedhistoryrequestheaderlist/i-res-fetchownedhistoryrequestheaderlist";
+import { IReqfetchownedhistoryrequestheaderlist } from "@/interfaces/apis/workflow-history/fetchownedhistoryrequestheaderlist/i-req-fetchownedhistoryrequestheaderlist";
 
 // Client-side function to call the API route
 export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -245,3 +248,23 @@ export const sendreworkrequestheaderlist = async (data: IReqSendReworkRequestHea
 // export const fetchattachfileotherrequestheader_fix = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheaderfix, isError: boolean }> => {
 //     return fetchapi<{ base64: string, filename: string, filetype: string }[], IResFetchattachfileotherrequestheaderfix>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
 // }
+
+
+/* ... owned history ... */
+
+export const fetchownedhistoryrequestheaderlist = async (data: IReqfetchownedhistoryrequestheaderlist): Promise<{ responseData: IResFetchownedhistoryrequestheaderlist; isError: boolean }> => {
+    return fetchapi_basic<(X_REQUEST_OTHER_HEADER & {
+        X_SUBJECT_LOA: {
+            SUBJECT_NAME: string;
+        };
+    }), IResFetchownedhistoryrequestheaderlist>('/api/auth/fetchownedhistoryrequestheaderlist', 'POST', data);
+};
+
+export const fetchdetailownedcommenthistorybyid = async (doc_id: string): Promise<{ responseData: IResFetchdetailownedcommenthistorybyid, isError: boolean }> => {
+    return fetchapi_basic<(X_REQUEST_OTHER_DETAIL_COMMENT & {
+        X_REQUEST_OTHER_DETAIL: {
+            FILE_COUNT_ATTACHED: number;
+            DETAIL_ID: string;
+        }[];
+    } & IOracleUsermap)[], IResFetchdetailownedcommenthistorybyid>(`/api/auth/fetchdetailownedcommenthistorybyid?doc_id=${doc_id}`, 'GET');
+};

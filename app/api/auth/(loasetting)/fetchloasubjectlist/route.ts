@@ -2,6 +2,7 @@ import { sqldb } from "@/lib/sqldb";
 import { getSession } from "@/lib/session";
 import { NextResponse } from "next/server";
 import { maporacleuser } from "@/lib/oracle-mapping";
+import { IReqfetchloasubjectlist } from "@/interfaces/apis/loa-setting/fetchloasubjectlist/i-req-fetchloasubjectlist";
 
 export const POST = async (req: Request): Promise<NextResponse> => {
     try {
@@ -12,7 +13,22 @@ export const POST = async (req: Request): Promise<NextResponse> => {
             return NextResponse.json({ message: 'Unauthorized' }, { status: 403 })
         }
 
+        const body = await req.json() as IReqfetchloasubjectlist
+
+        const { page_no, page_size } = body
+
+        if (!page_no || !page_size) {
+            const responseData = {
+                status: 400,
+                message: 'missing parameter page_no, page_size',
+                data: []
+            }
+            return NextResponse.json(responseData, {status: 400})
+        }
+
         const loasubject = await sqldb.x_SUBJECT_LOA.findMany({
+            take: page_size,
+            skip: page_size * (page_no - 1),
             include: {
                 X_SUBJECT_LOA_LIST: true
             },
@@ -20,6 +36,12 @@ export const POST = async (req: Request): Promise<NextResponse> => {
                 SUBJECT_ID: 'asc'
             }
         })
+
+        // Get total number of rows (rowcount)
+        const rowcount = await sqldb.x_SUBJECT_LOA.count();
+
+        // Calculate the total number of pages (pagecount)
+        const pagecount = Math.ceil(rowcount / page_size);
 
         if (!loasubject) {
             const responsedata = {
@@ -63,7 +85,13 @@ export const POST = async (req: Request): Promise<NextResponse> => {
         const responseData = {
             status: 200,
             message: 'ดึงข้อมูลสำเร็จ',
-            data: loasubjectmaporacleuser
+            data: {
+                data: loasubjectmaporacleuser,
+                pagesize: page_size,
+                currentpage: page_no,
+                rowcount: rowcount,
+                pagecount: pagecount,
+            }
         }
 
         return NextResponse.json(responseData, { status: 200 })
