@@ -69,12 +69,8 @@ interface CreateLoaSubjectProps {
 }
 
 const CreateLoaSubjectForm = forwardRef((props: CreateLoaSubjectProps, ref) => {
-
-    /* ... loadng create request header ... */
-    const [loaList, setLoaList] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>()
-    const loaListRef = useRef(loaList)
-    const [removeloaList, setRemoveLoaList] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>()
-    const removeloaListRef = useRef(removeloaList)
+    /* ... auth Dialog ... */
+    const [openAuthDialog, setOpenAuthDialog] = useState(false);
 
     const [error, setError] = useState<string | undefined>("");
     const [success, setSuccess] = useState<string | undefined>("");
@@ -82,9 +78,12 @@ const CreateLoaSubjectForm = forwardRef((props: CreateLoaSubjectProps, ref) => {
     const isSubmitting = useRef(false); // Track submission status
     const [loadingCreateRequestHeader, setLoadingCreateRequestHeader] = useState(false);
 
-    /* ... auth Dialog ... */
-    const [openAuthDialog, setOpenAuthDialog] = useState(false);
 
+    /* ... loadng create request header ... */
+    const [loaList, setLoaList] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>()
+    const loaListRef = useRef(loaList)
+    const [removeloaList, setRemoveLoaList] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>()
+    const removeloaListRef = useRef(removeloaList)
     /* .... Form ... */
     /* ... create loa list form ... */
 
@@ -704,7 +703,7 @@ const CreateLoaSubjectForm = forwardRef((props: CreateLoaSubjectProps, ref) => {
                 <div className="w-full mt-5">
                     {/* panel setting */}
                     <FormProvider {...formCreateListSubjectLoa}>
-                        <Form {...formCreateListSubjectLoa}>
+                        
                             <form
                                 onSubmit={async (e) => {
                                     e.preventDefault();
@@ -756,12 +755,12 @@ const CreateLoaSubjectForm = forwardRef((props: CreateLoaSubjectProps, ref) => {
                                     />
                                 </div>
                             </form>
-                        </Form>
+                        
                     </FormProvider>
 
                     {/* เพิ่มผู้อนุมัติ */}
                     <FormProvider {...formInsertLoa}>
-                        <Form {...formInsertLoa}>
+                        
                             <form
                                 onSubmit={async (e) => {
                                     e.preventDefault();   // Prevent default submission
@@ -836,7 +835,7 @@ const CreateLoaSubjectForm = forwardRef((props: CreateLoaSubjectProps, ref) => {
                                     </Button>
                                 </div>
                             </form>
-                        </Form>
+                        
                     </FormProvider>
                     {/* Table */}
                     <div className="rounded-md border mt-4">
