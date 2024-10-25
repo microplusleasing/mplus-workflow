@@ -2,6 +2,9 @@ import { returnResponseData } from "@/lib/http"
 import { NextResponse } from "next/server"
 import { getSession } from "@/lib/session"
 import { sqldb } from "@/lib/sqldb"
+import { maporacleuser } from "@/lib/oracle-mapping"
+import { IEmailcontext } from "@/interfaces/email/IEmailcontext"
+import { sendemail } from "@/lib/email"
 
 export const POST = async (request: Request): Promise<NextResponse> => {
     try {
@@ -28,16 +31,20 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             include: {
                 X_REQUEST_OTHER_DETAIL_COMMENT: {
                     orderBy:
-                    [
-                        { REWORK_ID: {
-                            sort: 'desc',
-                            nulls: 'last'
-                        } },
-                        { STAGE_FLOW: {
-                            sort: 'desc',
-                            nulls: 'last'
-                        } }
-                    ],
+                        [
+                            {
+                                REWORK_ID: {
+                                    sort: 'desc',
+                                    nulls: 'last'
+                                }
+                            },
+                            {
+                                STAGE_FLOW: {
+                                    sort: 'desc',
+                                    nulls: 'last'
+                                }
+                            }
+                        ],
                     take: 1, // get only recent comment
                     include: {
                         X_REQUEST_OTHER_DETAIL: true
@@ -81,18 +88,22 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         }
 
         if (header.STAGE_FLOW === 0) {
-            return returnResponseData(400, 'ไม่สามารถReworkได้เนื่องจากไม่มี comment ใน STAGE นี้', 400, [])
+            return returnResponseData(400, 'ไม่สามารถ Reworkได้เนื่องจากไม่มี comment ใน STAGE นี้', 400, [])
         }
 
         if (header.X_REQUEST_OTHER_DETAIL_COMMENT[0].STAGE_FLOW !== header.STAGE_FLOW) {
-            return returnResponseData(400, 'ไม่สามารถReworkได้เนื่องจากไม่มี comment ใน STAGE นี้', 400, [])
+            return returnResponseData(400, 'ไม่สามารถ Reworkได้เนื่องจากไม่มี comment ใน STAGE นี้', 400, [])
         }
 
-        if (!loalist.some(loa => loa.LOA_ID === header.X_REQUEST_OTHER_DETAIL_COMMENT[0].UPD_USER)) {
+        /* ... เช็คว่าเป็น line oa หรือไม่ แล้วถ้าเป็น user ตรงกับ loa_id ที่กำหนดหรือเปล่า ... */
+
+        const isLineoa = header.STAGE_FLOW === 1 && (header.LOA_ID === session.userdata.username)
+
+        if ((!loalist.some(loa => loa.LOA_ID === header.X_REQUEST_OTHER_DETAIL_COMMENT[0].UPD_USER)) && !isLineoa) {
             return returnResponseData(400, 'ยังไม่มีการ comment จากผู้Reworkใน STAGE นี้', 400, [])
         }
 
-        if (!loalist.some(loa => loa.LOA_ID === session.userdata.username)) {
+        if ((!loalist.some(loa => loa.LOA_ID === session.userdata.username)) && !isLineoa) {
             return returnResponseData(400, 'ไม่มีสิทธิ์ในการReworkใน STAGE นี้', 400, [])
         }
 
@@ -119,6 +130,45 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             return returnResponseData(400, 'ไม่สามารถ Rework ได้เนื่องจากยังไม่มีการ comment จากผู้ Rework ใน STAGE นี้', 400, [])
         }
 
+        /* ... ดึงค่า email ของ requester ... */
+
+        const request_username = header.REQUESTER
+
+        if (!request_username) {
+            return returnResponseData(400, `ไม่พบ username (requester) ภายใต้ x_REQUEST_OTHER_HEADER`, 400, [])
+        }
+
+        const request_maporacle = await maporacleuser(header, `REQUESTER`)
+
+        if (!request_maporacle) {
+            return returnResponseData(400, `ไม่เจอข้อมูลในระบบ oracle`, 400, [])
+        }
+
+        if (Array.isArray(request_maporacle)) {
+            return returnResponseData(400, `ข้อมูลในการ maporacleuser ผิดพลาด (type invalid)`, 400, [])
+        }
+
+        if (!request_maporacle.oracle_user.email) {
+            return returnResponseData(400, `ไม่พบข้อมูล Email ของ user ในระบบ oracle`, 400, [])
+        }
+
+        const request_email = request_maporacle.oracle_user.email
+
+        /* ... waiting send email flow (send email to requester when rework request) ... */
+        /* ... send Email ... */
+        const mailOptions: IEmailcontext = {
+            to: request_email,
+            subject: `Workflow คุณมีรายการคำขอ ${header.DOC_NO}`,
+            text: `You have a new request for approval. Please check the system.`,
+            html: `<b> คุณมีคำขอรอการพิจารณา ${header.DOC_NO} <br><br> อีเมลนี้ส่งด้วยระบบอัตโนมัติกรุณาอย่าตอบกลับ (no reply)</b>`
+        }
+
+        const emailsend = await sendemail(mailOptions)
+
+        if (emailsend.status !== 200) {
+            return returnResponseData(400, `ส่ง Email ไม่สำเร็จ : ${emailsend.message ?? `no error message`}`, 400, [])
+        }
+
         /* ... อัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER ... */
         const updateresult = await sqldb.$transaction(async (transaction) => {
             const updateheader = await transaction.x_REQUEST_OTHER_HEADER.update({
@@ -127,9 +177,10 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             })
 
             const updatecomment = await transaction.x_REQUEST_OTHER_DETAIL_COMMENT.update({
-                where: {COMMENT_ID: lastcomment.COMMENT_ID},
-                data: {IS_REWORK: true}
+                where: { COMMENT_ID: lastcomment.COMMENT_ID },
+                data: { IS_REWORK: true }
             })
+
 
             return { updateheader, updatecomment }
         });

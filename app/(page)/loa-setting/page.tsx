@@ -92,6 +92,9 @@ const LoaSettingPage = () => {
                 setLoasubjectlist_currentPage(res.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: res.responseData.data.pagecount })
                 setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+
+                console.log(`loasubjectlist_currentPage : ${loasubjectlist_currentPage}`)
+                console.log(`loasubjectlist_pageArrayCount : ${loasubjectlist_pageArrayCount}`)
             }
             setEditState(new Array(res.responseData.data.data.length).fill(false));
             setSuccess(true);
@@ -172,7 +175,6 @@ const LoaSettingPage = () => {
             }
 
             if (response.responseData.data.data.length > 0) {
-                console.log(response.responseData.data);
                 setLoasubjectlist(response.responseData.data);
                 setLoasubjectlist_currentPage(response.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })

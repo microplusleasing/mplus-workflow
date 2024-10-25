@@ -21,6 +21,7 @@ import { fetchapi, fetchapi_basic } from "@/lib/mssql-service";
 import { IResFetchdetailownedcommenthistorybyid } from "@/interfaces/apis/workflow-history/fetchdetailownedcommenthistorybyid/i-res-fetchdetailownedcommenthistorybyid";
 import { IResFetchownedhistoryrequestheaderlist } from "@/interfaces/apis/workflow-history/fetchownedhistoryrequestheaderlist/i-res-fetchownedhistoryrequestheaderlist";
 import { IReqfetchownedhistoryrequestheaderlist } from "@/interfaces/apis/workflow-history/fetchownedhistoryrequestheaderlist/i-req-fetchownedhistoryrequestheaderlist";
+import { IReqfetchhistoryrequestheaderlist } from "@/interfaces/apis/workflow/fetchhistoryrequestheaderlist/i-req-fetchhistoryreqeustheaderlist";
 
 // Client-side function to call the API route
 export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -225,8 +226,14 @@ export const fetchdetailapprovercommenthistorybyid = async (doc_id: string): Pro
     }), IResFetchdetailapprovercommenthistorybyid>(`/api/auth/fetchdetailapprovercommenthistorybyid?doc_id=${doc_id}`, 'GET');
 };
 
-export const fetchhistoryrequestheaderlist = async (requestData: { pageno: number, pagesize: number }): Promise<{ responseData: IResFetchhistoryrequestheaderlist, isError: boolean }> => {
-    return fetchapi<(X_REQUEST_OTHER_HEADER & { X_SUBJECT_LOA: { SUBJECT_NAME: string } })[], IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', requestData);
+export const fetchhistoryrequestheaderlist = async (req: IReqfetchhistoryrequestheaderlist): Promise<{ responseData: IResFetchhistoryrequestheaderlist, isError: boolean }> => {
+    return fetchapi_basic<{
+        data: (X_REQUEST_OTHER_HEADER & {X_SUBJECT_LOA: {SUBJECT_NAME: string}})[],
+        pagesize: number,
+        currentpage: number,
+        rowcount: number,
+        pagecount: number,
+    }, IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', req);
 };
 
 export const sendrequestheader = async (requestData: { doc_id: string }): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {

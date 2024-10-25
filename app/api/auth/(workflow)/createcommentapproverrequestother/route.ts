@@ -99,7 +99,11 @@ export async function POST(req: Request): Promise<NextResponse> {
             }
         })
 
-        if (!loa) {
+        /* ... เช็คว่าเป็น line oa หรือไม่ แล้วถ้าเป็น user ตรงกับ loa_id ที่กำหนดหรือเปล่า ... */
+
+        const isLineoa = header.STAGE_FLOW === 1 && (header.LOA_ID === session.userdata.username)
+
+        if (!loa && !isLineoa) {
             const responseData = {
                 status: 400,
                 message: 'LOA ไม่ตรงกับ user ที่มีสิทธิ์ comment ใน stage นี้',

@@ -49,7 +49,7 @@ export const POST = async (req: Request): Promise<NextResponse> => {
         if (typeof usernamecheck !== 'object' || Array.isArray(usernamecheck)) {
             const responseData = {
                 insert_valid: false,
-                message: `รูปแบบข้อมิลผิด ไม่สามารถตรวจ LOA_ID ในระบบได้`
+                message: `รูปแบบข้อมูลผิด ไม่สามารถตรวจ LOA_ID ในระบบได้`
             }
 
             return NextResponse.json(responseData, { status: 400 })

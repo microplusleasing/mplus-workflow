@@ -106,7 +106,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             return NextResponse.json({ error: 'ไม่พบข้อมูล UPD_USER ของ comment ล่าสุด' }, { status: 400 })
         }
         /* ... ดึงค่า subject_id จาก x_REQUEST_OTHER_HEADER ... */
-        let xRequestOtherHeader = await sqldb.x_REQUEST_OTHER_HEADER.findFirst({
+        let header = await sqldb.x_REQUEST_OTHER_HEADER.findFirst({
             where: {
                 DOC_ID: doc_id,
             },
@@ -115,7 +115,7 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             },
         });
 
-        let subjectId = xRequestOtherHeader?.SUBJECT_ID;
+        let subjectId = header?.SUBJECT_ID;
 
         if (!subjectId) {
             return NextResponse.json({ error: 'ไม่พบข้อมูล SUBJECT_ID จาก x_REQUEST_OTHER_HEADER' }, { status: 400 })
@@ -138,13 +138,19 @@ export const GET = async (req: Request): Promise<NextResponse> => {
         const isUserAuthorizedToComment = loaList.some(
             (loa) =>
                 loa.LOA_ID === session.userdata.username &&
-                xRequestOtherHeader?.STAGE_FLOW === loa.LOA_STAGE &&
+                header?.STAGE_FLOW === loa.LOA_STAGE &&
                 lastUpdUser !== session.userdata.username
         );
 
-        const isRequestisCommentMatchtoStage = xRequestOtherHeader?.STAGE_FLOW === detailCommentHistory[0].STAGE_FLOW
+        const isRequestisCommentMatchtoStage = header?.STAGE_FLOW === detailCommentHistory[0].STAGE_FLOW
 
-        const canAddComment = (isUserNotLastUpdater || isUserAuthorizedToComment) || !isRequestisCommentMatchtoStage;
+        /* ... เช็คว่าเป็น line oa หรือไม่ แล้วถ้าเป็น user ตรงกับ loa_id ที่กำหนดหรือเปล่า ... */
+
+        const isLineOa = header?.STAGE_FLOW === 1 && (header.LOA_ID === session.userdata.username)
+
+        const isLineOaComment = isLineOa && (lastUpdUser === session.userdata.username)
+
+        const canAddComment = ((isUserNotLastUpdater || isUserAuthorizedToComment) || !isRequestisCommentMatchtoStage) && !isLineOaComment
         const canEditComment = (lastUpdUser === session.userdata.username) && isRequestisCommentMatchtoStage;
 
         // Add the `can_add_comment` field to each item in detailCommentHistory

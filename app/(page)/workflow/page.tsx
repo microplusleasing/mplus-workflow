@@ -372,7 +372,9 @@ const WorkflowPage = () => {
                     setIsOpen={setOpenDialogHistoryRequestHeader}
                     dialogTitle="ประวัติรายการคำขอ"
                     dialogDescription="">
-                    <HistoryRequestHeader pagesize={10} />
+
+                    <HistoryRequestHeader />
+                    
                 </BaseDialog>
                 {/* Loading Dialog */}
                 <BaseDialog

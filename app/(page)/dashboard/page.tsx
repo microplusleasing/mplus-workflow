@@ -16,11 +16,11 @@ const DashboardPage = () => {
     return (
         <div>
             <HeaderBar pagename="Dashboard" isHomePage={true} />
-            <div className="flex flex-col items-center justify-center">
+            <div className="flex flex-col items-center justify-center min-h-screen">
                 {/* <Timeline /> */}
                 {configPageBtn.map((item) => (
                     <Button key={item.id}
-                        className="flex flex-row justify-center items-center mt-5 w-[95%]"
+                        className="w-[95%] md:w-[60%] flex flex-row justify-center items-center mt-5"
                         onClick={() => {
                             router.push(item.page_redirect)
                         }} >

@@ -193,8 +193,7 @@ export const createsubjectloalist = async (values: z.infer<typeof CreateLoaSubje
 };
 
 export const fetchloasubjectlist = async (req: IReqfetchloasubjectlist): Promise<{ responseData: IResFetchLoaSubjectList, isError: boolean }> => {
-    return fetchapi_basic<
-    {
+    return fetchapi_basic<{
         data: (X_SUBJECT_LOA & {
             X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[];
         })[],

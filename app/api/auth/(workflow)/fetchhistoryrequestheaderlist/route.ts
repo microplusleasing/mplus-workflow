@@ -18,15 +18,15 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         }
 
         const body = await request.json()
-        const { pagesize, pageno } = body
+        const { page_no, page_size } = body
 
-        if (!pagesize || !pageno) {
-            return NextResponse.json({ error: 'Invalid request (missing parameter pagesize or pageno' }, { status: 400 })
+        if (!page_no || !page_size) {
+            return NextResponse.json({ error: 'Invalid request (missing parameter page_size or page_no' }, { status: 400 })
         }
 
         const historyRequestHeader = await sqldb.x_REQUEST_OTHER_HEADER.findMany({
-            take: pagesize,
-            skip: pagesize * (pageno - 1),
+            take: page_size,
+            skip: page_size * (page_no - 1),
             orderBy: {
                 DOC_ID: 'desc'
             }, where: {
@@ -34,7 +34,7 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 STAGE_FLOW: {
                     not: null
                 }
-            },include: {
+            }, include: {
                 X_SUBJECT_LOA: {
                     select: {
                         SUBJECT_NAME: true
@@ -43,11 +43,29 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             }
         })
 
+        // Get total number of rows (rowcount)
+        const rowcount = await sqldb.x_SUBJECT_LOA.count();
+
+        // Calculate the total number of pages (pagecount)
+        const pagecount = Math.ceil(rowcount / page_size);
+
         if (historyRequestHeader.length === 0) {
             return NextResponse.json({ error: 'No data found' }, { status: 404 })
         }
 
-        return NextResponse.json(historyRequestHeader, { status: 200 })
+        const responseData = {
+            status: 200,
+            message: 'ดึงข้อมูลสำเร็จ',
+            data: {
+                data: historyRequestHeader,
+                pagesize: page_size,
+                currentpage: page_no,
+                rowcount: rowcount,
+                pagecount: pagecount,
+            }
+        }
+
+        return NextResponse.json(responseData, { status: 200 })
 
     } catch (e: any) {
         const responseData = {
