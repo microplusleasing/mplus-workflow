@@ -75,6 +75,7 @@ export const POST = async (req: any): Promise<NextResponse> => {
                     SUBJECT_NAME: subject_name_field,
                     LOA_COUNT: subject_loa_list_field.length,
                     UPD_USER: upd_user,
+                    IS_ACTIVE: true,
                     CREATED_TIME: current_date
                 }
             })

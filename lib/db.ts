@@ -28,6 +28,7 @@ type ResultOrError = Result | Failure;
 // Function to establish a new connection
 const createNewConnection = async (): Promise<oracledb.Connection> => {
     // Initialize Oracle client if not already done
+    // oracledb.initOracleClient({ libDir: process.env.ORACLE_CLIENT });
     oracledb.initOracleClient({ libDir: "" });
 
     const connection = await oracledb.getConnection(databaseConfig);
@@ -59,6 +60,7 @@ export const getDbConnection = async (): Promise<ResultOrError> => {
 
     try {
         // Initialize Oracle client if not already done
+        // oracledb.initOracleClient({ libDir: process.env.ORACLE_CLIENT });
         oracledb.initOracleClient({ libDir: "" });
 
         const connection = await oracledb.getConnection(databaseConfig);

@@ -2,19 +2,21 @@
 
 import HeaderBar from "@/components/custom/header-bar";
 import { useEffect, useRef, useState } from "react";
-import { fetchloasubjectlist } from "@/lib/setting-loa-service";
+import { deletesubjectloa, fetchloasubjectlist } from "@/lib/setting-loa-service";
 import { X_SUBJECT_LOA, X_SUBJECT_LOA_LIST } from "@prisma/client";
 import { LoaSubjectTable } from "@/components/custom/loa-setting/loa-subject-table";
 import { IOracleUser } from "@/lib/oracle-mapping";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
-import { Pencil2Icon, ListBulletIcon } from "@radix-ui/react-icons";
+import { Pencil2Icon, ListBulletIcon, TrashIcon } from "@radix-ui/react-icons";
 import { BaseDialog } from "@/components/dialog/base-dialog";
 import { BarLoader, BeatLoader } from "react-spinners";
 import CreateLoaSubjectForm from "@/components/forms/form-create-loa-subject";
 import { AuthDialog } from "@/components/dialog/auth-dialog";
 import { CustomPagination } from "@/components/custom/custom-pagination";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { ConfirmDialog } from "@/components/dialog/confirm-dialog";
+import { string } from "zod";
 
 const LoaSettingPage = () => {
     /* ... auth Dialog ... */
@@ -46,6 +48,19 @@ const LoaSettingPage = () => {
     const [openDialogCreateSubjectLoa, setOpenDialogCreateSubjectLoa] = useState(false);
     const formRef = useRef<{ handleSubmitForm: () => void, isValid: boolean, createSuccess: boolean }>(null)
     const [isFormValid, setIsFormValid] = useState(false);
+
+    /* ... delete Loa list ... */
+    const [openDialogDeleteSubjectLoa, setOpenDialogDeleteSubjectLoa] = useState(false)
+
+    /*... loading dialog ... */
+    const [loadingDialog, setLoadingDialog] = useState(false);
+
+    const [dialogDelete, setDialogDelete] = useState<
+        {
+            dialogTitle: string
+            dialogDescription: string
+            onConfirm: () => Promise<void>
+        } | undefined>(undefined)
 
     useEffect(() => {
 
@@ -108,6 +123,68 @@ const LoaSettingPage = () => {
     const handleOnCLickEditLoa = async (index: number) => {
         setEditState((prev) =>
             prev.map((editState, i) => (i === index ? !editState : editState)))
+    }
+
+    const handleOnclickDeleateLoa = async (item: X_SUBJECT_LOA & {
+        X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[];
+    }) => {
+
+        setDialogDelete({
+            dialogDescription: `ท่านต้องการที่จะลบรายการ ${item.SUBJECT_NAME} ใช่หรือไม่`,
+            dialogTitle: `ยืนยันการลบรายการคำขอ`,
+            onConfirm: async () => {
+                deleteSubjectLoa(item.SUBJECT_ID)
+            }
+        })
+        setOpenDialogDeleteSubjectLoa(true)
+    }
+
+    const deleteSubjectLoa = async (subject_id: string) => {
+        setLoadingDialog(true)
+        console.log(`subject_id when delete is : ${subject_id}`)
+
+        const res = await deletesubjectloa({ subject_id: subject_id })
+        if (res.responseData.status === 403) {
+            setOpenAuthDialog(true)
+        }
+
+        if (res.isError) {
+            setLoadingDialog(false)
+            toast({
+                title: `ผิดพลาด ❌`,
+                description: `${res.responseData.message ?? `ลบรายการไม่สำเร็จ !`}`,
+                duration: 4000
+            })
+        }
+
+        if (res.responseData.status !== 200) {
+            setLoadingDialog(false)
+            toast({
+                title: `ผิดพลาด ❌`,
+                description: `${res.responseData.message ?? `ลบรายการไม่สำเร็จ !`}`,
+                duration: 4000
+            })
+        }
+
+        if (res.responseData.delete_status === false) {
+            setLoadingDialog(false)
+            toast({
+                title: `ผิดพลาด ❌`,
+                description: `${res.responseData.message ?? `ลบรายการไม่สำเร็จ !`}`,
+                duration: 4000
+            })
+        }
+
+        if (res.responseData.delete_status === true) {
+            toast({
+                title: `สำเร็จ ✅`,
+                description: `${res.responseData.message ?? `ลบรายการสำเร็จ !`}`,
+                duration: 4000
+            })
+
+            fetchData(loasubjectlist_currentPage)
+            setLoadingDialog(false)
+        }
     }
 
     const handleCancleEdit = async (
@@ -362,16 +439,33 @@ const LoaSettingPage = () => {
                                                     <p className="text-lg w-[90%] text-left">
                                                         {/* {item.SUBJECT_NAME} */}
                                                     </p>
+
+
                                                     {!editState[i] && (
-                                                        <Button
-                                                            size="lg"
-                                                            onClick={() => {
-                                                                handleOnCLickEditLoa(i)
-                                                            }}
-                                                        >
-                                                            <Pencil2Icon className="h-4 w-4 mr-2" />
-                                                            แก้ไข
-                                                        </Button>
+                                                        <div className="flex flex-row-reverse gap-x-3">
+                                                            <div>
+                                                                <Button
+                                                                    size="lg"
+                                                                    onClick={() => {
+                                                                        handleOnCLickEditLoa(i)
+                                                                    }}
+                                                                >
+                                                                    <Pencil2Icon className="h-4 w-4 mr-2" />
+                                                                    แก้ไข
+                                                                </Button>
+                                                            </div>
+                                                            <div>
+                                                                <Button
+                                                                    size="lg"
+                                                                    onClick={() => {
+                                                                        handleOnclickDeleateLoa(item)
+                                                                    }}
+                                                                >
+                                                                    <TrashIcon className="h-4 w-4 mr-2" />
+                                                                    ลบรายการคำขอ
+                                                                </Button>
+                                                            </div>
+                                                        </div>
                                                     )}
                                                 </div>
                                                 <div className="flex flex-col items-center justify-center w-full">
@@ -444,6 +538,29 @@ const LoaSettingPage = () => {
                         onFormCreateSuccess={handleFormCreateSubjectLoaSuccess}
                         onLoading={handleLoadingCreateSubjectLoaList}
                     />
+                </BaseDialog>
+                {/* Dialog Confirm ลบรายการคำขอ */}
+                {dialogDelete && (
+                    <ConfirmDialog
+                        isOpen={openDialogDeleteSubjectLoa}
+                        setIsOpen={setOpenDialogDeleteSubjectLoa}
+                        dialogTitle={dialogDelete.dialogTitle}
+                        dialogDescription={[dialogDelete.dialogDescription]}
+                        onConfirm={dialogDelete?.onConfirm}
+                    />
+                )}
+                {/* Loading Dialog */}
+                <BaseDialog
+                    disableClickOutside={true}
+                    disableCloseButton={true}
+                    dialogTitle="กรุณารอสักครู่"
+                    dialogDescription=""
+                    isOpen={loadingDialog}
+                    setIsOpen={() => false}
+                >
+                    <div className="flex items-center justify-center h-[120px]">
+                        <BeatLoader />
+                    </div>
                 </BaseDialog>
             </div>
             {/* Auth dialog */}

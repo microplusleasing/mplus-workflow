@@ -27,6 +27,9 @@ export const POST = async (req: Request): Promise<NextResponse> => {
         }
 
         const loasubject = await sqldb.x_SUBJECT_LOA.findMany({
+            where: {
+                IS_ACTIVE: true
+            },
             take: page_size,
             skip: page_size * (page_no - 1),
             include: {

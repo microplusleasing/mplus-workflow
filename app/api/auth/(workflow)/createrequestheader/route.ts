@@ -55,6 +55,12 @@ export async function POST(req: any): Promise<NextResponse> {
             return NextResponse.json({ error: 'ไม่พบข้อมูล LOA' }, { status: 404 });
         }
 
+        /* .... check x_SUBJECT_LOA is still active (require on 31/10/2024) .... */
+
+        if (loa.IS_ACTIVE !== true) {
+            return NextResponse.json({ error: `รายการหัวข้อคำขอไม่ได้ Active อยู่ ไม่สามารถสร้างคำขอนี้ได้`}, {status: 400})
+        }
+
         /* ... check each stage is loa 0 or not ... */
         let is_loa: boolean = false
         const loaListStage1 = await sqldb.x_SUBJECT_LOA_LIST.findUnique({ where: { SUBJECT_ID_LOA_STAGE: { SUBJECT_ID: subject_id_field, LOA_STAGE: 1 } } });

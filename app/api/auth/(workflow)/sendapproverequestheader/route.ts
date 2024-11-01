@@ -138,11 +138,11 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             const loa_maporacle = await maporacleuser(loa, `LOA_ID`)
 
             if (!loa_maporacle) {
-                return returnResponseData(400, `ไม่เจอข้อมูลในระบบ oracle`, 400, [])
+                return returnResponseData(400, `ไม่เจอข้อมูล LOA_ID ในระบบ oracle`, 400, [])
             }
 
             if (Array.isArray(loa_maporacle)) {
-                return returnResponseData(400, `ข้อมูลในการ maporacleuser ผิดพลาด (type invalid)`, 400, [])
+                return returnResponseData(400, `ข้อมูลในการ maporacleuser (loa) ผิดพลาด (type invalid)`, 400, [])
             }
 
             if (!loa_maporacle.oracle_user.email) {
@@ -160,12 +160,43 @@ export const POST = async (request: Request): Promise<NextResponse> => {
                 html: `<b> คุณมีคำขอรอการพิจารณา ${header.DOC_NO} <br><br> อีเมลนี้ส่งด้วยระบบอัตโนมัติกรุณาอย่าตอบกลับ (no reply)</b>`
             }
 
-            const emailsend = await sendemail(mailOptions)
+            const emailsendtoapprover = await sendemail(mailOptions)
 
-            if (emailsend.status !== 200) {
-                return returnResponseData(400, `ส่ง Email ไม่สำเร็จ : ${emailsend.message ?? `no error message`}`, 400, [])
+            if (emailsendtoapprover.status !== 200) {
+                return returnResponseData(400, `ส่ง Email ไปยัง approver ไม่สำเร็จ : ${emailsendtoapprover.message ?? `no error message`}`, 400, [])
             }
-            
+
+        } else {
+            /* ... send email to request if is_last_loa === true (requirement add at 31/10/2024) ... */
+
+            const header_maporacle = await maporacleuser(header, `REQUESTER`)
+
+            if (!header_maporacle) {
+                return returnResponseData(400, `ไม่เจอข้อมูล REQEUSTER ในระบบ oracle`, 400, [])
+            }
+
+            if (Array.isArray(header_maporacle)) {
+                return returnResponseData(400, `ข้อมูลในการ maporacleuser (header) ผิดพลาด (type invalid)`, 400, [])
+            }
+
+            if (!header_maporacle.oracle_user.email) {
+                return returnResponseData(400, `ไม่พบข้อมูล Email ของ user ในระบบ oracle`, 400, [])
+            }
+
+            const requester_email = header_maporacle.oracle_user.email
+
+            const mailtorequesterOptions: IEmailcontext = {
+                to: requester_email,
+                subject: `Workflow รายการคำขอ ${header.DOC_NO} ได้รับการอนุมัติเรียบร้อยแล้ว`,
+                text: `Workflow รายการคำขอ ${header.DOC_NO} ได้รับการอนุมัติเรียบร้อยแล้ว`,
+                html: `<b> Workflow รายการคำขอ ${header.DOC_NO} ได้รับการอนุมัติเรียบร้อยแล้ว <br><br> อีเมลนี้ส่งด้วยระบบอัตโนมัติกรุณาอย่าตอบกลับ (no reply)</b>`
+            }
+
+            const emailsendtorequester = await sendemail(mailtorequesterOptions)
+
+            if (emailsendtorequester.status !== 200) {
+                return returnResponseData(400, `ส่ง Email ไปยัง requester ไม่สำเร็จ : ${emailsendtorequester.message ?? `no error message`}`, 400, [])
+            }
         }
 
         /* ... อัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER ... */
@@ -180,6 +211,8 @@ export const POST = async (request: Request): Promise<NextResponse> => {
 
             return [updateheader]
         })
+
+
 
         if (!updateresult) {
             return returnResponseData(500, 'ไม่สามารถอัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER ได้', 500, [])

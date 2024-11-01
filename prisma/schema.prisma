@@ -51,6 +51,7 @@ model X_SUBJECT_LOA {
   UPD_USER               String?                  @db.NVarChar(10)
   CREATED_TIME           DateTime?                @default(now(), map: "DF__X_SUBJECT__CREAT__24927208") @db.DateTime
   UPDATED_TIME           DateTime?                @db.DateTime
+  IS_ACTIVE              Boolean?
   X_REQUEST_OTHER_HEADER X_REQUEST_OTHER_HEADER[]
   X_SUBJECT_LOA_LIST     X_SUBJECT_LOA_LIST[]
   X_SUBJECT_LOA_TAIL     X_SUBJECT_LOA_TAIL?

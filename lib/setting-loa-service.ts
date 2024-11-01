@@ -11,6 +11,8 @@ import { IReqmaporacleuserbyusername } from "@/interfaces/apis/loa-setting/mapor
 import { IResmaporacleuserbyusername } from "@/interfaces/apis/loa-setting/maporacleuserbyusername/i-res-maporacleuserbyusername";
 import { IReqcreatesubjectloalist } from "@/interfaces/apis/loa-setting/createsubjectloalist/i-res-createsubjectloalist";
 import { IReqfetchloasubjectlist } from "@/interfaces/apis/loa-setting/fetchloasubjectlist/i-req-fetchloasubjectlist";
+import { IResdeletesubjectloa } from "@/interfaces/apis/loa-setting/deletesubjectloa/i-res-deletesubjectloa";
+import { IReqdeletesubjectloa } from "@/interfaces/apis/loa-setting/deletesubjectloa/i-req-deletesubjectloa";
 
 export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyusername) => {
     try {
@@ -186,6 +188,49 @@ export const createsubjectloalist = async (values: z.infer<typeof CreateLoaSubje
             responseData: {
                 update_status: false,
                 message: `Error (createsubjectloalist) : ${e.message}`
+            },
+            isError: true
+        };
+    }
+};
+
+export const deletesubjectloa = async (req: IReqdeletesubjectloa) => {
+    try {
+        const response = await fetch(`/api/auth/deletesubjectloa`, {
+            method: `POST`,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(req) // Ensure the `values` object matches the schema
+        });
+
+        const responseResult = await response.json() as IResdeletesubjectloa;
+
+        if (!response.ok) {
+            return {
+                responseData: {
+                    delete_status: false,
+                    message: responseResult.message ?? `API Error`,
+                    status: response.status
+                },
+                isError: true
+            };
+        }
+
+        return {
+            responseData: {
+                delete_status: responseResult.delete_status,
+                message: responseResult.message,
+                status: response.status
+            },
+            isError: false
+        };
+
+    } catch (e: any) {
+        return {
+            responseData: {
+                delete_status: false,
+                message: `Error (deletesubjectloa) : ${e.message}`
             },
             isError: true
         };
