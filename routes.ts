@@ -5,7 +5,8 @@
 export const apiPublicRoutes = [
     "/api/login",
     "/api/fetchloabyusername",
-    "/api/fetchrequestheader"
+    "/api/fetchrequestheader",
+    "/api/testapi"
 ]
 
 /**
@@ -40,7 +41,7 @@ export const LOGIN_PAGE = "/login"
  * @type {string}
  */
 export const oracleAuthRoute = [
-    "/oracle-token-authoriz"
+    "/oracle-token-authorize"
 ]
 
 /**

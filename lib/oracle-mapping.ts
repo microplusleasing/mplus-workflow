@@ -118,10 +118,10 @@ export async function maporacleuser<T>(
 /**
  * Mapping data Username from Oracle (multiple fields)
  */
-export async function maporacleuserArray<T>(
+export async function maporacleuserArray<T, S extends string>(
     data: T | T[],  // Accepts both an array or an object
-    mappings: { obj_name: string; fieldname: keyof T }[]  // Array of mappings for each field
-): Promise<(T & Record<string, IOracleUser>) | (T & Record<string, IOracleUser>)[]> {
+    mappings: { obj_name: S; fieldname: keyof T }[]  // Array of mappings for each field
+): Promise<(T & Record<S, IOracleUser>) | (T & Record<S, IOracleUser>)[]> {
     let connectiondb = await getDbConnection();
 
     if (!connectiondb.success) {
@@ -129,14 +129,14 @@ export async function maporacleuserArray<T>(
         const emptyUser = { full_name: '', first_name: '', last_name: '' };
         if (Array.isArray(data)) {
             return data.map(item => {
-                let newItem = { ...item } as T & Record<string, IOracleUser>;
+                let newItem = { ...item } as T & Record<S, IOracleUser>;
                 mappings.forEach(({ obj_name }) => {
                     (newItem as any)[obj_name] = emptyUser;
                 });
                 return newItem;
-            }) as (T & Record<string, IOracleUser>)[];
+            }) as (T & Record<S, IOracleUser>)[];
         }
-        let newItem = { ...data } as T & Record<string, IOracleUser>;
+        let newItem = { ...data } as T & Record<S, IOracleUser>;
         mappings.forEach(({ obj_name }) => {
             (newItem as any)[obj_name] = emptyUser;
         });
@@ -210,8 +210,8 @@ export async function maporacleuserArray<T>(
     }
 
     // Helper function to map a single record
-    const mapSingleRecord = (record: T): T & Record<string, IOracleUser> => {
-        let newRecord = { ...record } as T & Record<string, IOracleUser>;
+    const mapSingleRecord = (record: T): T & Record<S, IOracleUser> => {
+        let newRecord = { ...record } as T & Record<S, IOracleUser>;
         mappings.forEach(({ obj_name, fieldname }) => {
             const username = record[fieldname] as unknown as string;
             (newRecord as any)[obj_name] = oracleUsersMap[username] || { full_name: '', first_name: '', last_name: '' };
