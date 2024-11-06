@@ -41,6 +41,7 @@ const LoaSettingPage = () => {
     const [success, setSuccess] = useState(false);
     const [error, setError] = useState<string | undefined>(undefined);
     const [editState, setEditState] = useState<boolean[]>([]);
+    const [isDataEdit, setIsDataEdit] = useState<boolean[]>([]);
     const [loading, setLoading] = useState<boolean>(false)
 
     /* ... create Loa list ... */
@@ -112,6 +113,7 @@ const LoaSettingPage = () => {
                 console.log(`loasubjectlist_pageArrayCount : ${loasubjectlist_pageArrayCount}`)
             }
             setEditState(new Array(res.responseData.data.data.length).fill(false));
+            setIsDataEdit(new Array(res.responseData.data.data.length).fill(false));
             setSuccess(true);
         } catch (e: any) {
             // handle error
@@ -386,6 +388,11 @@ const LoaSettingPage = () => {
         setLoadingCreateLoa(loading)
     }
 
+    const handleDataEditChange = (isedit: boolean, index: number) => {
+        setIsDataEdit((prev) =>
+            prev.map((item, i) => (i === index ? isedit : item)))
+    }
+
     return (
         <>
             <div className="flex flex-col items-center justify-center w-full">
@@ -476,7 +483,9 @@ const LoaSettingPage = () => {
                                                         currentpage={loasubjectlist_currentPage}
                                                         index={i}
                                                         isEdit={editState[i]}
+                                                        isDataEdit={isDataEdit[i]}
                                                         closeEdit={handleCancleEdit}
+                                                        onDataEditChange={handleDataEditChange}
                                                     />
                                                 </div>
                                             </AccordionContent>

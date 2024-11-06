@@ -83,6 +83,7 @@ interface LoaSubjectTableProps {
   currentpage: number,
   index: number,
   isEdit: boolean,
+  isDataEdit: boolean,
   closeEdit: (
     close: boolean,
     status: 'success' | 'error' | 'close',
@@ -90,7 +91,8 @@ interface LoaSubjectTableProps {
     resultUpdate: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] | null,
     message: string,
     index: number
-  ) => void
+  ) => void,
+  onDataEditChange: (editstate: boolean, index: number) => void
 }
 
 export function LoaSubjectTable(
@@ -100,7 +102,9 @@ export function LoaSubjectTable(
     currentpage,
     index,
     isEdit,
-    closeEdit
+    isDataEdit,
+    closeEdit,
+    onDataEditChange
   }: LoaSubjectTableProps
 ) {
 
@@ -121,7 +125,6 @@ export function LoaSubjectTable(
   const tempDataTableRef = useRef(tempDataTable);
   const [tempRemoveLoa, setTempRemoveLoa] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] | null>(null)
   const tempRemoveLoaRef = useRef(tempRemoveLoa);
-  const [isDataEdit, setIsDataEdit] = useState(false)
   const dataIds = React.useMemo<UniqueIdentifier[]>(
     () => tempDataTable?.map(({ LOA_ID }) => LOA_ID ?? ''),
     [tempDataTable]
@@ -186,9 +189,9 @@ export function LoaSubjectTable(
   // Detect changes to the tempDataTable to toggle the edit state
   useEffect(() => {
     if (JSON.stringify(data) !== JSON.stringify(tempDataTable)) {
-      setIsDataEdit(true)
+      onDataEditChange(true, index)
     } else {
-      setIsDataEdit(false)
+      onDataEditChange(true, index)
     }
 
     tempDataTableRef.current = tempDataTable;
@@ -214,6 +217,20 @@ export function LoaSubjectTable(
     setTempDataTable(data)
     formUpdateLoa.setValue('is_line_oa', isLineOaStatus)
   }, [data])
+
+  useEffect(() => {
+
+    if (isDataEdit) {
+      /* ... set index stage by sequence ... */
+      setTempDataTable((tempdata) => {
+        tempdata.map((item, index) => {
+          item.LOA_STAGE = index + 1
+          return item
+        })
+        return tempdata
+      })
+    }
+  }, [isDataEdit])
 
   // Cell Component
   const RowDragHandleCell = ({ rowId }: { rowId: string }) => {
@@ -352,8 +369,8 @@ export function LoaSubjectTable(
         if (!(newIndex === 0 && !data[0].LOA_ID)) {
 
           let dataarray = arrayMove(data, oldIndex, newIndex); // Reorder the items
-          let restatedata = dataarray.map((item, j) => {
-            item.LOA_STAGE = j + 1
+          let restatedata = dataarray.map((item, index_j) => {
+            item.LOA_STAGE = index_j + 1
             return item
           })
           return restatedata
@@ -524,7 +541,7 @@ export function LoaSubjectTable(
     // Reset to the original data
     const reState = originalData.map((item, i) => { item.LOA_STAGE = i + 1; return item })
     setTempDataTable(reState)
-    setIsDataEdit(false)
+    onDataEditChange(false, index)
     const isLineOaStatus = data.some((loalist, i) => i == 0 && !loalist.oracle_user.full_name)
     formUpdateLoa.setValue('is_line_oa', isLineOaStatus)
     closeEdit(true, 'close' , currentpage , null, 'close', index)
