@@ -113,8 +113,8 @@ const LoaSettingPage = () => {
 
             if (res.responseData.data.data.length > 0) {
                 console.log(res.responseData.data);
-                setLoasubjectlist(res.responseData.data);
-                setLoasubjectlisttemp(res.responseData.data)
+                setLoasubjectlist(structuredClone(res.responseData.data));
+                setLoasubjectlisttemp(structuredClone(res.responseData.data))
                 setLoasubjectlist_currentPage(res.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: res.responseData.data.pagecount })
                 setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
@@ -287,8 +287,8 @@ const LoaSettingPage = () => {
             }
 
             if (response.responseData.data.data.length > 0) {
-                setLoasubjectlist(response.responseData.data);
-                setLoasubjectlisttemp(response.responseData.data);
+                setLoasubjectlist(structuredClone(response.responseData.data));
+                setLoasubjectlisttemp(structuredClone(response.responseData.data))
                 setLoasubjectlist_currentPage(response.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
                 setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
@@ -333,8 +333,8 @@ const LoaSettingPage = () => {
             }
 
             if (response.responseData.data.data.length > 0) {
-                console.log(response.responseData.data);
-                setLoasubjectlist(response.responseData.data);
+                setLoasubjectlist(structuredClone(response.responseData.data));
+                setLoasubjectlisttemp(structuredClone(response.responseData.data))
                 setLoasubjectlist_currentPage(response.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
                 setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
@@ -380,8 +380,8 @@ const LoaSettingPage = () => {
 
             if (response.responseData.data.data.length > 0) {
                 console.log(response.responseData.data);
-                setLoasubjectlist(response.responseData.data);
-                setLoasubjectlisttemp(response.responseData.data);
+                setLoasubjectlist(structuredClone(response.responseData.data));
+                setLoasubjectlisttemp(structuredClone(response.responseData.data))
                 setLoasubjectlist_currentPage(response.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
                 setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
@@ -475,7 +475,7 @@ const LoaSettingPage = () => {
                     </div>
                 )}
 
-                {success && loasubjectlisttemp?.data.length !== 0 && !loading && (
+                {success && loasubjectlist && loasubjectlisttemp?.data.length !== 0 && !loading && (
                     <>
                         <Accordion type="single" collapsible className="w-full">
                             {loasubjectlisttemp?.data.map((item, i) => (
@@ -527,6 +527,7 @@ const LoaSettingPage = () => {
 
                                                     <LoaSubjectTable
                                                         data={item.X_SUBJECT_LOA_LIST}
+                                                        originalData={loasubjectlist.data[i].X_SUBJECT_LOA_LIST}
                                                         subject_id={item.SUBJECT_ID}
                                                         currentpage={loasubjectlist_currentPage}
                                                         index={i}

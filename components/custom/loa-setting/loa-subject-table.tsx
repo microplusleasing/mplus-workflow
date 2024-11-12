@@ -79,6 +79,7 @@ import { AuthDialog } from "@/components/dialog/auth-dialog"
 
 interface LoaSubjectTableProps {
   data: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[],
+  originalData: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[],
   subject_id: string,
   currentpage: number,
   index: number,
@@ -99,6 +100,7 @@ interface LoaSubjectTableProps {
 export function LoaSubjectTable(
   {
     data,
+    originalData,
     subject_id,
     currentpage,
     index,
@@ -121,7 +123,7 @@ export function LoaSubjectTable(
   const [isOpenInsertLoa, setIsOpenInsertLoa] = useState<boolean>(false)
 
   // Store the original data (this will not change)
-  const [originalData] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>(data)
+  // const [originalData] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>(data)
 
   const [tempDataTable, setTempDataTable] = useState<(X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[]>(data)
   const tempDataTableRef = useRef(tempDataTable);
