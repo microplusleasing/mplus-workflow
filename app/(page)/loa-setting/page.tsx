@@ -35,6 +35,15 @@ const LoaSettingPage = () => {
         rowcount: number,
         pagecount: number,
     } | undefined>(undefined);
+    const [loasubjectlisttemp, setLoasubjectlisttemp] = useState<{
+        data: (X_SUBJECT_LOA & {
+            X_SUBJECT_LOA_LIST: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[];
+        })[],
+        pagesize: number,
+        currentpage: number,
+        rowcount: number,
+        pagecount: number,
+    } | undefined>(undefined);
     const [loasubjectlist_currentPage, setLoasubjectlist_currentPage] = useState(1)
     const [loasubjectlist_pageArrayCount, setLoasubjectlist_pageArrayCount] = useState<[] | unknown[]>([])
 
@@ -105,6 +114,7 @@ const LoaSettingPage = () => {
             if (res.responseData.data.data.length > 0) {
                 console.log(res.responseData.data);
                 setLoasubjectlist(res.responseData.data);
+                setLoasubjectlisttemp(res.responseData.data)
                 setLoasubjectlist_currentPage(res.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: res.responseData.data.pagecount })
                 setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
@@ -199,11 +209,10 @@ const LoaSettingPage = () => {
     ) => {
 
         if (close) {
+
             setEditState((prev) =>
                 prev.map((editState, i) => (i === index ? !editState : editState)))
-        }
 
-        if (close) {
             if (status === 'error') {
                 toast({
                     title: `ผิดพลาด ❌`,
@@ -220,6 +229,30 @@ const LoaSettingPage = () => {
                     duration: 4000
                 })
             }
+
+            // if (status === 'close') {
+            //     setLoasubjectlisttemp((prev) => {
+            //         if (!prev || !loasubjectlist) return prev;
+
+            //         // Create a copy of `prev`
+            //         const updatedData = prev.data.map((item, i) => {
+            //             if (i === index) {
+            //                 // Return a new object with the updated X_SUBJECT_LOA_LIST for the specified index
+            //                 return {
+            //                     ...item,
+            //                     X_SUBJECT_LOA_LIST: prev.data[i].X_SUBJECT_LOA_LIST = loasubjectlist.data[i].X_SUBJECT_LOA_LIST
+            //                 };
+            //             } else {
+
+            //                 return item;
+            //             }
+            //             // Return the item as is for other indices
+            //         });
+
+            //         // Return the updated state
+            //         return { ...prev, data: updatedData };
+            //     });
+            // }
         }
     }
 
@@ -255,6 +288,7 @@ const LoaSettingPage = () => {
 
             if (response.responseData.data.data.length > 0) {
                 setLoasubjectlist(response.responseData.data);
+                setLoasubjectlisttemp(response.responseData.data);
                 setLoasubjectlist_currentPage(response.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
                 setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
@@ -347,6 +381,7 @@ const LoaSettingPage = () => {
             if (response.responseData.data.data.length > 0) {
                 console.log(response.responseData.data);
                 setLoasubjectlist(response.responseData.data);
+                setLoasubjectlisttemp(response.responseData.data);
                 setLoasubjectlist_currentPage(response.responseData.data.currentpage)
                 const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
                 setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
@@ -393,6 +428,19 @@ const LoaSettingPage = () => {
             prev.map((item, i) => (i === index ? isedit : item)))
     }
 
+    const handleDataTempChange = (data: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[], index: number) => {
+        setLoasubjectlisttemp((prev) => {
+            if (!prev) return prev;
+
+            prev.data.map((item, i) => {
+                if (i === index) {
+                    item.X_SUBJECT_LOA_LIST = data
+                }
+            })
+            return prev
+        })
+    }
+
     return (
         <>
             <div className="flex flex-col items-center justify-center w-full">
@@ -427,10 +475,10 @@ const LoaSettingPage = () => {
                     </div>
                 )}
 
-                {success && loasubjectlist?.data.length !== 0 && !loading && (
+                {success && loasubjectlisttemp?.data.length !== 0 && !loading && (
                     <>
                         <Accordion type="single" collapsible className="w-full">
-                            {loasubjectlist?.data.map((item, i) => (
+                            {loasubjectlisttemp?.data.map((item, i) => (
                                 <>
                                     <div key={i} className="flex flex-col items-center justify-center w-full">
                                         <AccordionItem className="w-[90%]" value={`item-${i + 1}`}>
@@ -486,6 +534,7 @@ const LoaSettingPage = () => {
                                                         isDataEdit={isDataEdit[i]}
                                                         closeEdit={handleCancleEdit}
                                                         onDataEditChange={handleDataEditChange}
+                                                        onDataChange={handleDataTempChange}
                                                     />
                                                 </div>
                                             </AccordionContent>

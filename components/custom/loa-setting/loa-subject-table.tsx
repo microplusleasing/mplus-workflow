@@ -92,7 +92,8 @@ interface LoaSubjectTableProps {
     message: string,
     index: number
   ) => void,
-  onDataEditChange: (editstate: boolean, index: number) => void
+  onDataEditChange: (editstate: boolean, index: number) => void,
+  onDataChange: (data: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[], index: number) => void
 }
 
 export function LoaSubjectTable(
@@ -104,7 +105,8 @@ export function LoaSubjectTable(
     isEdit,
     isDataEdit,
     closeEdit,
-    onDataEditChange
+    onDataEditChange,
+    onDataChange
   }: LoaSubjectTableProps
 ) {
 
@@ -181,6 +183,8 @@ export function LoaSubjectTable(
     trigger: triggerInsertLoa
   } = formInsertLoa
 
+  /* .... useEffect .... */
+
   useEffect(() => {
     setTempDataTable(data)
     formUpdateLoa.setValue(`is_line_oa`, isLineOaStatus)
@@ -188,12 +192,8 @@ export function LoaSubjectTable(
 
   // Detect changes to the tempDataTable to toggle the edit state
   useEffect(() => {
-    if (JSON.stringify(data) !== JSON.stringify(tempDataTable)) {
-      onDataEditChange(true, index)
-    } else {
-      onDataEditChange(true, index)
-    }
-
+    onDataEditChange(true, index)
+    onDataChange(tempDataTable, index)
     tempDataTableRef.current = tempDataTable;
 
     /* ... set data to from ... */
@@ -537,14 +537,14 @@ export function LoaSubjectTable(
   }
 
   // Handle reset when clicking "ยกเลิก"
-  const handleCancelEdit = () => {
+  const handleCancleEdit = () => {
     // Reset to the original data
     const reState = originalData.map((item, i) => { item.LOA_STAGE = i + 1; return item })
     setTempDataTable(reState)
     onDataEditChange(false, index)
     const isLineOaStatus = data.some((loalist, i) => i == 0 && !loalist.oracle_user.full_name)
     formUpdateLoa.setValue('is_line_oa', isLineOaStatus)
-    closeEdit(true, 'close' , currentpage , null, 'close', index)
+    closeEdit(true, 'close', currentpage, null, 'close', index)
   }
 
   /* ... handle insert new loa to list ... */
@@ -975,7 +975,7 @@ export function LoaSubjectTable(
                         type="button"
                         variant="outline"
                         size="lg"
-                        onClick={handleCancelEdit}
+                        onClick={handleCancleEdit}
                         disabled={loadingUpdateLoa}
                       >
                         ยกเลิก

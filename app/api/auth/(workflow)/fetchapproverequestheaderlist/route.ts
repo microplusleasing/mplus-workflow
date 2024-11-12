@@ -74,7 +74,6 @@ export const POST = async (req: Request): Promise<NextResponse> => {
     }
   });
 
-  console.log(`AAAA`, JSON.stringify(approveRequestOtherHeaderList))
 
   /* ... เพิ่ม field CAN_APPROVED ไปยัง approvedRequestHeaderList ... */
   const approveRequestOtherHeaderListWithCanApproved = approveRequestOtherHeaderList.map((item) => ({
