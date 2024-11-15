@@ -1,6 +1,8 @@
 import { sqldb } from "@/lib/sqldb";
 import { NextResponse } from "next/server";
 
+/* ... fetchsubjectmaster ... */
+
 export const GET = async (): Promise<NextResponse> => {
 
     const subjectArray = await sqldb.x_SUBJECT_LOA.findMany({

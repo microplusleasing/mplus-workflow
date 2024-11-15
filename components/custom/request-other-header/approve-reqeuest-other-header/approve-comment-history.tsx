@@ -206,7 +206,7 @@ const ApproveCommentHistory = ({
             )}
 
             {!showLoading && (
-                <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">ประวัติของ DOC_NO : {data.DOC_NO}</h3>
+                <h3 className="text-2xl text-gray-700 font-bold mb-6 ml-3">รายละเอียดของ DOC_NO : {data.DOC_NO}</h3>
             )}
 
             {/* add Comment button */}

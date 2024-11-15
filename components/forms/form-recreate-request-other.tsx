@@ -119,7 +119,7 @@ const RecreateRequestOther = forwardRef((props: RecreateRequestOtherProps, ref) 
                         name="request_detail_field"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>รายละเอียดคำขอ</FormLabel>
+                                <FormLabel>ความคิดเห็น</FormLabel>
                                 <FormControl>
                                     <Textarea
                                         {...field}

@@ -148,13 +148,13 @@ const EditRequestHeaderForm = forwardRef((props: EditRequestHeaderFormProps, ref
                         name="request_detail_field"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>รายละเอียดคำขอ</FormLabel>
+                                <FormLabel>ความคิดเห็น</FormLabel>
                                 <FormControl>
                                     <Textarea
                                         {...field}
                                         onChange={(e) => field.onChange(e.target.value)}
                                         disabled={loading || loadingEditRequestHeader}
-                                        placeholder="กรอกรายละเอียดของ request"
+                                        placeholder="กรอกความคิดเห็นของ request"
                                         rows={props.row}
                                     />
                                 </FormControl>

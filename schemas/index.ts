@@ -21,7 +21,7 @@ export const RequestHeaderSchema = z.object({
     subject_id_field: z.string().trim().min(1, { message: "เลือกประเภทคำขอที่ต้องการ" }),
     // รายละเอียดของ request
     request_detail_field: z.string().trim().min(1, {
-        message: "กรุณากรอกรายละเอียดของคำขอ"
+        message: "กรุณากรอกความคิดเห็นของคำขอ"
     }).max(4000, {
         message: "กรุณากรอกข้อมูลไม่เกิน 4000 ตัวอักษร"
     }),
@@ -47,7 +47,7 @@ export const EditRequestDetailSchema = z.object({
     detail_id_field: z.string().trim().optional(),
     // รายละเอียดของ request
     request_detail_field: z.string().trim().min(1, {
-        message: "กรุณากรอกรายละเอียดของคำขอ"
+        message: "กรุณากรอกความคิดเห็นของคำขอ"
     }).max(4000, {
         message: "กรุณากรอกข้อมูลไม่เกิน 4000 ตัวอักษร"
     }),
@@ -81,7 +81,7 @@ export const CommentRequestOtherCommentSchema = z.object({
 
 export const RecreateRequestOtherSchema = z.object({
     request_detail_field: z.string().trim().min(1, {
-        message: "กรุณากรอกรายละเอียดของคำขอ"
+        message: "กรุณากรอกความคิดเห็นของคำขอ"
     }).max(4000, {
         message: "กรุณากรอกข้อมูลไม่เกิน 4000 ตัวอักษร"
     }),

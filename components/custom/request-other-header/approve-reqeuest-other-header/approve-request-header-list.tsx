@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/workflow/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
-import { formatDate } from "@/lib/date";
+import { formatDate, formatHour } from "@/lib/date";
 import { ResetIcon, ArrowDownIcon, ArrowUpIcon, PaperPlaneIcon, TrashIcon } from "@radix-ui/react-icons";
 import { useState } from "react";
 import { BarLoader } from "react-spinners";
@@ -122,7 +122,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                             <CardContent>
                                 <div className="sm: space-y-3 md:space-y-0 md:flex md:flex-row md:justify-between">
                                     <div>
-                                        <p>วันที่สร้างรายการ : {apl.CREATED_TIME ? formatDate(apl.CREATED_TIME) : '-'}</p>
+                                        <p>วันที่สร้างรายการ : {apl.CREATED_TIME ? formatHour(apl.CREATED_TIME) : '-'}</p>
                                     </div>
                                     <div className="text-left">
                                         <p>ประเภทคำขอ : {apl.X_SUBJECT_LOA.SUBJECT_NAME}</p>

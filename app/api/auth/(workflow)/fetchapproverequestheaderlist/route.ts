@@ -3,6 +3,9 @@ import { sqldb } from "@/lib/sqldb";
 import { getSession } from "@/lib/session";
 import { maporacleuser } from '@/lib/oracle-mapping';
 
+
+/* ... fetchapproverequestheaderlist ... */
+
 export const POST = async (req: Request): Promise<NextResponse> => {
 
   const session = await getSession()
@@ -89,11 +92,15 @@ export const POST = async (req: Request): Promise<NextResponse> => {
       where: {
         DOC_NO: approveRequestOtherHeaderListWithCanApproved[i].DOC_NO,
         UPD_USER: username,
-        REWORK_ID: approveRequestOtherHeaderListWithCanApproved[i].REWORK_ID
+        REWORK_ID: approveRequestOtherHeaderListWithCanApproved[i].REWORK_ID,
+        AND: { STAGE_FLOW: { not: null } }
       }
     })
 
     if (requestOtherDetailComment.length > 0) {
+
+      // console.log(`heelo : ${JSON.stringify(requestOtherDetailComment)}`)
+
       approveRequestOtherHeaderListWithCanApproved[i].CAN_APPROVED = true
     } else {
       approveRequestOtherHeaderListWithCanApproved[i].CAN_APPROVED = false

@@ -3,6 +3,7 @@ import { getSession } from "@/lib/session";
 import { NextResponse } from "next/server";
 import { maporacleuser } from "@/lib/oracle-mapping";
 
+/*... fetchdetailapprovercommenthistorybyid ... */
 export const GET = async (req: Request): Promise<NextResponse> => {
 
     try {
@@ -150,7 +151,11 @@ export const GET = async (req: Request): Promise<NextResponse> => {
 
         const isLineOaComment = isLineOa && (lastUpdUser === session.userdata.username)
 
-        const canAddComment = ((isUserNotLastUpdater || isUserAuthorizedToComment) || !isRequestisCommentMatchtoStage) && !isLineOaComment
+        /* ... เช็คว่าเป็นการส่ง case มาหาตัวเองหรือเปล่าในกรณีที่ ผู้ขอกับผู้อนุมัติคนแรกเป็นคนเดียวกัน  ... */
+
+        const isRequestToSelf = (!detailCommentHistory[0].STAGE_FLOW && (lastUpdUser == session.userdata.username))
+
+        const canAddComment = ((((isUserNotLastUpdater || isUserAuthorizedToComment) || !isRequestisCommentMatchtoStage) && !isLineOaComment) || isRequestToSelf)
         const canEditComment = (lastUpdUser === session.userdata.username) && isRequestisCommentMatchtoStage;
 
         // Add the `can_add_comment` field to each item in detailCommentHistory

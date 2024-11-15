@@ -114,7 +114,7 @@ const CommentRequestOther = forwardRef((props: CommentRequestOtherProps, ref) =>
                         name="comment"
                         render={({ field }) => (
                             <FormItem>
-                                <FormLabel>รายละเอียดคำขอ</FormLabel>
+                                <FormLabel>ความคิดเห็น</FormLabel>
                                 <FormControl>
                                     <Textarea
                                         {...field}
