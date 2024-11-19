@@ -36,36 +36,41 @@ export const POST = async (req: any): Promise<NextResponse> => {
         }
 
         /* ... check permission for setting loa ... */
-        const userpermission = await sqldb.x_SETTING_PERMISSION.findUnique({
-            where: {
-                USER_LIST_ID: 'LOA_S_01',
-                PAGE_NAME: 'LOA_SETTING'
-            },
-            include: {
-                X_SETTING_USER_LIST: true
+
+        const mssql_permission = process.env.MSSQL_PERMISSION === 'Y' ? true : false;
+
+        if (mssql_permission) {
+            const userpermission = await sqldb.x_SETTING_PERMISSION.findUnique({
+                where: {
+                    USER_LIST_ID: 'LOA_S_01',
+                    PAGE_NAME: 'LOA_SETTING'
+                },
+                include: {
+                    X_SETTING_USER_LIST: true
+                }
+            })
+
+            if (!userpermission) {
+                return returnResponse(false, null, `ไม่พบการกำหนดสิทธิ์ในการทำรายการ`, 400)
             }
-        })
 
-        if (!userpermission) {
-            return returnResponse(false, null, `ไม่พบการกำหนดสิทธิ์ในการทำรายการ`, 400)
-        }
+            if (!userpermission.X_SETTING_USER_LIST) {
+                return returnResponse(false, null, `ไม่พบรายการกำหนดสิทธิ์ผู้ใช้งานภายใต้หน้านี้`, 400)
+            }
 
-        if (!userpermission.X_SETTING_USER_LIST) {
-            return returnResponse(false, null, `ไม่พบรายการกำหนดสิทธิ์ผู้ใช้งานภายใต้หน้านี้`, 400)
-        }
+            const matchpermissionuser = userpermission.X_SETTING_USER_LIST.some((item) => item.USER_ID == session.userdata.username)
+            const crud_perm = userpermission.X_SETTING_USER_LIST.find((item) => item.USER_ID == session.userdata.username)
 
-        const matchpermissionuser = userpermission.X_SETTING_USER_LIST.some((item) => item.USER_ID == session.userdata.username)
-        const crud_perm = userpermission.X_SETTING_USER_LIST.find((item) => item.USER_ID == session.userdata.username)
+            if (!matchpermissionuser) {
+                return returnResponse(false, null, `username : ${session.userdata.username} ไม่มีการกำหนดค่าสิทธิ์ในการทำรายการในหน้านี้`, 400)
+            }
+            if (!crud_perm) {
+                return returnResponse(false, null, `username : ${session.userdata.username} ไม่มีการกำหนดค่าสิทธิ์ในการทำรายการในหน้านี้`, 400)
+            }
 
-        if (!matchpermissionuser) {
-            return returnResponse(false, null, `username : ${session.userdata.username} ไม่มีการกำหนดค่าสิทธิ์ในการทำรายการในหน้านี้`, 400)
-        }
-        if (!crud_perm) {
-            return returnResponse(false, null, `username : ${session.userdata.username} ไม่มีการกำหนดค่าสิทธิ์ในการทำรายการในหน้านี้`, 400)
-        }
-
-        if (!crud_perm.IS_UPDATE) {
-            return returnResponse(false, null, `username : ${session.userdata.username} ไม่มีสิทธิ์ update`, 400)
+            if (!crud_perm.IS_UPDATE) {
+                return returnResponse(false, null, `username : ${session.userdata.username} ไม่มีสิทธิ์ update`, 400)
+            }
         }
 
         /* ... อัพเดท x_subject_loa (loa_count, updated_time) , และลบ x_subject_loa_list และสร้างใหม่ ... */

@@ -27,10 +27,15 @@ import OwnedRequestHeaderList from "@/components/custom/request-other-header/own
 import { IResFetchapproverequestheaderlist } from "@/interfaces/apis/workflow/fetchapproverequestheaderlist/i-res-fetchapproverequestheaderlist";
 import ApproveRequestHeaderList from "@/components/custom/request-other-header/approve-reqeuest-other-header/approve-request-header-list";
 import { AuthDialog } from "@/components/dialog/auth-dialog";
+import { checkoraclepermissionmenuid } from "@/lib/setting-loa-service";
+import { PermissionDialog } from "@/components/dialog/permission-dialog";
 
 const WorkflowPage = () => {
     /* ... auth Dialog ... */
     const [openAuthDialog, setOpenAuthDialog] = useState(false);
+
+    /* ... permission dialog ... */
+    const [openPermissionDialog, setOpenPermissionDialog] = useState<boolean>(false)
 
     const { toast } = useToast();
     /* ... for x_REQUEST_OTHER_HEADER ... */
@@ -75,12 +80,30 @@ const WorkflowPage = () => {
     const fetchData = async () => {
 
         forkJoin([
+            checkoraclepermissionmenuid({ menuid: '9101' }),
             fetchownedrequestheaderlist(),
             fetchapproverequestheaderlist()
         ]).subscribe({
             next: (response) => {
 
-                const [owned, approve] = response;
+                const [res_permission, owned, approve] = response;
+
+                /* ... permission ... */
+
+                if (res_permission.isError) {
+                    setOpenPermissionDialog(true)
+                    return;
+                }
+
+                if (res_permission.responseData.status !== 200) {
+                    setOpenPermissionDialog(true)
+                    return;
+                }
+
+                if (res_permission.responseData.data.au_open !== 'Y') {
+                    setOpenPermissionDialog(true)
+                    return;
+                }
 
                 if (owned.responseData.status === 403 || approve.responseData.status === 403) {
                     setOpenAuthDialog(true)
@@ -374,7 +397,7 @@ const WorkflowPage = () => {
                     dialogDescription="">
 
                     <HistoryRequestHeader />
-                    
+
                 </BaseDialog>
                 {/* Loading Dialog */}
                 <BaseDialog
@@ -392,6 +415,8 @@ const WorkflowPage = () => {
             </div >
             {/* Auth Dialog */}
             <AuthDialog isOpen={openAuthDialog}></AuthDialog>
+            {/* Permission Dialog */}
+            <PermissionDialog isOpen={openPermissionDialog} />
         </>
     );
 }

@@ -127,26 +127,32 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
             <div className="flex flex-row-reverse space-x-reverse space-x-4">
                 {!isMobile && (
                     <>
-                        <Button
-                            variant="outline"
-                            size="icon"
-                            onClick={() => {
-                                handleOpenDialog("logout")
-                            }}
-                        >
-                            <ExitIcon className="h-4 w-4 text-gray-500" />
-                        </Button>
-                        {(isWeb && !isHomePage) && (
+                        {false && (
                             <>
                                 <Button
                                     variant="outline"
                                     size="icon"
                                     onClick={() => {
-                                        handleOpenDialog("gohome")
+                                        handleOpenDialog("logout")
                                     }}
                                 >
-                                    <HomeIcon className="h-4 w-4 text-gray-500" />
+                                    <ExitIcon className="h-4 w-4 text-gray-500" />
                                 </Button>
+                            </>
+                        )}
+                        {(isWeb && !isHomePage) && (
+                            <>
+                                {false && (
+                                    <Button
+                                        variant="outline"
+                                        size="icon"
+                                        onClick={() => {
+                                            handleOpenDialog("gohome")
+                                        }}
+                                    >
+                                        <HomeIcon className="h-4 w-4 text-gray-500" />
+                                    </Button>
+                                )}
                                 <Button
                                     variant="outline"
                                     size="icon"
@@ -180,31 +186,37 @@ export const HeaderBar = ({ pagename, isHomePage }: HeaderBarProps) => {
                                                 <PersonIcon />
                                             </MenubarShortcut>
                                         </MenubarRadioItem>
-                                        <MenubarRadioItem
-                                            value="home"
-                                            onClick={() => {
-                                                handleOpenDialog("gohome")
-                                            }}
-                                        >
-                                            กลับไปหน้า Home
-                                            <MenubarShortcut>
-                                                <HomeIcon />
-                                            </MenubarShortcut>
-                                        </MenubarRadioItem>
+                                        {false && (
+                                            <MenubarRadioItem
+                                                value="home"
+                                                onClick={() => {
+                                                    handleOpenDialog("gohome")
+                                                }}
+                                            >
+                                                กลับไปหน้า Home
+                                                <MenubarShortcut>
+                                                    <HomeIcon />
+                                                </MenubarShortcut>
+                                            </MenubarRadioItem>
+                                        )}
                                     </>
                                 )}
-                                {isMobile && (
-                                    <MenubarRadioItem
-                                        value="logout"
-                                        onClick={() => {
-                                            handleOpenDialog("logout")
-                                        }}
-                                    >
-                                        ออกจากระบบ
-                                        <MenubarShortcut>
-                                            <ExitIcon />
-                                        </MenubarShortcut>
-                                    </MenubarRadioItem>
+                                {false && (
+                                    <>
+                                        {isMobile && (
+                                            <MenubarRadioItem
+                                                value="logout"
+                                                onClick={() => {
+                                                    handleOpenDialog("logout")
+                                                }}
+                                            >
+                                                ออกจากระบบ
+                                                <MenubarShortcut>
+                                                    <ExitIcon />
+                                                </MenubarShortcut>
+                                            </MenubarRadioItem>
+                                        )}
+                                    </>
                                 )}
                             </MenubarContent>
                         </MenubarMenu>

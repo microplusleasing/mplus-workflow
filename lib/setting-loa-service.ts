@@ -13,6 +13,8 @@ import { IReqcreatesubjectloalist } from "@/interfaces/apis/loa-setting/createsu
 import { IReqfetchloasubjectlist } from "@/interfaces/apis/loa-setting/fetchloasubjectlist/i-req-fetchloasubjectlist";
 import { IResdeletesubjectloa } from "@/interfaces/apis/loa-setting/deletesubjectloa/i-res-deletesubjectloa";
 import { IReqdeletesubjectloa } from "@/interfaces/apis/loa-setting/deletesubjectloa/i-req-deletesubjectloa";
+import { IReqCheckoraclepermssionmenuid } from "@/interfaces/apis/loa-setting/checkoraclepermissionmenuid/i-req-checkoraclepermissionmenuid";
+import { IResCheckoraclepermissionmenuid, IResCheckoraclepermissionmenuidData } from "@/interfaces/apis/loa-setting/checkoraclepermissionmenuid/i-res-checkoraclepermissionmenuid";
 
 export const checkinsertloalistbyusername = async (data: IReqcheckinsertloabyusername) => {
     try {
@@ -236,6 +238,49 @@ export const deletesubjectloa = async (req: IReqdeletesubjectloa) => {
         };
     }
 };
+
+export const checkoraclepermissionmenuid = async (req: IReqCheckoraclepermssionmenuid): Promise<{ responseData: IResCheckoraclepermissionmenuid, isError: boolean}> => {
+    try {
+        const response = await fetch(`/api/auth/checkoraclepermissionmenuid?menuid=${req.menuid}`, {
+            method: `GET`,
+            headers: {
+                'Content-Type': 'application/json'
+            }
+        });
+
+        const responseResult = await response.json() as IResCheckoraclepermissionmenuid;
+
+        if (!response.ok) {
+            return {
+                responseData: {
+                    status: response.status,
+                    message: responseResult.message ?? `API Error`,
+                    data: {} as IResCheckoraclepermissionmenuidData
+                },
+                isError: true
+            };
+        }
+
+        return {
+            responseData: {
+                status: response.status,
+                message: responseResult.message,
+                data: responseResult.data
+            },
+            isError: false
+        };
+
+    } catch (e: any) {
+        return {
+            responseData: {
+                status: 500,
+                message: `Error (deletesubjectloa) : ${e.message}`,
+                data: {} as IResCheckoraclepermissionmenuidData
+            },
+            isError: true
+        };
+    }
+}
 
 export const fetchloasubjectlist = async (req: IReqfetchloasubjectlist): Promise<{ responseData: IResFetchLoaSubjectList, isError: boolean }> => {
     return fetchapi_basic<{

@@ -33,7 +33,8 @@ export const ORACLE_AUTH_PAGE = "oracle-token-authorize"
  * Redirect page when No session
  * @type {string}
  */
-export const LOGIN_PAGE = "/login"
+// export const LOGIN_PAGE = "/login"
+export const LOGIN_PAGE = "/invalid-session"
 
 /**
  * Oracle Allow token auth

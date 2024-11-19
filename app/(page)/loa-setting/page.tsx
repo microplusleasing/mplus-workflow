@@ -2,7 +2,7 @@
 
 import HeaderBar from "@/components/custom/header-bar";
 import { useEffect, useRef, useState } from "react";
-import { deletesubjectloa, fetchloasubjectlist } from "@/lib/setting-loa-service";
+import { checkoraclepermissionmenuid, deletesubjectloa, fetchloasubjectlist } from "@/lib/setting-loa-service";
 import { X_SUBJECT_LOA, X_SUBJECT_LOA_LIST } from "@prisma/client";
 import { LoaSubjectTable } from "@/components/custom/loa-setting/loa-subject-table";
 import { IOracleUser } from "@/lib/oracle-mapping";
@@ -17,10 +17,14 @@ import { CustomPagination } from "@/components/custom/custom-pagination";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ConfirmDialog } from "@/components/dialog/confirm-dialog";
 import { string } from "zod";
+import { forkJoin } from "rxjs";
+import { PermissionDialog } from "@/components/dialog/permission-dialog";
 
 const LoaSettingPage = () => {
     /* ... auth Dialog ... */
     const [openAuthDialog, setOpenAuthDialog] = useState(false);
+    /* ... permission dialog ... */
+    const [openPermissionDialog, setOpenPermissionDialog] = useState<boolean>(false)
 
     const { toast } = useToast();
 
@@ -72,8 +76,8 @@ const LoaSettingPage = () => {
             onConfirm: () => Promise<void>
         } | undefined>(undefined)
 
+    /* ...  OnInit ... */
     useEffect(() => {
-
         if (formRef.current) {
             setIsFormValid(formRef.current.isValid);
         }
@@ -86,45 +90,76 @@ const LoaSettingPage = () => {
 
         const page_no_current = page_no ?? 1
         try {
-            const res = await fetchloasubjectlist({
-                page_no: page_no_current,
-                page_size: page_size
-            });
 
-            if (res.responseData.status === 403) {
-                setOpenAuthDialog(true)
-            }
+            forkJoin([
+                fetchloasubjectlist({ page_no: page_no_current, page_size: page_size }),
+                checkoraclepermissionmenuid({ menuid: '9102' })
+            ]).subscribe({
+                next: (response) => {
+                    const [res_loa_subject, res_permission] = response
 
-            if (res.isError) {
-                setError(res.responseData.message)
-                return;
-            }
+                    /* ... permission ... */
 
-            if (res.responseData.status !== 200) {
-                setError(res.responseData.message);
-                return;
-            }
+                    if (res_permission.isError) {
+                        setError(res_permission.responseData.message)
+                        setOpenPermissionDialog(true)
+                        return;
+                    }
 
-            if (res.responseData.data.data.length === 0) {
-                setLoasubjectlist(undefined)
-                setError(res.responseData.message);
-                return;
-            }
+                    if (res_permission.responseData.status !== 200) {
+                        setError(res_permission.responseData.message)
+                        setOpenPermissionDialog(true)
+                        return;
+                    }
 
-            if (res.responseData.data.data.length > 0) {
-                console.log(res.responseData.data);
-                setLoasubjectlist(structuredClone(res.responseData.data));
-                setLoasubjectlisttemp(structuredClone(res.responseData.data))
-                setLoasubjectlist_currentPage(res.responseData.data.currentpage)
-                const loasubjectlist_pagecountloop = Array.from({ length: res.responseData.data.pagecount })
-                setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+                    if (res_permission.responseData.data.au_open !== 'Y') {
+                        setError(res_permission.responseData.message)
+                        setOpenPermissionDialog(true)
+                        return;
+                    }
 
-                console.log(`loasubjectlist_currentPage : ${loasubjectlist_currentPage}`)
-                console.log(`loasubjectlist_pageArrayCount : ${loasubjectlist_pageArrayCount}`)
-            }
-            setEditState(new Array(res.responseData.data.data.length).fill(false));
-            setIsDataEdit(new Array(res.responseData.data.data.length).fill(false));
-            setSuccess(true);
+                    /* ... loa_subject... */
+
+                    if (res_loa_subject.responseData.status === 403) {
+                        setOpenAuthDialog(true)
+                    }
+
+                    if (res_loa_subject.isError) {
+                        setError(res_loa_subject.responseData.message)
+                        return;
+                    }
+
+                    if (res_loa_subject.responseData.status !== 200) {
+                        setError(res_loa_subject.responseData.message);
+                        return;
+                    }
+
+                    if (res_loa_subject.responseData.data.data.length === 0) {
+                        setLoasubjectlist(undefined)
+                        setError(res_loa_subject.responseData.message);
+                        return;
+                    }
+
+                    if (res_loa_subject.responseData.data.data.length > 0) {
+                        console.log(res_loa_subject.responseData.data);
+                        setLoasubjectlist(structuredClone(res_loa_subject.responseData.data));
+                        setLoasubjectlisttemp(structuredClone(res_loa_subject.responseData.data))
+                        setLoasubjectlist_currentPage(res_loa_subject.responseData.data.currentpage)
+                        const loasubjectlist_pagecountloop = Array.from({ length: res_loa_subject.responseData.data.pagecount })
+                        setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+
+                    }
+                    setEditState(new Array(res_loa_subject.responseData.data.data.length).fill(false));
+                    setIsDataEdit(new Array(res_loa_subject.responseData.data.data.length).fill(false));
+                    setSuccess(true);
+
+
+                }, error: (error) => {
+
+                }, complete: () => {
+
+                }
+            })
         } catch (e: any) {
             // handle error
         } finally {
@@ -624,6 +659,8 @@ const LoaSettingPage = () => {
             </div>
             {/* Auth dialog */}
             <AuthDialog isOpen={openAuthDialog} />
+            {/* Permission Dialog */}
+            <PermissionDialog isOpen={openPermissionDialog} />
         </>
     );
 }

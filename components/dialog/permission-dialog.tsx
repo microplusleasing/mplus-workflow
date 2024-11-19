@@ -40,14 +40,21 @@ export const PermissionDialog = ({
                     </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
-                    <Button
-                        type="button"
-                        onClick={() => {
-                            router.push("/dashboard")
-                        }}
-                    >
-                        ไปที่หน้า Home
-                    </Button>
+                    {false && (
+                        <>
+                            <Button
+                                type="button"
+                                // onClick={() => {
+                                //     router.push("/dashboard")
+                                // }}
+                                onClick={() => {
+                                    //
+                                }}
+                            >
+                                ไปที่หน้า Home
+                            </Button>
+                        </>
+                    )}
                 </DialogFooter>
             </DialogContent>
         </Dialog>

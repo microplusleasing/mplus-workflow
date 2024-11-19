@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 import { maporacleuser } from "@/lib/oracle-mapping";
 import { IReqfetchloasubjectlist } from "@/interfaces/apis/loa-setting/fetchloasubjectlist/i-req-fetchloasubjectlist";
 
+
+/* ... fetchloasubjectlist ... */
 export const POST = async (req: Request): Promise<NextResponse> => {
     try {
 
@@ -23,7 +25,7 @@ export const POST = async (req: Request): Promise<NextResponse> => {
                 message: 'missing parameter page_no, page_size',
                 data: []
             }
-            return NextResponse.json(responseData, {status: 400})
+            return NextResponse.json(responseData, { status: 400 })
         }
 
         const loasubject = await sqldb.x_SUBJECT_LOA.findMany({
@@ -73,16 +75,16 @@ export const POST = async (req: Request): Promise<NextResponse> => {
         const loasubjectmaporacleuser = loasubject.map((item) => ({
             ...item,
             X_SUBJECT_LOA_LIST: item.X_SUBJECT_LOA_LIST.map((subitem) => {
-              const foundUser = Array.isArray(loauserlistmap) 
-                ? loauserlistmap.find((user) => user.LOA_ID === subitem.LOA_ID) 
-                : undefined;
-          
-              return {
-                ...subitem,
-                oracle_user: foundUser ? foundUser.oracle_user : undefined // Assign oracle_user directly
-              };
+                const foundUser = Array.isArray(loauserlistmap)
+                    ? loauserlistmap.find((user) => user.LOA_ID === subitem.LOA_ID)
+                    : undefined;
+
+                return {
+                    ...subitem,
+                    oracle_user: foundUser ? foundUser.oracle_user : undefined // Assign oracle_user directly
+                };
             })
-          }));
+        }));
 
 
         const responseData = {
