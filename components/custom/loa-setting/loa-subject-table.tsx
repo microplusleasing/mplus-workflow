@@ -87,7 +87,7 @@ interface LoaSubjectTableProps {
   isDataEdit: boolean,
   closeEdit: (
     close: boolean,
-    status: 'success' | 'error' | 'close',
+    status: 'success' | 'error' | 'close' | 'close_from_other_tab',
     currentpage: number,
     resultUpdate: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] | null,
     message: string,
@@ -194,7 +194,9 @@ export function LoaSubjectTable(
 
   // Detect changes to the tempDataTable to toggle the edit state
   useEffect(() => {
-    onDataEditChange(true, index)
+
+    const compare_data_equal_result = JSON.stringify(tempDataTable) === JSON.stringify(originalData)
+    onDataEditChange(!compare_data_equal_result, index)
     onDataChange(tempDataTable, index)
     tempDataTableRef.current = tempDataTable;
 
@@ -385,11 +387,11 @@ export function LoaSubjectTable(
 
   /* .... ยืนยันการอัพเดท Loa  ... */
   const onSubmitUpdateLoaList = async (
-    data: z.infer<typeof UpdateLoaSubjectSchema>
+    formdata: z.infer<typeof UpdateLoaSubjectSchema>
   ) => {
     /* ... update loa through api ... */
     setLoadingUpdateLoa(true)
-    const result = await updateloalist(data)
+    const result = await updateloalist(formdata)
 
     if (result.responseData.status === 403) {
       setOpenAuthDialog(true)

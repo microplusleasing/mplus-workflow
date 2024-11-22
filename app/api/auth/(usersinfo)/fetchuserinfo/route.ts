@@ -1,7 +1,8 @@
 import { getSession } from "@/lib/session";
 import { NextResponse } from "next/server";
 
-export const GET = async (): Promise<NextResponse> => {
+/* ... fetchuserinfo ... */
+export const GET = async (req: Request): Promise<NextResponse> => {
     const session = await getSession()
 
     if (!session) {

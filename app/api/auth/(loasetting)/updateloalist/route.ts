@@ -7,6 +7,7 @@ import { getCurrentDateFromServer } from "@/lib/date-db"
 import { X_SUBJECT_LOA_LIST } from "@prisma/client"
 import { IOracleUser, maporacleuser } from "@/lib/oracle-mapping"
 
+/* ... updateloalist ... */
 export const POST = async (req: any): Promise<NextResponse> => {
 
     try {
@@ -71,6 +72,23 @@ export const POST = async (req: any): Promise<NextResponse> => {
             if (!crud_perm.IS_UPDATE) {
                 return returnResponse(false, null, `username : ${session.userdata.username} ไม่มีสิทธิ์ update`, 400)
             }
+        }
+
+        /*... ตรวจสอบว่าถ้ามีเคสรายการที่ยัง active อยู่ไม่อนุญาตให้ลบรายการ ... */
+
+        const header = await sqldb.x_REQUEST_OTHER_HEADER.findMany({
+            where: {
+                SUBJECT_ID: subject_id_field,
+                OR: [
+                    { IS_APPROVED: null },
+                    { IS_APPROVED: false }
+                ]
+            }
+        })
+
+
+        if (header.length !== 0) {
+            return returnResponse(false, null, `ยังมีรายการคำขอที่ยัง Active อยู่ ไม่สามารถแก้ไขรายการได้`, 400)
         }
 
         /* ... อัพเดท x_subject_loa (loa_count, updated_time) , และลบ x_subject_loa_list และสร้างใหม่ ... */

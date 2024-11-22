@@ -6,6 +6,9 @@ import { IReqfetchloasubjectlist } from "@/interfaces/apis/loa-setting/fetchloas
 
 
 /* ... fetchloasubjectlist ... */
+
+export const dynamic = "force-dynamic"; // Ensure the route is treated as dynamic
+
 export const POST = async (req: Request): Promise<NextResponse> => {
     try {
 
@@ -43,7 +46,7 @@ export const POST = async (req: Request): Promise<NextResponse> => {
         })
 
         // Get total number of rows (rowcount)
-        const rowcount = await sqldb.x_SUBJECT_LOA.count();
+        const rowcount = await sqldb.x_SUBJECT_LOA.count({where: {IS_ACTIVE: true}});
 
         // Calculate the total number of pages (pagecount)
         const pagecount = Math.ceil(rowcount / page_size);

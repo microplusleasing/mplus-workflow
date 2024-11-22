@@ -11,5 +11,5 @@ export interface IResFetchhistoryrequestheaderlistData {
     pagesize: number,
     currentpage: number,
     rowcount: number,
-    pagecount: number,
+    pagecount: number
 }

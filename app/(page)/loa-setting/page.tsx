@@ -2,7 +2,7 @@
 
 import HeaderBar from "@/components/custom/header-bar";
 import { useEffect, useRef, useState } from "react";
-import { checkoraclepermissionmenuid, deletesubjectloa, fetchloasubjectlist } from "@/lib/setting-loa-service";
+import { checkoraclepermissionmenuid, deletesubjectloa, fetchloasubjectlist, updateloalist } from "@/lib/setting-loa-service";
 import { X_SUBJECT_LOA, X_SUBJECT_LOA_LIST } from "@prisma/client";
 import { LoaSubjectTable } from "@/components/custom/loa-setting/loa-subject-table";
 import { IOracleUser } from "@/lib/oracle-mapping";
@@ -16,15 +16,21 @@ import { AuthDialog } from "@/components/dialog/auth-dialog";
 import { CustomPagination } from "@/components/custom/custom-pagination";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { ConfirmDialog } from "@/components/dialog/confirm-dialog";
-import { string } from "zod";
 import { forkJoin } from "rxjs";
 import { PermissionDialog } from "@/components/dialog/permission-dialog";
+import { LoaSettingConfirmDialog } from "@/components/dialog/loa-setting-confirm-dialog";
+import { UpdateLoaSubjectSchema } from "@/schemas";
+
 
 const LoaSettingPage = () => {
+    const [openTab, setOpenTab] = useState<string | undefined>(undefined);
     /* ... auth Dialog ... */
     const [openAuthDialog, setOpenAuthDialog] = useState(false);
     /* ... permission dialog ... */
     const [openPermissionDialog, setOpenPermissionDialog] = useState<boolean>(false)
+    /* ... loa setting confirm dialog ... */
+    const [lastloaedit, setLastloaedit] = useState<[string, string]>()
+    const [openLoaSettingConfirmDialog, setOpenLoaSettingConfirmDialog] = useState<boolean>(false)
 
     const { toast } = useToast();
 
@@ -37,7 +43,7 @@ const LoaSettingPage = () => {
         pagesize: number,
         currentpage: number,
         rowcount: number,
-        pagecount: number,
+        pagecount: number
     } | undefined>(undefined);
     const [loasubjectlisttemp, setLoasubjectlisttemp] = useState<{
         data: (X_SUBJECT_LOA & {
@@ -92,11 +98,11 @@ const LoaSettingPage = () => {
         try {
 
             forkJoin([
-                fetchloasubjectlist({ page_no: page_no_current, page_size: page_size }),
-                checkoraclepermissionmenuid({ menuid: '9102' })
+                checkoraclepermissionmenuid({ menuid: process.env.PERM_LOA_SETTING_ID ?? '9102' }),
+                fetchloasubjectlist({ page_no: page_no_current, page_size: page_size })
             ]).subscribe({
                 next: (response) => {
-                    const [res_loa_subject, res_permission] = response
+                    const [res_permission, res_loa_subject] = response
 
                     /* ... permission ... */
 
@@ -188,8 +194,6 @@ const LoaSettingPage = () => {
 
     const deleteSubjectLoa = async (subject_id: string) => {
         setLoadingDialog(true)
-        console.log(`subject_id when delete is : ${subject_id}`)
-
         const res = await deletesubjectloa({ subject_id: subject_id })
         if (res.responseData.status === 403) {
             setOpenAuthDialog(true)
@@ -236,7 +240,7 @@ const LoaSettingPage = () => {
 
     const handleCancleEdit = async (
         close: boolean,
-        status: 'close' | 'error' | 'success',
+        status: 'close' | 'error' | 'success' | 'close_from_other_tab',
         currentpage: number,
         resultUpdate: (X_SUBJECT_LOA_LIST & { oracle_user: IOracleUser })[] | null,
         message: string,
@@ -265,71 +269,95 @@ const LoaSettingPage = () => {
                 })
             }
 
-            // if (status === 'close') {
-            //     setLoasubjectlisttemp((prev) => {
-            //         if (!prev || !loasubjectlist) return prev;
+            if (status === 'close_from_other_tab') {
+                setLoasubjectlisttemp((prev) => {
+                    if (!prev || !loasubjectlist) return prev;
 
-            //         // Create a copy of `prev`
-            //         const updatedData = prev.data.map((item, i) => {
-            //             if (i === index) {
-            //                 // Return a new object with the updated X_SUBJECT_LOA_LIST for the specified index
-            //                 return {
-            //                     ...item,
-            //                     X_SUBJECT_LOA_LIST: prev.data[i].X_SUBJECT_LOA_LIST = loasubjectlist.data[i].X_SUBJECT_LOA_LIST
-            //                 };
-            //             } else {
+                    // Create a copy of `prev`
+                    const updatedData = prev.data.map((item, i) => {
+                        if (i === index) {
+                            // Return a new object with the updated X_SUBJECT_LOA_LIST for the specified index
+                            return {
+                                ...item,
+                                X_SUBJECT_LOA_LIST: loasubjectlist.data[i].X_SUBJECT_LOA_LIST.map((item_loa, index_loa) => {
+                                    return {
+                                        ...item_loa,
+                                        LOA_STAGE: index_loa + 1
+                                    }
+                                })
+                            };
+                        } else {
 
-            //                 return item;
-            //             }
-            //             // Return the item as is for other indices
-            //         });
+                            return item;
+                        }
+                        // Return the item as is for other indices
+                    });
 
-            //         // Return the updated state
-            //         return { ...prev, data: updatedData };
-            //     });
-            // }
+                    // Return the updated state
+                    return { ...prev, data: updatedData };
+                });
+
+                setIsDataEdit(new Array(loasubjectlist?.data.length).fill(false));
+
+                /* ... force tab that edit and cancle open ... */
+                setOpenTab(`item-${index + 1}`);
+            }
         }
     }
 
     /* ... handle pagination ... */
     const onClickPreviousPagination_loasubjectlist = async () => {
         try {
-            setLoading(true)
-            const response = await fetchloasubjectlist({
-                page_no: loasubjectlist_currentPage - 1,
-                page_size: page_size
-            })
 
-            /* ... handle unauthorized ... */
-            if (response.responseData.status === 403) {
-                setOpenAuthDialog(true)
-            }
+            /* ... check save loa recent ... */
+            const isEverEditLoa = isDataEdit.some((item) => item === true)
 
-            if (response.isError) {
-                setError(response.responseData.message)
-                return;
-            }
+            if (isEverEditLoa) {
+                isDataEdit.map((prev, i) => {
+                    if (prev === true) {
+                        setLastloaedit([loasubjectlisttemp?.data[i].SUBJECT_ID ?? '', loasubjectlisttemp?.data[i].SUBJECT_NAME ?? ''])
+                    }
+                })
+                setOpenLoaSettingConfirmDialog(true)
+            } else {
+                setLoading(true)
+                const response = await fetchloasubjectlist({
+                    page_no: loasubjectlist_currentPage - 1,
+                    page_size: page_size
+                })
 
-            if (response.responseData.status !== 200) {
-                setError(response.responseData.message);
-                return;
-            }
+                /* ... handle unauthorized ... */
+                if (response.responseData.status === 403) {
+                    setOpenAuthDialog(true)
+                }
 
-            if (response.responseData.data.data.length === 0) {
-                setLoasubjectlist(undefined)
-                setError(response.responseData.message);
-                return;
-            }
+                if (response.isError) {
+                    setError(response.responseData.message)
+                    return;
+                }
 
-            if (response.responseData.data.data.length > 0) {
-                setLoasubjectlist(structuredClone(response.responseData.data));
-                setLoasubjectlisttemp(structuredClone(response.responseData.data))
-                setLoasubjectlist_currentPage(response.responseData.data.currentpage)
-                const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
-                setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+                if (response.responseData.status !== 200) {
+                    setError(response.responseData.message);
+                    return;
+                }
+
+                if (response.responseData.data.data.length === 0) {
+                    setLoasubjectlist(undefined)
+                    setError(response.responseData.message);
+                    return;
+                }
+
+                if (response.responseData.data.data.length > 0) {
+                    setLoasubjectlist(structuredClone(response.responseData.data));
+                    setLoasubjectlisttemp(structuredClone(response.responseData.data))
+                    setLoasubjectlist_currentPage(response.responseData.data.currentpage)
+                    const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
+                    setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+                }
+                setEditState(new Array(response.responseData.data.data.length).fill(false));
+                setOpenTab('');
+                setSuccess(true);
             }
-            setEditState(new Array(response.responseData.data.data.length).fill(false));
-            setSuccess(true);
 
         } catch (error: any) {
             setError(error.message)
@@ -340,42 +368,57 @@ const LoaSettingPage = () => {
 
     const onClickNextPagination_loasubjectlist = async () => {
         try {
-            setLoading(true)
-            const response = await fetchloasubjectlist({
-                page_no: loasubjectlist_currentPage + 1,
-                page_size: page_size
-            })
 
-            /* ... handle unauthorized ... */
-            if (response.responseData.status === 403) {
-                setOpenAuthDialog(true)
-            }
+            /* ... check save loa recent ... */
+            const isEverEditLoa = isDataEdit.some((item) => item === true)
 
-            if (response.isError) {
-                setError(response.responseData.message)
-                return;
-            }
+            if (isEverEditLoa) {
+                isDataEdit.map((prev, i) => {
+                    if (prev === true) {
+                        setLastloaedit([loasubjectlisttemp?.data[i].SUBJECT_ID ?? '', loasubjectlisttemp?.data[i].SUBJECT_NAME ?? ''])
+                    }
+                })
+                setOpenLoaSettingConfirmDialog(true)
+            } else {
 
-            if (response.responseData.status !== 200) {
-                setError(response.responseData.message);
-                return;
-            }
+                setLoading(true)
+                const response = await fetchloasubjectlist({
+                    page_no: loasubjectlist_currentPage + 1,
+                    page_size: page_size
+                })
 
-            if (response.responseData.data.data.length === 0) {
-                setLoasubjectlist(undefined)
-                setError(response.responseData.message);
-                return;
-            }
+                /* ... handle unauthorized ... */
+                if (response.responseData.status === 403) {
+                    setOpenAuthDialog(true)
+                }
 
-            if (response.responseData.data.data.length > 0) {
-                setLoasubjectlist(structuredClone(response.responseData.data));
-                setLoasubjectlisttemp(structuredClone(response.responseData.data))
-                setLoasubjectlist_currentPage(response.responseData.data.currentpage)
-                const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
-                setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+                if (response.isError) {
+                    setError(response.responseData.message)
+                    return;
+                }
+
+                if (response.responseData.status !== 200) {
+                    setError(response.responseData.message);
+                    return;
+                }
+
+                if (response.responseData.data.data.length === 0) {
+                    setLoasubjectlist(undefined)
+                    setError(response.responseData.message);
+                    return;
+                }
+
+                if (response.responseData.data.data.length > 0) {
+                    setLoasubjectlist(structuredClone(response.responseData.data));
+                    setLoasubjectlisttemp(structuredClone(response.responseData.data))
+                    setLoasubjectlist_currentPage(response.responseData.data.currentpage)
+                    const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
+                    setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+                }
+                setEditState(new Array(response.responseData.data.data.length).fill(false));
+                setOpenTab('');
+                setSuccess(true);
             }
-            setEditState(new Array(response.responseData.data.data.length).fill(false));
-            setSuccess(true);
 
         } catch (error: any) {
             setError(error.message)
@@ -386,43 +429,57 @@ const LoaSettingPage = () => {
 
     const onclickPagination = async (page_no: number) => {
         try {
-            setLoading(true)
-            const response = await fetchloasubjectlist({
-                page_no: page_no,
-                page_size: page_size
-            })
 
-            /* ... handle unauthorized ... */
-            if (response.responseData.status === 403) {
-                setOpenAuthDialog(true)
-            }
+            /* ... check save loa recent ... */
+            const isEverEditLoa = isDataEdit.some((item) => item === true)
 
-            if (response.isError) {
-                setError(response.responseData.message)
-                return;
-            }
+            if (isEverEditLoa) {
+                isDataEdit.map((prev, i) => {
+                    if (prev === true) {
+                        setLastloaedit([loasubjectlisttemp?.data[i].SUBJECT_ID ?? '', loasubjectlisttemp?.data[i].SUBJECT_NAME ?? ''])
+                    }
+                })
+                setOpenLoaSettingConfirmDialog(true)
+            } else {
+                setLoading(true)
+                const response = await fetchloasubjectlist({
+                    page_no: page_no,
+                    page_size: page_size
+                })
 
-            if (response.responseData.status !== 200) {
-                setError(response.responseData.message);
-                return;
-            }
+                /* ... handle unauthorized ... */
+                if (response.responseData.status === 403) {
+                    setOpenAuthDialog(true)
+                }
 
-            if (response.responseData.data.data.length === 0) {
-                setLoasubjectlist(undefined)
-                setError(response.responseData.message);
-                return;
-            }
+                if (response.isError) {
+                    setError(response.responseData.message)
+                    return;
+                }
 
-            if (response.responseData.data.data.length > 0) {
-                console.log(response.responseData.data);
-                setLoasubjectlist(structuredClone(response.responseData.data));
-                setLoasubjectlisttemp(structuredClone(response.responseData.data))
-                setLoasubjectlist_currentPage(response.responseData.data.currentpage)
-                const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
-                setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+                if (response.responseData.status !== 200) {
+                    setError(response.responseData.message);
+                    return;
+                }
+
+                if (response.responseData.data.data.length === 0) {
+                    setLoasubjectlist(undefined)
+                    setError(response.responseData.message);
+                    return;
+                }
+
+                if (response.responseData.data.data.length > 0) {
+                    console.log(response.responseData.data);
+                    setLoasubjectlist(structuredClone(response.responseData.data));
+                    setLoasubjectlisttemp(structuredClone(response.responseData.data))
+                    setLoasubjectlist_currentPage(response.responseData.data.currentpage)
+                    const loasubjectlist_pagecountloop = Array.from({ length: response.responseData.data.pagecount })
+                    setLoasubjectlist_pageArrayCount(loasubjectlist_pagecountloop)
+                }
+                setEditState(new Array(response.responseData.data.data.length).fill(false));
+                setOpenTab('');
+                setSuccess(true);
             }
-            setEditState(new Array(response.responseData.data.data.length).fill(false));
-            setSuccess(true);
 
         } catch (error: any) {
             setError(error.message)
@@ -476,6 +533,111 @@ const LoaSettingPage = () => {
         })
     }
 
+    const toggleAccordion = (subject_id: string) => {
+        console.log(`subject id is : ${subject_id} (onClick)`)
+
+
+
+        const isEverEditLoa = isDataEdit.some((item) => item === true)
+
+        if (isEverEditLoa) {
+            isDataEdit.map((prev, i) => {
+                if (prev === true) {
+                    setLastloaedit([loasubjectlisttemp?.data[i].SUBJECT_ID ?? '', loasubjectlisttemp?.data[i].SUBJECT_NAME ?? ''])
+                }
+            })
+            setOpenLoaSettingConfirmDialog(true)
+        }
+    }
+
+    const onClickConfirmSaveLoa = async (subject_id: string): Promise<void> => {
+        console.log(`trigger confirm save loa setting : ${subject_id}, isConfirm = true`)
+
+        /*... บันทึกรายการ ( waring dialog loa setting change )...*/
+
+        /* .... หา index ของรายการ loasubjectlist ที่ถูกแก้ไข ... */
+
+        let index_loalist = 0
+        const isEverEditLoa = isDataEdit.some((item) => item === true)
+        if (isEverEditLoa) {
+            isDataEdit.map((prev, i) => {
+                if (prev === true) {
+                    index_loalist = i
+                    return
+                }
+            })
+            const isLineOaStatus = loasubjectlisttemp?.data[index_loalist].X_SUBJECT_LOA_LIST.some((loalist, i) => i == 0 && !loalist.oracle_user.full_name)
+
+            /* ... try catch handle zod map validate error ... */
+            try {
+                const updatedata = UpdateLoaSubjectSchema.parse({
+                    subject_id_field: subject_id,
+                    is_line_oa: isLineOaStatus,
+                    subject_loa_list_field:
+                    loasubjectlisttemp?.data[index_loalist].X_SUBJECT_LOA_LIST.map((item => ({
+                            subject_id: item.SUBJECT_ID ?? '',
+                            loa_stage_field: item.LOA_STAGE ?? '',
+                            loa_id_field: item.LOA_ID ?? ''
+                        })))
+                })
+
+                /* ... try catch handle call api updateloalist error ...*/
+                try {
+                    const result = await updateloalist(updatedata)
+
+                    if (result.responseData.status === 403) {
+                        setOpenAuthDialog(true)
+                    }
+
+                    if (result.isError) {
+                        handleCancleEdit(true, 'error', loasubjectlist_currentPage, null, result.responseData.message ?? `อัพเดทรายการคำขอไม่สำเร็จ !`, index_loalist)
+                    }
+
+                    /* ... success update loa list ... */
+
+                    if (!result.isError) {
+                        handleCancleEdit(true, 'success', loasubjectlist_currentPage, result.responseData.data ?? null, result.responseData.message ?? `อัพเดทรายการคำขอสำเร็จ !`, index_loalist)
+                    }
+
+                    setOpenTab(`item-${index_loalist + 1}`)
+
+                } catch (e: any) {
+                    toast({
+                        title: `ผิดพลาด ❌`,
+                        description: `Fail to call api updateloalist : ${e.message ? e.message : `no error message`}`,
+                        duration: 4000
+                    })
+                }
+            } catch (e: any) {
+                toast({
+                    title: `ผิดพลาด ❌`,
+                    description: `validate type of loalist error : ${e.message ? e.message : `No error message`}`,
+                    duration: 4000
+                })
+            }
+
+        } else {
+            toast({
+                title: `ผิดพลาด ❌`,
+                description: `ไม่พบรายการข้อมูลการแก้ไขรายการ`,
+                duration: 4000
+            })
+        }
+    }
+
+    const onClickCancleSaveLoa = async (subject_id: string): Promise<void> => {
+        console.log(`trigger confirm cancle save loa setting : ${subject_id}, isConfirm = false`)
+
+        /* ... ยกเลิกรายการ ( warning dialog loa setting change ) ... */
+        /*... ใช้ค่า index ของรายการ loa ที่มีการแก้ไข ... */
+
+        isDataEdit.map((prev, i) => {
+            if (prev === true) {
+                handleCancleEdit(true, 'close_from_other_tab', loasubjectlist_currentPage, null, 'close_message', i)
+            }
+        })
+    }
+
     return (
         <>
             <div className="flex flex-col items-center justify-center w-full">
@@ -512,12 +674,12 @@ const LoaSettingPage = () => {
 
                 {success && loasubjectlist && loasubjectlisttemp?.data.length !== 0 && !loading && (
                     <>
-                        <Accordion type="single" collapsible className="w-full">
+                        <Accordion type="single" collapsible value={openTab} onValueChange={setOpenTab} className="w-full">
                             {loasubjectlisttemp?.data.map((item, i) => (
                                 <>
                                     <div key={i} className="flex flex-col items-center justify-center w-full">
                                         <AccordionItem className="w-[90%]" value={`item-${i + 1}`}>
-                                            <AccordionTrigger>
+                                            <AccordionTrigger onClick={() => toggleAccordion(item.SUBJECT_ID)}>
                                                 <div className="flex flex-row justify-between w-[90%]">
                                                     <p className="text-lg w-[90%] text-left">
                                                         {item.SUBJECT_NAME}
@@ -657,6 +819,15 @@ const LoaSettingPage = () => {
                     </div>
                 </BaseDialog>
             </div>
+            {/* Loa setting confirm dialog */}
+            <LoaSettingConfirmDialog
+                isOpen={openLoaSettingConfirmDialog}
+                setIsOpen={setOpenLoaSettingConfirmDialog}
+                subject_id={lastloaedit ? lastloaedit[0] : ''}
+                subject_name={lastloaedit ? lastloaedit[1] : ''}
+                onConfirm={() => onClickConfirmSaveLoa(lastloaedit ? lastloaedit[0] : '')}
+                onCancle={() => onClickCancleSaveLoa(lastloaedit ? lastloaedit[0] : '')}
+            />
             {/* Auth dialog */}
             <AuthDialog isOpen={openAuthDialog} />
             {/* Permission Dialog */}

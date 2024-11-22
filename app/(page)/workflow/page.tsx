@@ -80,7 +80,7 @@ const WorkflowPage = () => {
     const fetchData = async () => {
 
         forkJoin([
-            checkoraclepermissionmenuid({ menuid: '9101' }),
+            checkoraclepermissionmenuid({ menuid: process.env.PERM_WORKFLOW_ID ?? '9101' }),
             fetchownedrequestheaderlist(),
             fetchapproverequestheaderlist()
         ]).subscribe({

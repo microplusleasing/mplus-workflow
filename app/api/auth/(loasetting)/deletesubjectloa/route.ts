@@ -3,6 +3,7 @@ import { getSession } from "@/lib/session";
 import { sqldb } from "@/lib/sqldb";
 import { NextResponse } from "next/server";
 
+/* ... deletesubjectloa ... */
 export const POST = async (request: Request): Promise<NextResponse> => {
     try {
 

@@ -4,6 +4,8 @@ import { getSession } from "@/lib/session";
 import { CreateLoaSubjectSchema } from "@/schemas";
 import { getCurrentDateFromServer } from "@/lib/date-db";
 
+
+/* ... createsubjectloalist ... */
 export const POST = async (req: any): Promise<NextResponse> => {
 
     try {
@@ -76,7 +78,8 @@ export const POST = async (req: any): Promise<NextResponse> => {
                     LOA_COUNT: subject_loa_list_field.length,
                     UPD_USER: upd_user,
                     IS_ACTIVE: true,
-                    CREATED_TIME: current_date
+                    CREATED_TIME: current_date,
+                    UPDATED_TIME: current_date
                 }
             })
 
