@@ -22,6 +22,8 @@ import { IResFetchdetailownedcommenthistorybyid } from "@/interfaces/apis/workfl
 import { IResFetchownedhistoryrequestheaderlist } from "@/interfaces/apis/workflow-history/fetchownedhistoryrequestheaderlist/i-res-fetchownedhistoryrequestheaderlist";
 import { IReqfetchownedhistoryrequestheaderlist } from "@/interfaces/apis/workflow-history/fetchownedhistoryrequestheaderlist/i-req-fetchownedhistoryrequestheaderlist";
 import { IReqfetchhistoryrequestheaderlist } from "@/interfaces/apis/workflow/fetchhistoryrequestheaderlist/i-req-fetchhistoryreqeustheaderlist";
+import { IResCanclerequestheader } from "@/interfaces/apis/workflow/canclerequestheader/i-res-canclerequestheader";
+import { IReqCanclerequestheader } from "@/interfaces/apis/workflow/canclerequestheader/i-req-canclerequestheader";
 
 // Client-side function to call the API route
 export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -240,6 +242,10 @@ export const sendrequestheader = async (requestData: { doc_id: string }): Promis
     return fetchapi<{ status: number; message: string; data: any[]; }, IResSendrequestheader>(`/api/auth/sendrequestheader`, 'POST', requestData);
 };
 
+// export const canclerequestheader = async (requestData: { doc_id: string }): Promise<{ responseData: IResCanclerequestheader, isError: boolean }> => {
+//     return fetchapi<{ status: number; message: string; data: any[]; }, IResCanclerequestheader>(`/api/auth/canclerequestheader`, 'POST', requestData);
+// };
+
 export const fetchattachfileotherrequestheader = async (request: { detail_id: string }): Promise<{ responseData: IResFetchattachfileotherrequestheader, isError: boolean }> => {
     return fetchapi<X_REQUEST_OTHER_DETAIL_ATTACH[], IResFetchattachfileotherrequestheader>(`/api/auth/fetchattachfileotherrequestheader`, 'POST', request);
 }
@@ -274,4 +280,47 @@ export const fetchdetailownedcommenthistorybyid = async (doc_id: string): Promis
             DETAIL_ID: string;
         }[];
     } & IOracleUsermap)[], IResFetchdetailownedcommenthistorybyid>(`/api/auth/fetchdetailownedcommenthistorybyid?doc_id=${doc_id}`, 'GET');
+};
+
+export const canclerequestheader = async (req: IReqCanclerequestheader) => {
+    try {
+        const response = await fetch(`/api/auth/canclerequestheader`, {
+            method: `POST`,
+            headers: {
+                'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(req) // Ensure the `values` object matches the schema
+        });
+
+        const responseResult = await response.json() as IResCanclerequestheader;
+
+        if (!response.ok) {
+            return {
+                responseData: {
+                    delete_status: false,
+                    message: responseResult.message ?? `API Error`,
+                    status: response.status
+                },
+                isError: true
+            };
+        }
+
+        return {
+            responseData: {
+                message: responseResult.message,
+                status: response.status,
+                data: []
+            },
+            isError: false
+        };
+
+    } catch (e: any) {
+        return {
+            responseData: {
+                delete_status: false,
+                message: `Error (canclerequestheader) : ${e.message}`
+            },
+            isError: true
+        };
+    }
 };

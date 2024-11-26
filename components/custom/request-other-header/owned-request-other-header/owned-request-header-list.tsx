@@ -141,6 +141,9 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                 </div>
                             </CardHeader>
                             <CardContent>
+                                <div className="text-xl mb-3">
+                                    หัวข้อ : {ol.TITLE_NAME}
+                                </div>
                                 <div className="sm: space-y-3 md:space-y-0 md:flex md:flex-row md:justify-between">
                                     <div>
                                         <p>วันที่สร้างรายการ : {ol.CREATED_TIME ? formatDate(ol.CREATED_TIME) : '-'}</p>

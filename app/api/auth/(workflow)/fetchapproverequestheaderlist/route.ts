@@ -36,34 +36,39 @@ export const POST = async (req: Request): Promise<NextResponse> => {
   /* ดึงข้อมูลจากฐานข้อมูล X_REQUEST_OTHER_HEADER โดยมีเงื่อนไขตามค่า requestLoaList.SUBJECT_ID = x_REQUEST_OTHER_HEADER.SUBJECT_ID และ requestLoaList.LOA_STAGE = x_REQEUST_OTHER_HEADER.STAGE_FLOW */
   let approveRequestOtherHeaderList = await sqldb.x_REQUEST_OTHER_HEADER.findMany({
     where: {
-      OR: [
-        // เงื่อนไขทั่วไปใน stage ที่ username เป็น approver 
-        ...filterLoaList.map((filter) => ({
-          AND: [
-            { SUBJECT_ID: filter.SUBJECT_ID },
-            { STAGE_FLOW: filter.LOA_STAGE },
-            {
-              OR: [
-                { IS_APPROVED: null },
-                { IS_APPROVED: { not: true } }
-              ]
-            }
-          ],
-        })),
-        // เงื่อนไขที่เป็น line_oa : STAGE_FLOW == 1 and LINE_OA matches session username
+      AND: [
+        { IS_ACTIVE: true},
         {
-          AND: [
-            { STAGE_FLOW: 1 },
-            { LOA_ID: session.userdata.username },
+          OR: [
+            // เงื่อนไขทั่วไปใน stage ที่ username เป็น approver 
+            ...filterLoaList.map((filter) => ({
+              AND: [
+                { SUBJECT_ID: filter.SUBJECT_ID },
+                { STAGE_FLOW: filter.LOA_STAGE },
+                {
+                  OR: [
+                    { IS_APPROVED: null },
+                    { IS_APPROVED: { not: true } }
+                  ]
+                }
+              ],
+            })),
+            // เงื่อนไขที่เป็น line_oa : STAGE_FLOW == 1 and LINE_OA matches session username
             {
-              OR: [
-                { IS_APPROVED: null },
-                { IS_APPROVED: { not: true } }
+              AND: [
+                { STAGE_FLOW: 1 },
+                { LOA_ID: session.userdata.username },
+                {
+                  OR: [
+                    { IS_APPROVED: null },
+                    { IS_APPROVED: { not: true } }
+                  ]
+                }
               ]
             }
           ]
         }
-      ],
+      ]
     },
     orderBy: {
       DOC_NO: 'desc'

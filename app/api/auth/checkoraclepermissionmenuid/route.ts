@@ -4,18 +4,18 @@ import { array_key_tolowercase, obj_key_tolowercase } from "@/util/apiutility";
 import { IResCheckoraclepermissionmenuidData } from "@/interfaces/apis/loa-setting/checkoraclepermissionmenuid/i-res-checkoraclepermissionmenuid";
 import { getSession } from "@/lib/session";
 
+/* Route Configuration */
+export const dynamic = "force-dynamic"; // Ensure the route is treated as dynamic
 
 /* ... checkoraclepermissionmenuid ... */
 /* ...*** this api route is call API oracle database ***... */
 export const GET = async (req: Request): Promise<NextResponse> => {
 
-    try {
-        
-        console.log(`/api/checkoraclepermissionmenuid`)
+    try {        
 
         /* ... check paremerter username ...*/
         const url = new URL(req.url)
-        
+
         const menuid = url.searchParams.get(`menuid`);
 
         /* ... check parameter menuid... */

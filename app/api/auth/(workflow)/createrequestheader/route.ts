@@ -8,6 +8,8 @@ import {  NextResponse } from 'next/server'
 
 
 // API route handler
+
+/* ... createrequestheader ... */
 export async function POST(req: any): Promise<NextResponse> {
     try {
         // Get session
@@ -90,7 +92,8 @@ export async function POST(req: any): Promise<NextResponse> {
                     TITLE_NAME: title_name_field,
                     SUBJECT_ID: subject_id_field,
                     STAGE_LOA: stage_loa,
-                    IS_LOA: is_loa
+                    IS_LOA: is_loa,
+                    IS_ACTIVE:  true
                 },
             });
 

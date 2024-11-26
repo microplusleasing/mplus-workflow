@@ -46,7 +46,12 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         })
 
         // Get total number of rows (rowcount)
-        const rowcount = await sqldb.x_SUBJECT_LOA.count();
+        const rowcount = await sqldb.x_REQUEST_OTHER_HEADER.count({where: {
+            REQUESTER: session.userdata.username,
+            STAGE_FLOW: {
+                not: null
+            }
+        }});
 
         // Calculate the total number of pages (pagecount)
         const pagecount = Math.ceil(rowcount / page_size);

@@ -114,7 +114,10 @@ export const POST = async (request: Request): Promise<NextResponse> => {
 
         /* ... skip send email when last approver ... */
 
-        const isLastApprover = ((loalist[0].LOA_ID === session.userdata.username) && (loalist[0].LOA_STAGE === header.STAGE_LOA))
+        /* ... check is onlyline oa in list ... */
+        const isOnlyLineOA = (await sqldb.x_SUBJECT_LOA_LIST.findMany({where: {SUBJECT_ID: header.SUBJECT_ID}})).length ===  1 && isLineOa
+
+        const isLastApprover = (((loalist[0].LOA_ID === session.userdata.username) && (loalist[0].LOA_STAGE === header.STAGE_LOA)) || isOnlyLineOA)
 
         if (!isLastApprover) {
 
@@ -132,7 +135,11 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             })
 
             if (!loa) {
+
+                /* เช็คว่ามีการกำหนด loa ที่ฝั่ง oracle (TIMEA) ไหม ... */
+                console.log(`trigger loa !`)
                 return returnResponseData(400, `ไม่เจอข้อมูลของ approver ใน stage ถัดไป`, 400, [])
+
             }
 
             const loa_maporacle = await maporacleuser(loa, `LOA_ID`)

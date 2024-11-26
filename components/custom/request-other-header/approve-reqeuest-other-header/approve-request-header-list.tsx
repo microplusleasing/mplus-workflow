@@ -120,6 +120,9 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                 </div>
                             </CardHeader>
                             <CardContent>
+                            <div className="text-xl mb-3">
+                                    หัวข้อ : {apl.TITLE_NAME}
+                                </div>
                                 <div className="sm: space-y-3 md:space-y-0 md:flex md:flex-row md:justify-between">
                                     <div>
                                         <p>วันที่สร้างรายการ : {apl.CREATED_TIME ? formatHour(apl.CREATED_TIME) : '-'}</p>

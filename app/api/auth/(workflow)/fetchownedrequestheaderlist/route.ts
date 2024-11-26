@@ -3,6 +3,7 @@ import { sqldb } from "@/lib/sqldb";
 import { getSession } from "@/lib/session";
 import { maporacleuser } from '@/lib/oracle-mapping';
 
+/* ... fetchownedrequestheaderlist ... */
 export const POST = async (req: Request): Promise<NextResponse> => {
 
     const session = await getSession()
@@ -18,7 +19,8 @@ export const POST = async (req: Request): Promise<NextResponse> => {
         where: {
             REQUESTER: username,
             STAGE_FLOW: null,
-            CANCEL_DATE: null
+            CANCEL_DATE: null,
+            IS_ACTIVE: true
         },
         orderBy: {
             DOC_NO: 'desc'

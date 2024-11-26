@@ -18,7 +18,7 @@ import { from } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import RequestHeaderForm from "@/components/forms/form-request-other";
-import { fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendapproverequestheader, sendrequestheader, sendreworkrequestheaderlist } from "@/lib/workflow-service";
+import { canclerequestheader, fetchapproverequestheaderlist, fetchownedrequestheaderlist, sendapproverequestheader, sendrequestheader, sendreworkrequestheaderlist } from "@/lib/workflow-service";
 import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/workflow/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { BarLoader, BeatLoader } from "react-spinners";
 
@@ -181,7 +181,7 @@ const WorkflowPage = () => {
                 duration: 5000
             })
 
-            fetchData()
+            fetchData();
 
         } else {
             setLoadingDialog(false);
@@ -196,6 +196,43 @@ const WorkflowPage = () => {
     /* ... cancle request header ... */
     const handleApiCancleReqeustHader = async (doc_id: string) => {
         console.log(`trigger on page.tsx with doc_id : ${doc_id}`)
+        setLoadingDialog(true)
+        if (doc_id) {
+
+            const response = await canclerequestheader({doc_id: doc_id})
+
+            if (response.responseData.status === 403) {
+                setOpenAuthDialog(true)
+            }
+
+            if (response.isError) {
+                setLoadingDialog(false)
+                toast({
+                    title: `เกิดข้อผิดพลาด ❌`,
+                    description: response.responseData.message ? response.responseData.message : `No error message`,
+                    duration: 5000
+                });
+            }
+
+            if (!response.isError) {
+                setLoadingDialog(false)
+                toast({
+                    title: `ยกเลิกรายการคำขอสำเร็จ ! ✅`,
+                    description: response.responseData.message ? response.responseData.message : `No error message`,
+                    duration: 5000
+                });
+                
+                fetchData();
+            }
+
+        } else {
+            setLoadingDialog(false);
+            toast({
+                title: `เกิดข้อผิดพลาด ❌`,
+                description: `ไม่สามารถยกเลิกคำขอได้`,
+                duration: 5000
+            })
+        }
     }
 
     /* ... confirm approve request header ... */
