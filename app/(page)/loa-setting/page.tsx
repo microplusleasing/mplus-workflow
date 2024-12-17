@@ -141,9 +141,9 @@ const LoaSettingPage = () => {
                     }
 
                     if (res_loa_subject.responseData.data.data.length === 0) {
+                        setSuccess(true);
                         setLoasubjectlist(undefined)
                         setError(res_loa_subject.responseData.message);
-                        return;
                     }
 
                     if (res_loa_subject.responseData.data.data.length > 0) {
