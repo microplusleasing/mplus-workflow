@@ -72,9 +72,11 @@ export const GET = async (req: Request): Promise<NextResponse> => {
             return returnResponse(400, `ไม่พบรายการ x_REQEUST_OTHER_HEADER ภายใต้ DOC_ID`, {})
         }
 
-        if (request_header.REQUESTER !== session.userdata.username) {
-            return returnResponse(401, `ไม่มีสิทธิ์ในการดูรายการประวัติคำขอนี้`, {})
-        }
+        // if (request_header.REQUESTER !== session.userdata.username) {
+        //     return returnResponse(401, `ไม่มีสิทธิ์ในการดูรายการประวัติคำขอนี้`, {})
+        // }
+        /* ... ปรับเพื่มเงื่อนไขให้นอกจากเจ้าของ request สามารถเข้าถึงข้อมูลประวัติ (workflow-history) ได้ ให้ approver ทุก stage ที่เป็นสมาชิกของหัวข้อนั้นๆ สามารถดูรายการ history ได่้ (ยกเลิกการเช็คสิทธิ์ใน API นี้แล้วไปเช็คที่ fetchownedhistoryrequestheaderlist แทน) (14/05/2025)... */
+
 
         /* ... maporacleuser ... */
         let detailownedcommenthistory_map = await maporacleuser(detailCommentHistory, 'UPD_USER')

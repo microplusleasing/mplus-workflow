@@ -4,6 +4,8 @@ import { NextResponse } from "next/server";
 
 /* ... fetchhistoryrequestheaderlist ... */
 
+/* ... ปรับเพื่มเงื่อนไขให้แสดงในหน้าของ approver ที่เกี่ยวข้อกับ x_SUBJECT_LOA ไอดีนั้นด้วย (ตอนแรก REQUESTER เห็นแค่คนเดียว) (14/05/2025) ... */
+
 export const POST = async (request: Request): Promise<NextResponse> => {
 
     try {
@@ -26,16 +28,42 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             return NextResponse.json({ error: 'Invalid request (missing parameter page_size or page_no' }, { status: 400 })
         }
 
+        /* .... หา subject_id ของ user ที่เป็น approver ... */
+
+        const username = session?.userdata?.username ?? ''
+
+        const subjectidlist = await sqldb.x_SUBJECT_LOA_LIST.findMany({
+            select: {
+                SUBJECT_ID: true
+            },
+            where: {
+                LOA_ID: username
+            }
+        })
+
+        const subjectIdArray = subjectidlist.map(item => item.SUBJECT_ID);
+
         const historyRequestHeader = await sqldb.x_REQUEST_OTHER_HEADER.findMany({
             take: page_size,
             skip: page_size * (page_no - 1),
             orderBy: {
                 DOC_ID: 'desc'
             }, where: {
-                REQUESTER: session.userdata.username,
-                STAGE_FLOW: {
-                    not: null
-                }
+                OR: [
+                    {
+                        AND: [
+                            { REQUESTER: username },
+                            { STAGE_FLOW: { not: null } }
+                        ]
+                    },
+                    /* ... เพื่มเงื่อนไข approver ใน x_LOA_SUBJECT ที่เกี่ยวข้อง ต้องเห็นรายการด้วย (14/05/2025) ... */
+                    {
+                        AND: [
+                            { SUBJECT_ID: { in: subjectIdArray } },
+                            { STAGE_FLOW: { not: null } }
+                        ]
+                    }
+                ]
             }, include: {
                 X_SUBJECT_LOA: {
                     select: {
@@ -46,12 +74,14 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         })
 
         // Get total number of rows (rowcount)
-        const rowcount = await sqldb.x_REQUEST_OTHER_HEADER.count({where: {
-            REQUESTER: session.userdata.username,
-            STAGE_FLOW: {
-                not: null
+        const rowcount = await sqldb.x_REQUEST_OTHER_HEADER.count({
+            where: {
+                REQUESTER: session.userdata.username,
+                STAGE_FLOW: {
+                    not: null
+                }
             }
-        }});
+        });
 
         // Calculate the total number of pages (pagecount)
         const pagecount = Math.ceil(rowcount / page_size);
