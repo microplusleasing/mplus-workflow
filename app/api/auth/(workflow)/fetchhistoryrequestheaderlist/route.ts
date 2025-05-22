@@ -47,7 +47,8 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             take: page_size,
             skip: page_size * (page_no - 1),
             orderBy: {
-                DOC_ID: 'desc'
+                // DOC_ID: 'desc'
+                CREATED_TIME: `desc`
             }, where: {
                 OR: [
                     {
@@ -76,10 +77,21 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         // Get total number of rows (rowcount)
         const rowcount = await sqldb.x_REQUEST_OTHER_HEADER.count({
             where: {
-                REQUESTER: session.userdata.username,
-                STAGE_FLOW: {
-                    not: null
-                }
+                OR: [
+                    {
+                        AND: [
+                            { REQUESTER: username },
+                            { STAGE_FLOW: { not: null } }
+                        ]
+                    },
+                    /* ... เพื่มเงื่อนไข approver ใน x_LOA_SUBJECT ที่เกี่ยวข้อง ต้องเห็นรายการด้วย (14/05/2025) ... */
+                    {
+                        AND: [
+                            { SUBJECT_ID: { in: subjectIdArray } },
+                            { STAGE_FLOW: { not: null } }
+                        ]
+                    }
+                ]
             }
         });
 
