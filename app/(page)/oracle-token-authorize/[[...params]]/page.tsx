@@ -26,6 +26,9 @@ const OracleTokenAuthorizePage = ({ params }: { params: { params: string[] } }) 
             setDescription('verify authorize with oracle database token...')
             if (params?.params) {
                 const { params: [pagename, token] } = params
+
+
+                console.log(`pagename: ${pagename} , token: ${token}`)
                 setParam(true)
 
                 const setSessionSuccess = await setSessionWithToken(token)

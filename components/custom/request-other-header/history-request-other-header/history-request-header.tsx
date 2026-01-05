@@ -18,6 +18,7 @@ import { AuthDialog } from "@/components/dialog/auth-dialog";
 import { Button } from "@/components/ui/button";
 import { useToast } from "@/hooks/use-toast";
 import { CustomPagination } from "@/components/custom/custom-pagination";
+import SearchHistoryRequestForm from "@/components/forms/form-search-history-request";
 
 
 const HistoryRequestHeader = () => {
@@ -287,6 +288,8 @@ const HistoryRequestHeader = () => {
         <div className="flex flex-col items-center justify-center w-full">
             {!loading && historyRequestHeaderData.length > 0 ? (
                 <>
+                {/* ช่อง search สำหรับค้นหาประวัติ request */}
+                <SearchHistoryRequestForm/>
                     <div className="rounded-md border w-full">
                         <Table>
                             <TableHeader>

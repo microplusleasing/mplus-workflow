@@ -134,6 +134,7 @@ export async function logout() {
 
 export async function setSessionWithToken(token: string): Promise<boolean> {
 
+    console.log(`this is token : ${token}`)
     try {
         let connectiondb = await getDbConnection();
 
