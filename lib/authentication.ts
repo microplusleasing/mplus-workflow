@@ -30,7 +30,7 @@ export async function login(values: z.infer<typeof LoginSchema>) {
     let connectiondb = await getDbConnection();
 
     if (!connectiondb.success) return { error: `Can't connect database : ${connectiondb.error}` }
-    
+
     let connection = connectiondb.data
 
     /* ... check users .... */
@@ -128,6 +128,10 @@ export async function login(values: z.infer<typeof LoginSchema>) {
 
 export async function logout() {
     cookies().set('session', '', { expires: new Date(0) });
+    // cookies().set('session', '', {
+    //     expires: new Date(0),
+    //     path: '/',
+    // })
 }
 
 
@@ -200,6 +204,13 @@ export async function setSessionWithToken(token: string): Promise<boolean> {
         const session = await encrypt({ userdata, expires })
 
         cookies().set('session', session, { expires, httpOnly: true })
+        // cookies().set('session', session, {
+        //     expires,
+        //     httpOnly: true,
+        //     secure: true,          // 🔥 REQUIRED on HTTPS
+        //     sameSite: 'lax',       // 🔥 SAFE default
+        //     path: '/',             // good practice
+        // })
 
         return true;
 

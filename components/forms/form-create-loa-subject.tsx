@@ -8,7 +8,6 @@ import { Switch } from "@/components/ui/switch";
 import { X_SUBJECT_LOA_LIST } from "@prisma/client";
 import { IOracleUser } from "@/lib/oracle-mapping";
 import { Label } from "../ui/label";
-import { Popover, PopoverContent, PopoverTrigger } from "../ui/popover";
 import { Button } from "../ui/button";
 import { MoveIcon, PersonIcon, TrashIcon } from "@radix-ui/react-icons";
 import { Input } from "../ui/input";

@@ -180,3 +180,27 @@ export const InsertLoaSubjectSchema = z.object({
     last_name_field: z.string().optional(),
     email_field: z.string().optional()
 })
+
+export const SearchRequestHistorySchema = z.object({
+    create_date_field: z
+        .union([z.date(), z.string()])
+        .optional()
+        .transform((val) => {
+            if (!val) return undefined
+            return val instanceof Date ? val : new Date(val)
+        }),
+    request_type_list_field: z
+        .string()
+        .trim()
+        .max(3, { message: 'Request type must be at most 3 characters' })
+        .optional()
+        .or(z.literal(''))
+        .transform((val) => (val === '' ? undefined : val)),
+    request_no_field: z
+        .string()
+        .max(20, { message: 'Request no must not exceed 20 characters' })
+        .nullable()
+        .optional()
+        .or(z.literal(''))
+        .transform((val) => (val === '' ? undefined : val)),
+})

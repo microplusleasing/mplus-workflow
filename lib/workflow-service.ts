@@ -2,7 +2,7 @@ import * as z from "zod"
 import { EditRequestDetailSchema, RecreateRequestOtherSchema, RequestHeaderSchema } from "@/schemas";
 import { IResFetchownedrequestheaderlist } from "@/interfaces/apis/workflow/fetchownedrequestheaderlist/i-res-fetchownedrequestheaderlist";
 import { IResponseError } from "@/interfaces/apis/i-response-error";
-import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER } from "@prisma/client";
+import { X_REQUEST_OTHER_DETAIL_ATTACH, X_REQUEST_OTHER_DETAIL_COMMENT, X_REQUEST_OTHER_HEADER, X_SUBJECT_LOA } from "@prisma/client";
 import { IResFetchdetailcommenthistorybyid } from "@/interfaces/apis/workflow/fetchdetailcommenthistorybyid/i-res-fetchdetailcommenthistorybyid";
 import { IResFetchhistoryrequestheaderlist } from "@/interfaces/apis/workflow/fetchhistoryrequestheaderlist/i-res-fetchhistoryrequestheaderlist";
 import { IResSendrequestheader } from '@/interfaces/apis/workflow/sendrequestheader/i-res-sendrequestheader';
@@ -24,6 +24,7 @@ import { IReqfetchownedhistoryrequestheaderlist } from "@/interfaces/apis/workfl
 import { IReqfetchhistoryrequestheaderlist } from "@/interfaces/apis/workflow/fetchhistoryrequestheaderlist/i-req-fetchhistoryreqeustheaderlist";
 import { IResCanclerequestheader } from "@/interfaces/apis/workflow/canclerequestheader/i-res-canclerequestheader";
 import { IReqCanclerequestheader } from "@/interfaces/apis/workflow/canclerequestheader/i-req-canclerequestheader";
+import { IResFetchSubjectMaster } from "@/interfaces/apis/workflow/fetchsubjectmaster/i-res-fetchsubjectmaster";
 
 // Client-side function to call the API route
 export const createrequestheader = async (values: z.infer<typeof RequestHeaderSchema>) => {
@@ -228,14 +229,34 @@ export const fetchdetailapprovercommenthistorybyid = async (doc_id: string): Pro
     }), IResFetchdetailapprovercommenthistorybyid>(`/api/auth/fetchdetailapprovercommenthistorybyid?doc_id=${doc_id}`, 'GET');
 };
 
-export const fetchhistoryrequestheaderlist = async (req: IReqfetchhistoryrequestheaderlist): Promise<{ responseData: IResFetchhistoryrequestheaderlist, isError: boolean }> => {
-    return fetchapi_basic<{
-        data: (X_REQUEST_OTHER_HEADER & {X_SUBJECT_LOA: {SUBJECT_NAME: string}})[],
-        pagesize: number,
-        currentpage: number,
-        rowcount: number,
-        pagecount: number,
-    }, IResFetchhistoryrequestheaderlist>(`/api/auth/fetchhistoryrequestheaderlist`, 'POST', req);
+export const fetchhistoryrequestheaderlist = async (
+    req: IReqfetchhistoryrequestheaderlist
+): Promise<{
+    responseData: IResFetchhistoryrequestheaderlist
+    isError: boolean
+}> => {
+    return fetchapi_basic<
+        {
+            data: (X_REQUEST_OTHER_HEADER & {
+                X_SUBJECT_LOA: { SUBJECT_NAME: string }
+            })[]
+            pagesize: number
+            currentpage: number
+            rowcount: number
+            pagecount: number
+        },
+        IResFetchhistoryrequestheaderlist
+    >('/api/auth/fetchhistoryrequestheaderlist', 'POST', req)
+}
+
+export const fetchsubjectmaster = async (): Promise<{
+    responseData: IResFetchSubjectMaster
+    isError: boolean
+}> => {
+    return fetchapi<X_SUBJECT_LOA[], IResFetchSubjectMaster>(
+        `/api/auth/fetchsubjectmaster`,
+        'GET'
+    );
 };
 
 export const sendrequestheader = async (requestData: { doc_id: string }): Promise<{ responseData: IResSendrequestheader, isError: boolean }> => {
