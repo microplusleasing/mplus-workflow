@@ -79,6 +79,7 @@ export const POST = async (req: any): Promise<NextResponse> => {
         const header = await sqldb.x_REQUEST_OTHER_HEADER.findMany({
             where: {
                 SUBJECT_ID: subject_id_field,
+                IS_ACTIVE: true,
                 OR: [
                     { IS_APPROVED: null },
                     { IS_APPROVED: false }
