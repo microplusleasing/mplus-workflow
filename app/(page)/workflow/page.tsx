@@ -55,10 +55,10 @@ const WorkflowPage = () => {
   const [openDialogCreateHeader, setOpenDialogCreateHeader] = useState(false);
 
   const formRef = useRef<{
-    handleSubmitForm: () => void;
+    handleSubmitForm: () => Promise<boolean>;
     isValid: boolean;
-    createSuccess: boolean;
   }>(null);
+
   const [isFormValid, setIsFormValid] = useState(false);
 
   /*... loading dialog ... */
@@ -140,12 +140,20 @@ const WorkflowPage = () => {
   const isSubmittingRef = useRef(false);
 
   const handleButtonClick = async () => {
-    if (isSubmittingRef.current) return; // กันกดซ้ำ
+    if (isSubmittingRef.current) return; // blocks a second click before re-render
     isSubmittingRef.current = true;
+    setLoadingCreateHeader(true); // disables the button and dialog close
+
+    let created = false;
     try {
-      await formRef.current?.handleSubmitForm();
+      created = (await formRef.current?.handleSubmitForm()) ?? false;
     } finally {
-      isSubmittingRef.current = false;
+      if (!created) {
+        // failed: allow the user to try again
+        isSubmittingRef.current = false;
+        setLoadingCreateHeader(false);
+      }
+      // created: stay disabled until the dialog closes
     }
   };
 
@@ -353,6 +361,8 @@ const WorkflowPage = () => {
               variant={"outline"}
               disabled={loading}
               onClick={() => {
+                isSubmittingRef.current = false;
+                setLoadingCreateHeader(false);
                 setOpenDialogCreateHeader(true);
               }}
             >

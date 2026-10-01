@@ -132,41 +132,55 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
     isValid: form.formState.isValid,
   }));
 
-  const onSubmit = (values: z.infer<typeof RequestHeaderSchema>) => {
-    if (isSubmitting.current) return; // Prevent duplicate submissions
+  const onSubmit = async (
+    values: z.infer<typeof RequestHeaderSchema>,
+  ): Promise<boolean> => {
+    if (isSubmitting.current) return false;
 
     isSubmitting.current = true;
     setLoadingCreateRequestHeader(true);
     setError("");
     setSuccess("");
-    startTransition(async () => {
-      let created = false;
-      try {
-        const response = await createrequestheader(values);
 
-        if (response.error) {
-          if (response.error === "unauthorized") setOpenAuthDialog(true);
-          setError(response.error);
-          return;
-        }
+    let created = false;
+    try {
+      const response = await createrequestheader(values);
 
-        if (response.success) {
-          created = true; // คงสถานะ submitting ไว้จนกว่า dialog จะปิด
-          setSuccess(response.success);
-        }
-      } catch (error: any) {
-        setError(
-          `Something went wrong ${error.message ? "(" + error.message + ")" : ""}`,
-        );
-      } finally {
-        if (!created) {
-          isSubmitting.current = false;
-          setLoadingCreateRequestHeader(false);
-        }
+      if (response.error) {
+        if (response.error === "unauthorized") setOpenAuthDialog(true);
+        setError(response.error);
+        return false;
       }
-    });
+
+      if (response.success) {
+        created = true;
+        setSuccess(response.success);
+      }
+      return created;
+    } catch (error: any) {
+      setError(
+        `Something went wrong ${error.message ? "(" + error.message + ")" : ""}`,
+      );
+      return false;
+    } finally {
+      if (!created) {
+        isSubmitting.current = false;
+        setLoadingCreateRequestHeader(false);
+      }
+    }
   };
 
+  useImperativeHandle(ref, () => ({
+    handleSubmitForm: async (): Promise<boolean> => {
+      let ok = false;
+      // if validation fails, onSubmit is never called and ok stays false
+      await form.handleSubmit(async (values) => {
+        ok = await onSubmit(values);
+      })();
+      return ok;
+    },
+    isValid: form.formState.isValid,
+  }));
   // ใช้ส่งค่ากลับไปยัง workflow/page.tsx เพื่อแสดง toast และปิด dialog
   useEffect(() => {
     if (success) {
@@ -176,9 +190,9 @@ const RequestHeaderForm = forwardRef((props: RequestHeaderFormProps, ref) => {
   }, [success]);
 
   // ใช้สำหรับการแสดงผล loading ปุ่มสร้าง ในหน้า workflow/page.tsx
-  useEffect(() => {
-    props.onLoading(loadingCreateRequestHeader);
-  }, [loadingCreateRequestHeader]);
+  // useEffect(() => {
+  //   props.onLoading(loadingCreateRequestHeader);
+  // }, [loadingCreateRequestHeader]);
 
   return (
     <Form {...form}>
