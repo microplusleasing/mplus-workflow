@@ -5,7 +5,8 @@ import { Toaster } from "@/components/ui/toaster";
 
 const inter = Inter({ subsets: ["latin"] });
 const prompt = Prompt({
-  subsets: ["thai"],
+  subsets: ["thai", "latin"],
+  variable: "--font-prompt",
   weight: ["100", "200", "300", "400", "500", "600", "700", "800", "900"]
 })
 

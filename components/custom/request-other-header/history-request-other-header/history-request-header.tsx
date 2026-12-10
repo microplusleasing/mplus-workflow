@@ -382,7 +382,7 @@ const HistoryRequestHeader = () => {
                                         <TableHead>วันที่สร้างรายการ</TableHead>
                                         <TableHead>Stage Flow</TableHead>
                                         <TableHead>Stage Description</TableHead>
-                                        <TableHead>พิมพ์</TableHead>
+                                        <TableHead>สถานะ</TableHead>
                                         <TableHead>ประวัติการติดตาม</TableHead>
                                     </TableRow>
                                 </TableHeader>
@@ -401,7 +401,15 @@ const HistoryRequestHeader = () => {
                                                 }
                                             </TableCell>
                                             <TableCell className="text-right">{items.STAGE_FLOW}</TableCell>
-                                            <TableCell>waiting</TableCell>
+                                            {/* <TableCell>waiting</TableCell> */}
+                                            <TableCell className="text-center">
+                                            {Number(items.STAGE_LOA ?? 0) -
+                                                (items.IS_APPROVED === true
+                                                ? Number(items.STAGE_FLOW ?? 0)
+                                                : Number(items.STAGE_FLOW ?? 0) - 1) === 0
+                                                ? "Success"
+                                                : "Waiting"}
+                                            </TableCell>
                                             <TableCell>
                                                 <Button
                                                     onClick={() => { onClickHistoryWorkFlow(items.DOC_ID) }}
