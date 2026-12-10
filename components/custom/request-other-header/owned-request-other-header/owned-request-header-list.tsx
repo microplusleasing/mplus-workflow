@@ -42,7 +42,7 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
     let tempownedHeaderList = ownedHeaderList;
 
     const [expandedItems, setExpandedItems] = useState<{ [key: string]: boolean }>({});
-    const [allowRequest, setAllowRequest] = useState(new Array(ownedHeaderList.data.length).fill(false))
+    const [allowRequest, setAllowRequest] = useState<{ [docId: string]: boolean }>({})
 
 
     // Toggle accordion using the document's unique ID
@@ -58,15 +58,13 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
         });
     };
 
-    const handleAllowSendRequest = (allow: boolean, index: number) => {
+    const handleAllowSendRequest = (allow: boolean, doc_id: string) => {
 
-        setAllowRequest((prevState) => {
-            const newState = [...prevState];
-            newState[index] = allow;
-            return newState;
-        })
+        /* ... key by DOC_ID : row positions move when the list refreshes in real time ... */
+        setAllowRequest((prevState) => ({ ...prevState, [doc_id]: allow }))
 
-        tempownedHeaderList.data[index].CAN_REQUEST = allow;
+        const target = tempownedHeaderList.data.find((row) => row.DOC_ID === doc_id)
+        if (target) target.CAN_REQUEST = allow
     }
 
     /* ... send request confirm dialog ... */
@@ -130,7 +128,7 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                             </Button>
                                             <Button
                                                 onClick={() => openConfirmDialog(ol.DOC_ID, ol.DOC_NO ?? '')}
-                                                disabled={!(allowRequest[index] || ol.CAN_REQUEST)}
+                                                disabled={!(allowRequest[ol.DOC_ID] || ol.CAN_REQUEST)}
                                                 className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             >
                                                 <PaperPlaneIcon className="h-4 w-4" />
@@ -178,7 +176,7 @@ const OwnedRequestHeaderList: React.FC<OwnedRequestHeaderListProps> = (
                                             <CommentHistory
                                                 data={ol}
                                                 index={index}
-                                                onAllowSendRequest={handleAllowSendRequest}
+                                                onAllowSendRequest={(allow) => handleAllowSendRequest(allow, ol.DOC_ID)}
                                             />
                                         </CollapsibleContent>
                                     </Collapsible>

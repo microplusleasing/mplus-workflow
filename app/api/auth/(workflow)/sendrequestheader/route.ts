@@ -1,3 +1,4 @@
+import { publishWorkflowChange } from "@/lib/notification"
 import { sqldb } from "@/lib/sqldb"
 import { getDbConnection } from "@/lib/db"
 import { getSession } from "@/lib/session"
@@ -241,6 +242,8 @@ export const POST = async (request: Request): Promise<NextResponse> => {
             console.error(e.message)
             return returnError(500, e.message, 500)
         }
+
+        await publishWorkflowChange(doc_id, null)
 
         const repsonseData = {
             status: 200,

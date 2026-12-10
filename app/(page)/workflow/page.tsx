@@ -31,6 +31,8 @@ import ApproveRequestHeaderList from "@/components/custom/request-other-header/a
 import { AuthDialog } from "@/components/dialog/auth-dialog";
 import { checkoraclepermissionmenuid } from "@/lib/setting-loa-service";
 import { PermissionDialog } from "@/components/dialog/permission-dialog";
+import { NewRequestDialog } from "@/components/dialog/new-request-dialog";
+import { INewRequestNotice, useWorkflowSocket } from "@/hooks/use-workflow-socket";
 
 const WorkflowPage = () => {
   /* ... auth Dialog ... */
@@ -136,6 +138,40 @@ const WorkflowPage = () => {
       complete: () => {},
     });
   };
+
+  /* ... real-time notification ... */
+  const [activeTab, setActiveTab] = useState("owned");
+  const [newNotices, setNewNotices] = useState<INewRequestNotice[]>([]);
+  const refreshSeqRef = useRef(0);
+
+  /* ... reload both lists in the background (no loading screen) ... */
+  const refreshLists = async () => {
+    const seq = ++refreshSeqRef.current;
+    const [owned, approve] = await Promise.all([
+      fetchownedrequestheaderlist(),
+      fetchapproverequestheaderlist(),
+    ]);
+    if (seq !== refreshSeqRef.current) return; // a newer refresh is running
+
+    if (owned.responseData.status === 403 || approve.responseData.status === 403) {
+      setOpenAuthDialog(true);
+      return;
+    }
+    /* ... 404 means the list is empty; keep the old list on server errors ... */
+    if (owned.responseData.status < 500) setOwnedHeaderList(owned.responseData);
+    if (approve.responseData.status < 500) setApprovedHeaderList(approve.responseData);
+  };
+
+  useWorkflowSocket({
+    onChanged: refreshLists,
+    onNewRequest: (notice) =>
+      setNewNotices((prev) => [
+        ...prev.filter((item) => item.docId !== notice.docId),
+        notice,
+      ]),
+  });
+
+  const pendingApproveCount = approvedHeaderList.data?.length ?? 0;
 
   const isSubmittingRef = useRef(false);
 
@@ -375,10 +411,17 @@ const WorkflowPage = () => {
         <div className="mt-7">
           {/* Add Tab material */}
           {!loading ? (
-            <Tabs defaultValue="owned" className="w-full">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
               <TabsList className="grid w-[400px] grid-cols-2 mx-auto">
                 <TabsTrigger value="owned">รายการคำขอ</TabsTrigger>
-                <TabsTrigger value="approve">รายการคำขอรออนุมัติ</TabsTrigger>
+                <TabsTrigger value="approve">
+                  รายการคำขอรออนุมัติ
+                  {pendingApproveCount > 0 && (
+                    <span className="ml-2 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-rose-600 px-1.5 text-xs font-semibold text-white">
+                      {pendingApproveCount > 99 ? "99+" : pendingApproveCount}
+                    </span>
+                  )}
+                </TabsTrigger>
               </TabsList>
               <TabsContent value="owned">
                 {/* รายการคำขอของคุณ */}
@@ -477,6 +520,15 @@ const WorkflowPage = () => {
           </div>
         </BaseDialog>
       </div>
+      {/* New request popup */}
+      <NewRequestDialog
+        notices={newNotices}
+        onClose={() => setNewNotices([])}
+        onView={() => {
+          setActiveTab("approve");
+          setNewNotices([]);
+        }}
+      />
       {/* Auth Dialog */}
       <AuthDialog isOpen={openAuthDialog}></AuthDialog>
       {/* Permission Dialog */}

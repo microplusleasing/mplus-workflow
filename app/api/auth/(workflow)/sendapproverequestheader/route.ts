@@ -1,3 +1,4 @@
+import { publishWorkflowChange } from "@/lib/notification"
 import { NextResponse } from "next/server"
 import { getSession } from "@/lib/session"
 import { sqldb } from "@/lib/sqldb"
@@ -224,6 +225,8 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         if (!updateresult) {
             return returnResponseData(500, 'ไม่สามารถอัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER ได้', 500, [])
         }
+
+        await publishWorkflowChange(doc_id, current_stage)
 
         return returnResponseData(200, 'อนุมัติคำขอเรียบร้อย', 200, [])
     } catch (e: any) {

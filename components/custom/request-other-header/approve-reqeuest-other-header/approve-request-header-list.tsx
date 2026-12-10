@@ -28,7 +28,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
     let tempApproveHeaderList = approveHeaderList;
 
     const [expandedItems, setExpandedItems] = useState<{ [key: string]: boolean }>({});
-    const [allowApproveOrReject, setAllowApproveOrReject] = useState(new Array(approveHeaderList.data.length).fill(false))
+    const [allowApproveOrReject, setAllowApproveOrReject] = useState<{ [docId: string]: boolean }>({})
 
     const toggleAccordion = (id: string) => {
         setExpandedItems((prevState) => {
@@ -42,15 +42,13 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
         });
     };
 
-    const handleAllowApproveOrReject = (allow: boolean, index: number) => {
+    const handleAllowApproveOrReject = (allow: boolean, doc_id: string) => {
 
-        setAllowApproveOrReject((prevState) => {
-            const newState = [...prevState];
-            newState[index] = allow;
-            return newState;
-        })
+        /* ... key by DOC_ID : row positions move when the list refreshes in real time ... */
+        setAllowApproveOrReject((prevState) => ({ ...prevState, [doc_id]: allow }))
 
-        tempApproveHeaderList.data[index].CAN_APPROVED = allow
+        const target = tempApproveHeaderList.data.find((row) => row.DOC_ID === doc_id)
+        if (target) target.CAN_APPROVED = allow
     }
 
     /* ... send request confirm dialog ... */
@@ -98,7 +96,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                             <Button
                                                 type="button"
                                                 onClick={() => openConfirmReworkDialog(apl.DOC_ID)}
-                                                disabled={!(allowApproveOrReject[index] || apl.CAN_APPROVED)}
+                                                disabled={!(allowApproveOrReject[apl.DOC_ID] || apl.CAN_APPROVED)}
                                                 className="text-sm bg-rose-600 text-white hover:bg-rose-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             // className="bg-rose-600 text-white hover:bg-rose-500 hover:text-white"
                                             >
@@ -108,7 +106,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                             <Button
                                                 type="button"
                                                 onClick={() => openConfirmApproveDialog(apl.DOC_ID)}
-                                                disabled={!(allowApproveOrReject[index] || apl.CAN_APPROVED)}
+                                                disabled={!(allowApproveOrReject[apl.DOC_ID] || apl.CAN_APPROVED)}
                                                 className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white disabled:bg-gray-300 disabled:hover:bg-gray-100 disabled:text-gray-600 disabled:cursor-not-allowed"
                                             // className="bg-cyan-600 text-white hover:bg-cyan-500 hover:text-white"
                                             >
@@ -157,7 +155,7 @@ const ApproveRequestHeaderList: React.FC<ApproveRequestHeaderListProps> = ({
                                             <ApproveCommentHistory
                                                 data={apl}
                                                 index={index}
-                                                onAllowApproveOrReject={handleAllowApproveOrReject} />
+                                                onAllowApproveOrReject={(allow) => handleAllowApproveOrReject(allow, apl.DOC_ID)} />
                                         </CollapsibleContent>
                                     </Collapsible>
 

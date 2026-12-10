@@ -1,3 +1,4 @@
+import { publishWorkflowChange } from "@/lib/notification"
 import { returnResponseData } from "@/lib/http"
 import { NextResponse } from "next/server"
 import { getSession } from "@/lib/session"
@@ -188,6 +189,8 @@ export const POST = async (request: Request): Promise<NextResponse> => {
         if (!updateresult || !updateresult.updateheader || !updateresult.updatecomment) {
             return returnResponseData(500, 'ไม่สามารถอัพเดทข้อมูลใน x_REQUEST_OTHER_HEADER หรือ x_REQUEST_OTHER_DETAIL_COMMENT ได้', 500, [])
         }
+
+        await publishWorkflowChange(doc_id, header.STAGE_FLOW)
 
         return returnResponseData(200, 'Reworkคำขอเรียบร้อย', 200, [])
     } catch (e: any) {

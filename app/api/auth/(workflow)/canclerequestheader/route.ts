@@ -1,3 +1,4 @@
+import { publishWorkflowChange } from "@/lib/notification"
 import { getSession } from "@/lib/session"
 import { sqldb } from "@/lib/sqldb"
 import { NextResponse } from "next/server"
@@ -69,6 +70,8 @@ export const POST = async (reqeust: Request): Promise<NextResponse> => {
 
             return NextResponse.json(responseData, { status: 200 })
         }
+
+        await publishWorkflowChange(doc_id, header.STAGE_FLOW)
 
         /* ... finish ... */
 

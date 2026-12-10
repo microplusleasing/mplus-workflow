@@ -8,8 +8,8 @@ datasource db {
 }
 
 model X_REQUEST_OTHER_HEADER {
-  DOC_ID                         String                           @id(map: "PK__X_REQUES__C41D45C21D992D7F") @db.NVarChar(50)
-  DOC_NO                         String?                          @unique(map: "UQ__X_REQUES__C41DBC91C4120510") @db.NVarChar(20)
+  DOC_ID                         String                           @id(map: "PK__X_REQUES__C41D45C218860EE1") @db.NVarChar(50)
+  DOC_NO                         String?                          @unique(map: "UQ__X_REQUES__C41DBC915FD4A7A4") @db.NVarChar(20)
   REQUESTER                      String?                          @db.NVarChar(9)
   TITLE_NAME                     String?                          @db.NVarChar(100)
   SUBJECT_ID                     String?                          @db.NVarChar(3)
@@ -17,22 +17,23 @@ model X_REQUEST_OTHER_HEADER {
   STAGE_LOA                      Int?
   STAGE_FLOW                     Int?
   LOA_ID                         String?                          @db.NVarChar(9)
+  LINE_OA                        String?                          @db.NVarChar(9)
   IS_APPROVED                    Boolean?
   IS_LOA                         Boolean?
-  IS_ACTIVE                      Boolean?
   CREATED_TIME                   DateTime?                        @default(now(), map: "DF__X_REQUEST__CREAT__286302EC") @db.DateTime
   CANCEL_DATE                    DateTime?                        @db.DateTime
+  IS_ACTIVE                      Boolean?
   X_REQUEST_OTHER_DETAIL_COMMENT X_REQUEST_OTHER_DETAIL_COMMENT[]
   X_SUBJECT_LOA                  X_SUBJECT_LOA?                   @relation(fields: [SUBJECT_ID], references: [SUBJECT_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK__X_REQUEST__CANCE__29572725")
 }
 
 model SEQUENCEMONTHTRACKER {
-  SEQUENCENAME String  @id(map: "PK__SEQUENCE__7F5BB4085EC48202") @db.NVarChar(50)
+  SEQUENCENAME String  @id(map: "PK__SEQUENCE__7F5BB408FECAF896") @db.NVarChar(50)
   CURRENTMONTH String? @db.NVarChar(6)
 }
 
 model X_REQUEST_OTHER_DETAIL_ATTACH {
-  FILE_ID                String                  @id(map: "PK__X_REQUES__49C04C7A6104D7E4") @db.VarChar(50)
+  FILE_ID                String                  @id(map: "PK__X_REQUES__49C04C7ADC86D84D") @db.VarChar(50)
   FILE_NO                Int?
   DETAIL_ID              String?                 @db.NVarChar(50)
   REWORK_ID              Int?
@@ -45,20 +46,20 @@ model X_REQUEST_OTHER_DETAIL_ATTACH {
 }
 
 model X_SUBJECT_LOA {
-  SUBJECT_ID             String                   @id(map: "PK__X_SUBJEC__F892EEA7D023A2DC") @db.NVarChar(3)
+  SUBJECT_ID             String                   @id(map: "PK__X_SUBJEC__F892EEA7E5036EBD") @db.NVarChar(3)
   SUBJECT_NAME           String?                  @db.NVarChar(200)
   LOA_COUNT              Int
   UPD_USER               String?                  @db.NVarChar(10)
-  IS_ACTIVE              Boolean?
   CREATED_TIME           DateTime?                @default(now(), map: "DF__X_SUBJECT__CREAT__24927208") @db.DateTime
   UPDATED_TIME           DateTime?                @db.DateTime
+  IS_ACTIVE              Boolean?
   X_REQUEST_OTHER_HEADER X_REQUEST_OTHER_HEADER[]
   X_SUBJECT_LOA_LIST     X_SUBJECT_LOA_LIST[]
   X_SUBJECT_LOA_TAIL     X_SUBJECT_LOA_TAIL?
 }
 
 model X_SUBJECT_LOA_TAIL {
-  SUBJECT_ID    String        @id(map: "PK__X_SUBJEC__F892EEA7C14769A3") @db.NVarChar(3)
+  SUBJECT_ID    String        @id(map: "PK__X_SUBJEC__F892EEA7F9DA313D") @db.NVarChar(3)
   USERID_LOA    String?       @db.NVarChar(10)
   EMAIL_LOA     String?       @db.NVarChar(100)
   X_SUBJECT_LOA X_SUBJECT_LOA @relation(fields: [SUBJECT_ID], references: [SUBJECT_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_STAGE_FLOW_TAIL")
@@ -77,7 +78,7 @@ model X_SUBJECT_LOA_LIST {
 }
 
 model X_REQUEST_OTHER_DETAIL {
-  DETAIL_ID                      String                          @id(map: "PK__X_REQUES__76047C446E864B48") @db.NVarChar(50)
+  DETAIL_ID                      String                          @id(map: "PK__X_REQUES__76047C447A680CE4") @db.NVarChar(50)
   DOC_NO                         String?                         @db.NVarChar(20)
   DOC_ID                         String?                         @db.NVarChar(50)
   COMMENT_ID                     String?                         @db.NVarChar(50)
@@ -92,7 +93,7 @@ model X_REQUEST_OTHER_DETAIL {
 }
 
 model X_REQUEST_OTHER_DETAIL_COMMENT {
-  COMMENT_ID             String                   @id(map: "PK__X_REQUES__C55F98D0E35DCD5B") @db.NVarChar(50)
+  COMMENT_ID             String                   @id(map: "PK__X_REQUES__C55F98D0E8C70033") @db.NVarChar(50)
   DETAIL_ID              String?                  @db.NVarChar(50)
   DOC_NO                 String?                  @db.NVarChar(20)
   DOC_ID                 String?                  @db.NVarChar(50)
@@ -109,7 +110,7 @@ model X_REQUEST_OTHER_DETAIL_COMMENT {
 }
 
 model X_SETTING_PERMISSION {
-  USER_LIST_ID        String                @id(map: "PK__X_SETTIN__436987D3156B30BF") @db.NVarChar(20)
+  USER_LIST_ID        String                @id(map: "PK__X_SETTIN__436987D356A22BD1") @db.NVarChar(20)
   PAGE_NAME           String                @db.NVarChar(200)
   X_SETTING_USER_LIST X_SETTING_USER_LIST[]
 }
@@ -124,14 +125,4 @@ model X_SETTING_USER_LIST {
   X_SETTING_PERMISSION X_SETTING_PERMISSION @relation(fields: [USER_LIST_ID], references: [USER_LIST_ID], onDelete: Cascade, onUpdate: NoAction, map: "FK_USER_LIST")
 
   @@id([USER_LIST_ID, USER_ID], map: "PK_X_SETTING_USER_LIST")
-}
-
-model sysdiagrams {
-  name         String @db.NVarChar(128)
-  principal_id Int
-  diagram_id   Int    @id(map: "PK__sysdiagr__C2B05B614967D18C") @default(autoincrement())
-  version      Int?
-  definition   Bytes?
-
-  @@unique([principal_id, name], map: "UK_principal_name")
 }
