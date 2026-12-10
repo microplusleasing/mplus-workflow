@@ -31,8 +31,8 @@ import ApproveRequestHeaderList from "@/components/custom/request-other-header/a
 import { AuthDialog } from "@/components/dialog/auth-dialog";
 import { checkoraclepermissionmenuid } from "@/lib/setting-loa-service";
 import { PermissionDialog } from "@/components/dialog/permission-dialog";
-import { NewRequestDialog } from "@/components/dialog/new-request-dialog";
-import { INewRequestNotice, useWorkflowSocket } from "@/hooks/use-workflow-socket";
+import { ToastAction } from "@/components/ui/toast";
+import { useWorkflowSocket } from "@/hooks/use-workflow-socket";
 
 const WorkflowPage = () => {
   /* ... auth Dialog ... */
@@ -141,7 +141,6 @@ const WorkflowPage = () => {
 
   /* ... real-time notification ... */
   const [activeTab, setActiveTab] = useState("owned");
-  const [newNotices, setNewNotices] = useState<INewRequestNotice[]>([]);
   const refreshSeqRef = useRef(0);
 
   /* ... reload both lists in the background (no loading screen) ... */
@@ -164,11 +163,18 @@ const WorkflowPage = () => {
 
   useWorkflowSocket({
     onChanged: refreshLists,
-    onNewRequest: (notice) =>
-      setNewNotices((prev) => [
-        ...prev.filter((item) => item.docId !== notice.docId),
-        notice,
-      ]),
+    onNewRequest: (notice) => {
+      toast({
+        title: "มีคำขอใหม่รออนุมัติ 🔔",
+        description: [notice.docNo, notice.title].filter(Boolean).join(" : "),
+        duration: 10000,
+        action: (
+          <ToastAction altText="ดูรายการรออนุมัติ" onClick={() => setActiveTab("approve")}>
+            ดูรายการ
+          </ToastAction>
+        ),
+      });
+    },
   });
 
   const pendingApproveCount = approvedHeaderList.data?.length ?? 0;
@@ -520,15 +526,6 @@ const WorkflowPage = () => {
           </div>
         </BaseDialog>
       </div>
-      {/* New request popup */}
-      <NewRequestDialog
-        notices={newNotices}
-        onClose={() => setNewNotices([])}
-        onView={() => {
-          setActiveTab("approve");
-          setNewNotices([]);
-        }}
-      />
       {/* Auth Dialog */}
       <AuthDialog isOpen={openAuthDialog}></AuthDialog>
       {/* Permission Dialog */}
